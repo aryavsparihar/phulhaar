@@ -50,31 +50,76 @@
   font-weight: 500;
   font-display: swap;
 }
+/*
+ * Mulish carries the body text, as the design pack does (ticket #18). One variable file covers
+ * 400 to 700, so the three weights the design uses cost one 30 kB download rather than three.
+ */
+@font-face {
+  font-family: 'Mulish';
+  src: url('/fonts/mulish-latin-variable.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  font-display: swap;
+}
 
 /* ---------- Tokens ---------- */
+/*
+ * Measured from the design pack's own stylesheet (ticket #18), not from the older brand note:
+ * the ink green settled a shade deeper, the single "magenta accent" became a gold range, and the
+ * body face changed from EB Garamond to Mulish. Where the two disagreed, the design pack won,
+ * because it is what the previews show.
+ */
 :root {
-  --cream: #fbf4e5;
-  /* The page itself is white; the cream stays for the footer, frames and panels. */
+  /* Grounds. The page is white; paper and cream carry panels, the footer and quiet bands. */
   --ground: #ffffff;
-  --surface: #f5ead3;
-  --surface-deep: #eddcbb;
-  --ink: #023118;
-  --ink-soft: #2f4a3a;
-  --ink-muted: #5b6b5f;
+  --paper: #fdfaf4;
+  --paper-warm: #fffdf8;
+  --cream: #fbf8f1;
+  --surface: #efebe3;
+  --surface-deep: #eadfcb;
+
+  /* Ink. The near-black carries most text; the green is the brand's own and marks emphasis. */
+  --ink: #26161f;
+  --ink-body: #4b3a43;
+  --ink-muted: #6e5f66;
+  --ink-faint: #7d6e75;
+  --green: #03311a;
+  --green-deep: #022313;
+
+  /* Gold. A range, not one colour: thread, swags, rules and the text-safe dark gold. */
+  --gold: #d9b44a;
+  --gold-deep: #c99a2e;
+  --gold-light: #e6c66e;
+  --gold-pale: #e8ce85;
+  --gold-wash: #fbebb5;
+  --gold-text: #7a5c14;
+  --marigold: #e39a2d;
+  --rule: linear-gradient(90deg, #c99a2e, #e6c66e 55%, #d9b44a);
+
+  /* Lines. Warm, never grey. */
+  --line: #e1e1db;
+  --line-warm: #dccfb8;
+  --line-gold: #e6d3a6;
+  --line-soft: #efe4cf;
+
+  --font-heading: 'Marcellus', Georgia, serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-text: 'Mulish', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Kept so older pages that still ask for the serif body face render as they did. */
+  --font-serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
+
+  /*
+   * Carried over from the first build so the pages written against it still render while they
+   * are moved across one at a time. The magenta is still the monogram's own colour and still
+   * belongs on the mark; it is no longer the interface's accent, which is now gold on green.
+   */
   --magenta: #c6014b;
   --magenta-deep: #9e003c;
   --leaf: #017448;
-  --gold: #d3901e;
-  --gold-text: #8a6a1f;
-  --rule: linear-gradient(90deg, #ed9f13, #d68f0b 55%, #f2a81f);
-  --line: rgba(2, 49, 24, 0.14);
+  --ink-soft: var(--ink-body);
 
-  --font-heading: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
-  --font-display: 'Cormorant Garamond', Georgia, serif;
-  --font-text: 'EB Garamond', Georgia, 'Times New Roman', serif;
-
-  --gutter: clamp(1rem, 4vw, 3rem);
-  --max: 88rem;
+  /* The design's own measure: 1840px of content inside a 40px gutter, 20px on small screens. */
+  --gutter: 40px;
+  --max: 1840px;
   --header-height: 5rem;
   --radius: 2px;
 
@@ -91,9 +136,11 @@ html {
 body {
   margin: 0;
   background: var(--ground);
-  color: var(--ink);
+  /* The design sets body text in the softer plum, keeping the near-black for headings. */
+  color: var(--ink-body);
   font-family: var(--font-text);
-  font-size: 1.125rem;
+  /* 16px, as the design pack measures. A serif body wanted 18px; a sans does not. */
+  font-size: 1rem;
   line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -312,22 +359,95 @@ textarea:focus {
 }
 
 /* ---------- Header ---------- */
+/*
+ * Not sticky, as the design pack has it. A sticky bar would also strand the garland below it:
+ * the thread, the knots and the dropdowns belong with the names, and pinning the names alone
+ * would cut the garland in half on every scroll.
+ */
 .header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: saturate(1.2) blur(6px);
+  background: var(--ground);
   border-bottom: 1px solid var(--line);
 }
 .header-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.5rem;
-  height: var(--header-height);
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: 0 var(--gutter);
+  gap: 14px 32px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+/* The search takes the middle, so the brand and the three links sit at the two ends. */
+.hdrsearch {
+  flex: 1 1 360px;
+  min-width: 0;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line-warm);
+  border-radius: 999px;
+  padding: 0 18px;
+  min-height: 46px;
+  background: var(--paper);
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.hdrsearch:focus-within {
+  border-color: var(--green);
+  background: var(--ground);
+}
+.hdrsearch input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  min-width: 0;
+}
+.hdrsearch input::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+/* Safari draws its own clear button and magnifier inside a search input. */
+.hdrsearch input::-webkit-search-decoration,
+.hdrsearch input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.ic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition: color 0.2s ease;
+}
+.ic:hover,
+.ic:focus-visible {
+  color: var(--green);
+}
+.ic:hover span,
+.ic:focus-visible span {
+  text-decoration: underline;
+  text-decoration-color: var(--gold-deep);
+  text-underline-offset: 5px;
 }
 .brand {
   display: flex;
@@ -349,25 +469,31 @@ textarea:focus {
   gap: 1.75rem;
   margin-left: 1rem;
 }
-.header-menu-item,
-.header-ctas a,
-.header-ctas button {
+.header-menu-item {
   text-decoration: none;
   font-size: 1.05rem;
   letter-spacing: 0.03em;
   color: var(--ink);
 }
 .header-menu-item.active {
-  color: var(--magenta);
+  color: var(--green);
 }
 .header-ctas {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
-  margin-left: auto;
+  gap: 2px;
 }
-.header-ctas .hide-small {
+/*
+ * The three links keep their words on a wide screen and shrink to their marks on a narrow one,
+ * where the row has to hold the brand and the search box as well.
+ */
+.hide-small {
   display: none;
+}
+@media (min-width: 1100px) {
+  .hide-small {
+    display: inline;
+  }
 }
 .header-menu-mobile-toggle {
   font-size: 1.6rem;
@@ -402,9 +528,6 @@ textarea:focus {
   }
   .header-menu-desktop {
     display: flex;
-  }
-  .header-ctas .hide-small {
-    display: inline;
   }
   .brand-garland {
     width: 48px;
@@ -2124,4 +2247,363 @@ form.facets {
   background: var(--surface);
   border: 1px dashed var(--line);
   color: var(--ink-muted);
+}
+
+/* ===========================================================================
+ * The top line, the header and the garland of eight names
+ *
+ * Measurements are the design pack's own (ticket #18): a 34 px top line, a 1840 px measure inside
+ * a 40 px gutter, nav names in Marcellus at 15 px, and the dropdown revealed by clip-path rather
+ * than height, so the panel does not reflow as it opens.
+ * ======================================================================== */
+
+.topline {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  background: var(--cream);
+  border-bottom: 1px solid #ece5d6;
+  color: var(--green-deep);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 20px;
+  box-sizing: border-box;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.topline .topline-verify {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(2, 35, 19, 0.35);
+}
+.topline:hover .topline-verify {
+  text-decoration-color: var(--green-deep);
+}
+.topline-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--green-deep);
+  opacity: 0.45;
+  flex: 0 0 4px;
+}
+/* The short wording is for phones, where the full sentence would wrap to three lines. */
+.topline-short {
+  display: none;
+}
+@media (max-width: 680px) {
+  .topline-long,
+  .topline-dot,
+  .topline-verify {
+    display: none;
+  }
+  .topline-short {
+    display: inline;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+  }
+}
+
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  box-sizing: border-box;
+}
+@media (max-width: 760px) {
+  .wrap {
+    padding: 0 20px;
+  }
+}
+
+/* ---------- The garland ---------- */
+
+.gn {
+  position: relative;
+  border-top: 1px solid var(--surface);
+  background: var(--ground);
+}
+.gn-scroll {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  box-sizing: border-box;
+  overflow-x: auto;
+  /* The thread and knots hang below the names, so the row needs room under it. */
+  padding-bottom: 22px;
+}
+.gn-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  min-width: 1040px;
+}
+.gn-cell {
+  position: relative;
+}
+.gn-name {
+  position: relative;
+  display: block;
+  text-align: center;
+  padding: 12px 4px 0;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.gn-name:hover,
+.gn-name:focus-visible,
+.gn-name.is-open {
+  color: var(--green);
+  text-decoration: underline;
+  text-decoration-color: var(--gold-deep);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.gn-chev {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 9px;
+  border-right: 1.4px solid currentColor;
+  border-bottom: 1.4px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+  opacity: 0.5;
+  transition:
+    transform 0.3s ease,
+    opacity 0.2s ease;
+}
+.gn-name.is-open .gn-chev {
+  transform: translateY(1px) rotate(225deg);
+  opacity: 0.9;
+}
+.gn-swag {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 1px);
+  width: 100%;
+  height: 12px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(240, 200, 90, 0.5));
+}
+.gn-knot {
+  position: absolute;
+  left: 100%;
+  top: calc(100% + 2px);
+  width: 20px;
+  height: 16px;
+  margin-left: -10px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(240, 200, 90, 0.55));
+}
+/* The garland is a closed thread, so the last cell's knot would hang off the end. */
+.gn-cell:last-child .gn-knot {
+  display: none;
+}
+
+/* ---------- The dropdown ---------- */
+
+.gn-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 70;
+  /*
+   * The bridge: the panel's own box starts at the row's bottom edge, so the pointer never
+   * crosses dead space on its way down into it. Only the panel inside takes the pointer.
+   */
+  pointer-events: none;
+}
+.gn-panel {
+  position: relative;
+  display: grid;
+  margin: 17px auto 0;
+  width: min(1180px, calc(100% - 48px));
+  box-sizing: border-box;
+  background: var(--paper-warm);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  box-shadow: 0 34px 70px -34px rgba(70, 45, 25, 0.38);
+  padding: 28px 32px 30px;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 20px 30px;
+  pointer-events: auto;
+  clip-path: inset(0 0 100% 0);
+  opacity: 0;
+  transition:
+    clip-path 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s,
+    opacity 0.25s ease 0.08s;
+}
+.gn-menu.is-open .gn-panel {
+  clip-path: inset(-40px -80px -120px -80px);
+  opacity: 1;
+}
+.gn-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gn-head {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.gn-col a {
+  display: flex;
+  align-items: center;
+  padding: 5px 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.25;
+  color: var(--ink);
+  text-decoration: none;
+}
+.gn-col a:hover,
+.gn-col a:focus-visible {
+  color: var(--green);
+  text-decoration: underline;
+  text-decoration-color: var(--gold-deep);
+  text-underline-offset: 4px;
+}
+.gn-col a.gn-all {
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-panel,
+  .gn-chev {
+    transition: none;
+  }
+}
+
+/* ===========================================================================
+ * The footer and the cm | in switch
+ * ======================================================================== */
+
+.footer-tagline {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--green);
+  margin: 0.75rem 0 0.35rem;
+}
+.footer-venture {
+  margin: 0 0 0.9rem;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+.footer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fchip {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold-text);
+  border: 1px solid var(--line-gold);
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: var(--ground);
+}
+.footer-col h4 {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  margin: 0 0 0.75rem;
+  color: var(--ink);
+}
+.footer-col h4.footer-follow {
+  margin-top: 1.5rem;
+}
+.footer-note {
+  display: block;
+  margin: 0.1rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+.footer-social {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: var(--green);
+  border: 1px solid var(--line-warm);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+.footer-social a:hover,
+.footer-social a:focus-visible {
+  background: var(--paper);
+  border-color: var(--gold-deep);
+}
+.footer-base-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* The switch: two buttons, so a screen reader hears which unit is in use. */
+.unitsw {
+  display: inline-flex;
+  border: 1px solid var(--line-warm);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--ground);
+}
+.unitsw button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  padding: 5px 12px;
+  min-height: 28px;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.unitsw button:hover {
+  color: var(--green);
+}
+.unitsw button.is-on {
+  background: var(--green);
+  color: var(--paper);
 }

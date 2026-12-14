@@ -14,6 +14,7 @@ import {
 import type {Route} from './+types/root';
 import {parseEnv} from '~/lib/env.server';
 import {gallerySettings} from '~/lib/gallery-settings.server';
+import {unitFromCookie} from '~/lib/measure';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import {PageLayout} from './components/PageLayout';
@@ -69,7 +70,7 @@ export const meta: Route.MetaFunction = () => [
   {name: 'theme-color', content: '#FBF4E5'},
 ];
 
-export async function loader({context}: Route.LoaderArgs) {
+export async function loader({context, request}: Route.LoaderArgs) {
   const {storefront, env, cart} = context;
   const config = parseEnv(env);
   const settings = await gallerySettings(storefront);
@@ -77,6 +78,9 @@ export async function loader({context}: Route.LoaderArgs) {
   return {
     cart: cart.get(),
     settings,
+    // Read here rather than in the browser so the first paint is already in the visitor's unit.
+    // Measuring a wall in the wrong unit for a moment is the kind of flicker people distrust.
+    unit: unitFromCookie(request.headers.get('cookie')),
     enquiryEmail: config.PHULHAAR_ENQUIRY_EMAIL ?? 'hello@pjk.co.in',
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
     shop: getShopAnalytics({
@@ -132,6 +136,7 @@ export default function App() {
         cart={data.cart}
         enquiryEmail={data.enquiryEmail}
         announcement={data.settings.announcement}
+        unit={data.unit}
       >
         <Outlet />
       </PageLayout>

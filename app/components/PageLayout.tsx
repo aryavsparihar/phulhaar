@@ -6,11 +6,14 @@ import {Footer} from '~/components/Footer';
 import {Header, HeaderMenu} from '~/components/Header';
 import {CartMain} from '~/components/CartMain';
 import {SearchPanel} from '~/components/SearchPanel';
+import {UnitProvider} from '~/components/Units';
+import type {Unit} from '~/lib/measure';
 
 interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
   enquiryEmail: string;
   announcement: string | null;
+  unit: Unit;
   children?: React.ReactNode;
 }
 
@@ -19,6 +22,7 @@ export function PageLayout({
   children = null,
   enquiryEmail,
   announcement,
+  unit,
 }: PageLayoutProps) {
   // The admin is a workspace, not a page of the shop: no shop header, footer or cart.
   const {pathname} = useLocation();
@@ -26,16 +30,18 @@ export function PageLayout({
     return <main className="admin-shell">{children}</main>;
   }
   return (
-    <Aside.Provider>
-      <CartAside cart={cart} />
-      <SearchAside />
-      <Aside type="mobile" heading="Menu">
-        <HeaderMenu viewport="mobile" />
-      </Aside>
-      <Header cart={cart} announcement={announcement} />
-      <main>{children}</main>
-      <Footer enquiryEmail={enquiryEmail} />
-    </Aside.Provider>
+    <UnitProvider initial={unit}>
+      <Aside.Provider>
+        <CartAside cart={cart} />
+        <SearchAside />
+        <Aside type="mobile" heading="Menu">
+          <HeaderMenu viewport="mobile" />
+        </Aside>
+        <Header cart={cart} announcement={announcement} />
+        <main id="content">{children}</main>
+        <Footer enquiryEmail={enquiryEmail} />
+      </Aside.Provider>
+    </UnitProvider>
   );
 }
 
