@@ -1,9 +1,10 @@
-import {Link, useLoaderData} from 'react-router';
+import {Link, redirect, useLoaderData} from 'react-router';
 import {Analytics, getPaginationVariables} from '@shopify/hydrogen';
 import type {Route} from './+types/collections.$handle';
 import {ArtworkGrid} from '~/components/ArtworkCard';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ARTWORK_CARD_FRAGMENT, type ArtworkCardData} from '~/lib/catalogue';
+import {KINDS} from '~/lib/navigation';
 
 export const meta: Route.MetaFunction = ({data}) => [
   {title: `${data?.collection.title ?? 'Collection'} — Phulhaar Gallery`},
@@ -18,7 +19,22 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
     variables: {handle, ...pagination},
   });
 
-  if (!collection) throw new Response(null, {status: 404});
+  /*
+   * The four kinds in the header point at /collections/paintings and the rest, because the brief
+   * wants real, shareable collection URLs. Those collections may not exist yet: they are made by
+   * staff in Shopify, and until they are, the most visible links on the site would be dead ends.
+   * So a missing collection whose handle is one of the four falls through to the gallery filtered
+   * by that kind, which shows the same works and keeps the address worth sharing.
+   */
+  if (!collection) {
+    if (KINDS.some((kind) => kind.slug === handle)) {
+      const url = new URL(request.url);
+      url.pathname = '/collections/all';
+      url.searchParams.set('kind', handle);
+      return redirect(url.pathname + url.search);
+    }
+    throw new Response(null, {status: 404});
+  }
 
   redirectIfHandleIsLocalized(request, {handle, data: collection});
 

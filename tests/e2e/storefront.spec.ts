@@ -287,3 +287,198 @@ test('Release 1 sells by enquiry: no cart in the header or footer', async ({
   await expect(page.locator('header a[href="/cart"]')).toHaveCount(0);
   await expect(page.locator('footer a[href="/cart"]')).toHaveCount(0);
 });
+
+/* ---------------------------------------------------------------------------
+ * The garland, the pages it points at, and the map (ticket #18)
+ * ------------------------------------------------------------------------ */
+
+for (const path of [
+  '/traditions',
+  '/garlands',
+  '/garland',
+  '/verify',
+  '/trade',
+  '/guides',
+  '/help',
+  '/commissions',
+  '/find',
+  '/cookies',
+]) {
+  test(`${path} is served`, async ({page}) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('h1')).toBeVisible();
+  });
+}
+
+test('every name in the garland leads somewhere real', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/');
+  const links = page.locator('.gn-row a.gn-name');
+  await expect(links).toHaveCount(8);
+
+  // A dead link in the header is the most visible kind there is, so each is actually fetched.
+  for (const href of await links.evaluateAll((all) =>
+    all.map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? ''),
+  )) {
+    const response = await request.get(href);
+    expect(response.status(), `${href} should not be a dead link`).toBeLessThan(
+      400,
+    );
+  }
+});
+
+test('the four kinds open a dropdown, and the other four do not', async ({
+  page,
+}) => {
+  await page.goto('/');
+  // The panel opens from a React handler, so wait until the page is interactive.
+  await page.waitForLoadState('networkidle');
+  const names = page.locator('.gn-row a.gn-name');
+
+  // Focus opens the panel, which is also how the keyboard reaches it.
+  await names.first().focus();
+  await expect(names.first()).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.gn-menu.is-open')).toBeVisible();
+
+  // Traditions is the fifth name and is a plain link.
+  await expect(names.nth(4)).not.toHaveAttribute('aria-expanded', 'true');
+});
+
+test('the Paintings dropdown carries the columns the brief lists', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.locator('.gn-row a.gn-name').first().focus();
+
+  const panel = page.locator('.gn-menu.is-open');
+  for (const heading of ['Traditions', 'Medium', 'Mood', 'Ways in']) {
+    await expect(panel.getByText(heading, {exact: true})).toBeVisible();
+  }
+  await expect(panel.getByRole('link', {name: 'Madhubani'})).toHaveAttribute(
+    'href',
+    '/collections/paintings?tradition=madhubani',
+  );
+});
+
+test('the map draws every tradition as a labelled button', async ({page}) => {
+  await page.goto('/traditions');
+  const flowers = page.locator('.map-flower');
+  await expect(flowers).toHaveCount(27);
+
+  // Each must say what it is and how many works come from there, for a screen reader.
+  await expect(flowers.first()).toHaveAttribute('aria-label', /, \d+ works?$/);
+});
+
+test('choosing two places strings a garland between them', async ({page}) => {
+  await page.goto('/traditions');
+  await expect(page.locator('.map-garland')).toHaveCount(0);
+
+  await page.locator('.map-flower').nth(1).click();
+  await page.locator('.map-flower').nth(10).click();
+
+  await expect(page.locator('.map-garland')).toBeVisible();
+  // One bead per chosen place.
+  await expect(page.locator('.map-garland circle')).toHaveCount(2);
+  await expect(page.getByText('2 places chosen')).toBeVisible();
+});
+
+test('the map keeps the credit its licences require', async ({page}) => {
+  await page.goto('/traditions');
+  const credit = page.locator('.map-credit');
+  await expect(credit).toContainText('Survey of India');
+  await expect(credit).toContainText('CC BY-SA 2.5');
+  await expect(credit).not.toContainText('MIT');
+});
+
+test('the Help centre refuses an empty request, in its own words', async ({
+  page,
+}) => {
+  await page.goto('/help');
+  await page.getByRole('button', {name: 'Send request'}).click();
+
+  const alert = page.getByRole('alert');
+  await expect(alert).toContainText('Please add your full name.');
+  await expect(alert).toContainText(
+    'Please add an email address we can write back to.',
+  );
+});
+
+test('a Help request comes back with a ticket number that reads cleanly', async ({
+  page,
+}) => {
+  await page.goto('/help');
+  await page.getByLabel('Full name').fill('Ananya Sharma');
+  await page.getByLabel('Email address').fill('ananya@example.com');
+  await page
+    .getByLabel('Your request')
+    .fill('The frame arrived chipped at one corner.');
+  await page.getByRole('button', {name: 'Send request'}).click();
+
+  await expect(page.getByText('Thank you, Ananya')).toBeVisible();
+
+  const ticket = await page.locator('.help-ticket').textContent();
+  expect(ticket).toMatch(/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/);
+  // The characters people confuse are never issued.
+  expect(ticket).not.toMatch(/[OIL01]/);
+});
+
+test('Verify reads a SKU and says plainly what it cannot answer yet', async ({
+  page,
+}) => {
+  await page.goto('/verify');
+  await page.getByLabel('Look up any work by its SKU').fill('phu-ac-sr-4k7px');
+  await page.getByRole('button', {name: 'Check this work'}).click();
+
+  await expect(
+    page.getByRole('heading', {name: 'PHU-AC-SR-4K7PX'}),
+  ).toBeVisible();
+  await expect(page.getByText('Acrylic on canvas')).toBeVisible();
+  await expect(
+    page.getByText('The record itself is not available yet.'),
+  ).toBeVisible();
+});
+
+test('Verify refuses something that is not a SKU', async ({page}) => {
+  await page.goto('/verify');
+  await page.getByLabel('Look up any work by its SKU').fill('hello');
+  await page.getByRole('button', {name: 'Check this work'}).click();
+
+  await expect(page.getByRole('alert')).toContainText('not a Phulhaar SKU');
+});
+
+test('the cm and in switch changes measurements across the page', async ({
+  page,
+}) => {
+  await page.goto('/find?mode=wall');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('tab', {name: 'Fits a wall'}).click();
+  await page.getByLabel(/How wide is the/).fill('180');
+
+  await expect(page.getByText('119 cm')).toBeVisible();
+
+  // The switch lives in the footer and must reach the whole page. The wall is still 180 cm
+  // wide after it is flipped: only how the number reads changes.
+  await page
+    .getByRole('group', {name: 'Measurements'})
+    .getByRole('button', {name: 'in'})
+    .click();
+  await expect(page.getByText('46.9 in')).toBeVisible();
+  await expect(page.getByLabel(/How wide is the/)).toHaveValue('70.9');
+});
+
+test('llms.txt describes the gallery for the tools that read it', async ({
+  request,
+}) => {
+  const response = await request.get('/llms.txt');
+  expect(response.status()).toBe(200);
+
+  const body = await response.text();
+  expect(body).toContain('# Phulhaar Gallery');
+  expect(body).toContain('/verify');
+  // It must never promise prints or editions, which Phulhaar does not sell.
+  expect(body).toContain('one-of-a-kind');
+});

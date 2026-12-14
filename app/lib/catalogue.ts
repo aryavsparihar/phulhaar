@@ -259,6 +259,8 @@ export const ORIENTATION_LABELS: Record<Orientation, string> = {
 export interface CatalogueEntry {
   work: ArtworkCardData;
   available: boolean;
+  /** Painting, Drawing, Sculpture or Textile & craft: the product type. */
+  kind: string;
   size: SizeBand | null;
   orientation: Orientation | null;
   mediums: string[];
@@ -296,6 +298,7 @@ export function catalogueEntry(
         price: work.priceRange.minVariantPrice.amount,
       }),
     ),
+    kind: work.productType ?? '',
     size: dims ? sizeBandOf(dims) : null,
     orientation: dims ? orientationOf(dims) : null,
     mediums: namesOf(work.mediums),
@@ -311,6 +314,11 @@ export function catalogueEntry(
 export interface CatalogueFilters {
   tag: string;
   available: boolean;
+  /**
+   * One of the four kinds of work. Matched against the product type by handle, so that the
+   * header's four names work whether or not anyone has made the matching collection in Shopify.
+   */
+  kind: string;
   size: SizeBand | null;
   orientation: Orientation | null;
   medium: string;
@@ -329,6 +337,7 @@ export function parseCatalogueFilters(
   return {
     tag: text(params.get('tag')),
     available: params.get('available') === '1',
+    kind: text(params.get('kind')),
     size: size && size in SIZE_LABELS ? (size as SizeBand) : null,
     orientation:
       orientation && orientation in ORIENTATION_LABELS
@@ -338,6 +347,15 @@ export function parseCatalogueFilters(
     tradition: text(params.get('tradition')),
     colour: text(params.get('colour') ?? params.get('color')),
   };
+}
+
+/** "Textile & craft" and "textile-craft" are the same kind written two ways. */
+export function kindHandle(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/&/g, ' ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 const same = (a: string, b: string) =>
@@ -356,6 +374,13 @@ function passes(
   if (ignore !== 'tag' && filters.tag && !includes(entry.tags, filters.tag))
     return false;
   if (ignore !== 'available' && filters.available && !entry.available)
+    return false;
+  // By handle, so "textile-craft" in the address matches the product type "Textile & craft".
+  if (
+    ignore !== 'kind' &&
+    filters.kind &&
+    kindHandle(entry.kind) !== kindHandle(filters.kind)
+  )
     return false;
   if (ignore !== 'size' && filters.size && entry.size !== filters.size)
     return false;
@@ -520,6 +545,7 @@ export function catalogueHref(
   if (filters.available) params.set('available', '1');
   if (filters.size) params.set('size', filters.size);
   if (filters.orientation) params.set('orientation', filters.orientation);
+  if (filters.kind) params.set('kind', filters.kind);
   if (filters.medium) params.set('medium', filters.medium);
   if (filters.tradition) params.set('tradition', filters.tradition);
   if (filters.colour) params.set('colour', filters.colour);
@@ -532,6 +558,7 @@ export function catalogueHref(
 export const NO_FILTERS: CatalogueFilters = {
   tag: '',
   available: false,
+  kind: '',
   size: null,
   orientation: null,
   medium: '',

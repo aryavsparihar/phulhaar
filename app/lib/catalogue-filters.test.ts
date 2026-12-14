@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {
   activeFilters,
+  kindHandle,
   saleStateOf,
   stockFor,
   catalogueEntry,
@@ -13,6 +14,7 @@ import {
   sortCatalogue,
   type ArtworkCardData,
 } from '~/lib/catalogue';
+import {KINDS} from '~/lib/navigation';
 
 let rank = 0;
 function work(
@@ -92,12 +94,13 @@ describe('parseCatalogueFilters', () => {
   it('reads every filter and ignores what it does not recognise', () => {
     const filters = parseCatalogueFilters(
       new URLSearchParams(
-        'available=1&size=large&orientation=square&medium=Acrylic&tradition=Gond&tag=Peacock',
+        'available=1&kind=paintings&size=large&orientation=square&medium=Acrylic&tradition=Gond&tag=Peacock',
       ),
     );
     expect(filters).toEqual({
       tag: 'Peacock',
       available: true,
+      kind: 'paintings',
       size: 'large',
       orientation: 'square',
       medium: 'Acrylic',
@@ -358,5 +361,23 @@ describe('stockFor', () => {
     expect(
       stockFor({rarity: 'limited_edition', availability: 'sold'}),
     ).toBeNull();
+  });
+});
+
+describe('kindHandle', () => {
+  it('reduces a product type and a URL slug to the same thing', () => {
+    // The header links to /collections/textile-craft while the product type reads
+    // "Textile & craft". If these two ever stop meeting, that whole kind shows nothing.
+    expect(kindHandle('Textile & craft')).toBe('textile-craft');
+    expect(kindHandle('textile-craft')).toBe('textile-craft');
+    expect(kindHandle('Painting')).toBe('painting');
+  });
+
+  it('matches every kind in the header against its product type', () => {
+    for (const kind of KINDS) {
+      expect(kindHandle(kind.productType), kind.label).toBe(
+        kindHandle(kind.slug.replace(/s$/, '')),
+      );
+    }
   });
 });

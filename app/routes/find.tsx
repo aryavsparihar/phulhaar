@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {Form, Link, useSearchParams} from 'react-router';
 import type {Route} from './+types/find';
 import {useUnit} from '~/components/Units';
-import {fromInputValue} from '~/lib/measure';
+import {fromInputValue, toInputValue} from '~/lib/measure';
 import {KINDS, kindUrl, MOODS, handleOf} from '~/lib/navigation';
 
 export const meta: Route.MetaFunction = () => [
@@ -52,10 +52,15 @@ export default function Find() {
     ['describe', 'wall', 'browse'].includes(initial) ? initial : 'describe',
   );
   const {unit, length} = useUnit();
-  const [space, setSpace] = useState('');
+  /*
+   * Held in centimetres, not as the typed string. The first version kept the string, so flipping
+   * the switch quietly reread "180" as 180 inches and the answer jumped to a wall four and a half
+   * metres wide. The measurement is a fact about a room and should not change because the visitor
+   * changed how they want to read it; only the number shown does.
+   */
+  const [spaceCm, setSpaceCm] = useState<number | null>(null);
   const [against, setAgainst] = useState<'wall' | 'furniture'>('furniture');
 
-  const spaceCm = fromInputValue(space, unit);
   const suggested = spaceCm ? suggestedWidthCm(spaceCm, against) : null;
 
   return (
@@ -141,8 +146,10 @@ export default function Find() {
               id="space"
               name="space"
               inputMode="decimal"
-              value={space}
-              onChange={(event) => setSpace(event.target.value)}
+              value={toInputValue(spaceCm, unit)}
+              onChange={(event) =>
+                setSpaceCm(fromInputValue(event.target.value, unit))
+              }
               placeholder={unit === 'cm' ? '180' : '71'}
             />
             <span className="fine">
