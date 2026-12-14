@@ -41,39 +41,61 @@ than belt-and-braces.
 Title, description, price, handle, images and inventory are Shopify's own product fields. Weight is
 the native variant weight. Everything else is a metafield:
 
-| Field                       | Type      | Who sets it | Filter |
-| --------------------------- | --------- | ----------- | ------ |
-| `phulhaar.artist`           | ref       | pjk         | yes    |
-| `phulhaar.year`             | integer   | artist      | —      |
-| `phulhaar.category`         | ref       | artist      | yes    |
-| `phulhaar.mediums`          | ref list  | artist      | yes    |
-| `phulhaar.surface`          | ref       | artist      | yes    |
-| `phulhaar.styles`           | ref list  | artist      | yes    |
-| `phulhaar.traditions`       | ref list  | artist      | yes    |
-| `phulhaar.subjects`         | ref list  | artist      | yes    |
-| `phulhaar.artist_note`      | long text | artist      | —      |
-| `phulhaar.height_cm`        | decimal   | artist      | —      |
-| `phulhaar.width_cm`         | decimal   | artist      | —      |
-| `phulhaar.depth_cm`         | decimal   | artist      | —      |
-| `phulhaar.orientation`      | text      | computed    | yes    |
-| `phulhaar.size_band`        | text      | computed    | yes    |
-| `phulhaar.rarity`           | text      | artist      | yes    |
-| `phulhaar.edition_size`     | integer   | artist      | —      |
-| `phulhaar.edition_number`   | integer   | artist      | —      |
-| `phulhaar.signed`           | boolean   | artist      | yes    |
-| `phulhaar.has_certificate`  | boolean   | artist      | —      |
-| `phulhaar.framed`           | boolean   | artist      | yes    |
-| `phulhaar.frame_details`    | text      | artist      | —      |
-| `phulhaar.ready_to_hang`    | boolean   | artist      | yes    |
-| `phulhaar.ships_as`         | text      | artist      | —      |
-| `phulhaar.ships_from_city`  | text      | artist      | —      |
-| `phulhaar.ships_from_state` | ref       | artist      | yes    |
-| `phulhaar.dispatch_days`    | integer   | artist      | —      |
-| `phulhaar.availability`     | text      | staff       | yes    |
-| `phulhaar.colours`          | ref list  | staff       | yes    |
-| `phulhaar.review_status`    | text      | staff       | —      |
-| `phulhaar.review_notes`     | long text | staff       | —      |
-| `phulhaar.submitted_at`     | date_time | computed    | —      |
+| Field                        | Type      | Who sets it | Facet |
+| ---------------------------- | --------- | ----------- | ----- |
+| `phulhaar.artist`            | ref       | pjk         | yes   |
+| `phulhaar.year`              | integer   | artist      | —     |
+| `phulhaar.category`          | ref       | artist      | yes   |
+| `phulhaar.mediums`           | ref list  | artist      | yes   |
+| `phulhaar.surface`           | ref       | artist      | yes   |
+| `phulhaar.styles`            | ref list  | artist      | yes   |
+| `phulhaar.traditions`        | ref list  | artist      | yes   |
+| `phulhaar.subjects`          | ref list  | artist      | yes   |
+| `phulhaar.artist_note`       | long text | artist      | —     |
+| `phulhaar.height_cm`         | decimal   | artist      | —     |
+| `phulhaar.width_cm`          | decimal   | artist      | —     |
+| `phulhaar.depth_cm`          | decimal   | artist      | —     |
+| `phulhaar.orientation`       | text      | computed    | yes   |
+| `phulhaar.size_band`         | text      | computed    | yes   |
+| `phulhaar.rarity`            | text      | artist      | yes   |
+| `phulhaar.edition_size`      | integer   | artist      | —     |
+| `phulhaar.edition_number`    | integer   | artist      | —     |
+| `phulhaar.signed`            | boolean   | artist      | yes   |
+| `phulhaar.has_certificate`   | boolean   | artist      | —     |
+| `phulhaar.framed`            | boolean   | artist      | yes   |
+| `phulhaar.frame_details`     | text      | artist      | —     |
+| `phulhaar.ready_to_hang`     | boolean   | artist      | yes   |
+| `phulhaar.ships_as`          | text      | artist      | —     |
+| `phulhaar.ships_from_city`   | text      | artist      | —     |
+| `phulhaar.ships_from_state`  | ref       | artist      | yes   |
+| `phulhaar.dispatch_days`     | integer   | artist      | —     |
+| `phulhaar.availability`      | text      | staff       | yes   |
+| `phulhaar.colours`           | ref list  | staff       | yes   |
+| `phulhaar.review_status`     | text      | staff       | —     |
+| `phulhaar.review_notes`      | long text | staff       | —     |
+| `phulhaar.submitted_at`      | date      | computed    | —     |
+| `phulhaar.medium_line`       | text      | artist      | —     |
+| `phulhaar.moods`             | text list | artist      | yes   |
+| `phulhaar.occasions`         | text list | artist      | yes   |
+| `phulhaar.seasons`           | text list | artist      | yes   |
+| `phulhaar.made_old_way`      | boolean   | artist      | yes   |
+| `phulhaar.made_old_way_how`  | text list | artist      | —     |
+| `phulhaar.open_to_version`   | boolean   | artist      | yes   |
+| `phulhaar.keeps_colour_lamp` | boolean   | computed    | yes   |
+| `phulhaar.framing_available` | boolean   | staff       | —     |
+| `phulhaar.hanging`           | text      | artist      | —     |
+| `phulhaar.frame_set`         | ref       | staff       | —     |
+| `phulhaar.frame_override`    | ref list  | staff       | —     |
+| `phulhaar.material_finish`   | text      | artist      | —     |
+| `phulhaar.base`              | text      | artist      | —     |
+| `phulhaar.where_it_sits`     | text list | artist      | yes   |
+| `phulhaar.indoors_outdoors`  | text list | artist      | yes   |
+| `phulhaar.care`              | long text | artist      | —     |
+| `phulhaar.packing`           | long text | artist      | —     |
+| `phulhaar.artists_words`     | rich text | artist      | —     |
+| `phulhaar.voice_note`        | file      | artist      | —     |
+| `phulhaar.voice_subtitles`   | file      | staff       | —     |
+| `phulhaar.zoom_image`        | file      | artist      | —     |
 
 ### The computed three
 
@@ -101,22 +123,25 @@ ambiguous.
 Filled from the public profile PJK staff approved, through the lifecycle webhook. Nothing here is
 editable in Phulhaar.
 
-| Field             | Type      | Who sets it |
-| ----------------- | --------- | ----------- |
-| `artist_id`       | text      | PJK         |
-| `display_name`    | text      | PJK         |
-| `biography`       | long text | PJK         |
-| `statement`       | long text | PJK         |
-| `portrait`        | file      | PJK         |
-| `city`            | text      | PJK         |
-| `state`           | ref       | PJK         |
-| `mediums`         | ref list  | PJK         |
-| `traditions`      | ref list  | PJK         |
-| `exhibitions`     | long text | PJK         |
-| `links`           | url list  | PJK         |
-| `pjk_verified`    | boolean   | PJK         |
-| `standing`        | text      | PJK         |
-| `profile_version` | integer   | PJK         |
+| Field                  | Type      |
+| ---------------------- | --------- |
+| `artist_id`            | text      |
+| `display_name`         | text      |
+| `biography`            | long text |
+| `statement`            | long text |
+| `portrait`             | file      |
+| `city`                 | text      |
+| `state`                | ref       |
+| `mediums`              | ref list  |
+| `traditions`           | ref list  |
+| `one_line`             | text      |
+| `studio_photos`        | file list |
+| `show_first_collector` | boolean   |
+| `exhibitions`          | long text |
+| `links`                | url list  |
+| `pjk_verified`         | boolean   |
+| `standing`             | text      |
+| `profile_version`      | integer   |
 
 `artist_id` matches `^(AT|PT)\d{6,}$` and is the join between the two systems. `profile_version`
 exists so a webhook arriving out of order cannot overwrite newer data with older. `pjk_verified`
@@ -145,18 +170,60 @@ deletes one, because deleting it would strip it from every artwork that referenc
 The colour taxonomy carries an extra `swatch` colour field, which is what lets Search & Discovery
 render the colour filter as swatches instead of words.
 
-## Filters
+## What the gallery edits
 
-**Shopify allows 25 filters per store, standard and custom together.** The sixteen marked above,
-plus Shopify's own price and availability, leaves about seven spare. Adding a facet later means
-giving one up.
+Everything a visitor can read, see or click has to be changeable in Shopify without touching code
+(brief 2.3). The Shopify theme editor does not reach a Hydrogen storefront, so all of it comes
+from metaobjects, metafields, menus, the blog, Files or Settings.
 
-Turning them on is a manual step the Admin API does not cover: open the free **Search &
-Discovery** app and add each one. The setup script prints the count as a reminder when it finishes.
+These are the definitions that carry it. Each is named after the page and section it controls, and
+every field has a help line saying where it shows — the admin is meant to be usable by someone who
+did not build the site, which is the whole reason it was set up before the pages were (brief 2.2).
 
-Shown on the artwork page but deliberately **not** filters, because they are things a buyer reads
-once they are interested rather than narrows by: year, exact dimensions, edition size and number,
-certificate, frame details, how it ships, dispatch time, and the artist's note.
+| Definition                | Type                        | Fields |
+| ------------------------- | --------------------------- | ------ |
+| Site · Top line           | `phulhaar_site_topline`     | 4      |
+| Site · Welcome pop-up     | `phulhaar_site_welcome`     | 10     |
+| Home · Banner slide       | `phulhaar_home_banner`      | 18     |
+| Home · In the studio note | `phulhaar_home_studio_note` | 7      |
+| Page · Section text       | `phulhaar_page_section`     | 10     |
+| Page · Section order      | `phulhaar_page_order`       | 2      |
+| Garland                   | `phulhaar_garland`          | 11     |
+| Guest curator             | `phulhaar_guest_curator`    | 5      |
+| Frame set                 | `phulhaar_frame_set`        | 2      |
+| Frame                     | `phulhaar_frame`            | 6      |
+| Footer · Settings         | `phulhaar_footer`           | 8      |
+| Social link               | `phulhaar_social_link`      | 4      |
+| Help · Quick link         | `phulhaar_help_quick_link`  | 5      |
+| Trade · Question          | `phulhaar_trade_question`   | 3      |
+
+Two of them are the general lever. **Page · Section text** holds the eyebrow, heading, intro and
+button of every section on every page, whether it is shown at all, and the space above and below
+it. **Page · Section order** holds that page's sections in a list, so they can be dragged into a
+new order or taken out.
+
+What stays in code: the layout grid, the spacing inside a component, the animations, the light
+model, the AR engine, the drawing of India, and the filter and search logic.
+
+## Filters, and why they are not Shopify's
+
+The gallery's facets are filtered and counted **in the Hydrogen loader**, not by Shopify's Search
+& Discovery app. Two reasons, both from the brief (ticket #18, section 3.2): most of our facets
+are lists — moods, seasons, materials, what is in the work — and every one shows a live count
+beside it. Shopify's filters do neither.
+
+So the loader fetches the collection's works with these metafields, filters and counts there, and
+caches the result. At this catalogue's size that is quick; it is worth revisiting past about a
+thousand works.
+
+The consequence worth knowing: **Shopify's cap of 25 filters per store does not bind us.** There
+are 24 facets marked above, which would have been over it. Nothing has to be switched on in the
+admin, and `scripts/shopify-setup.ts` says so when it finishes.
+
+Shown on the artwork page but deliberately **not** facets, because they are things a buyer reads
+once they are already interested rather than narrows by: year, exact dimensions, edition size and
+number, certificate, frame details, how it ships, dispatch time, care, packing and the artist's
+note.
 
 ## Review states
 

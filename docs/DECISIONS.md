@@ -288,6 +288,36 @@ it is a breaking change that removes `hydrogen()` from the Vite plugin and the
 **Worth scheduling as its own piece of work**, since 2026.4 will stop getting fixes eventually.
 Not Phase 0, and not something to bury in a set-up branch.
 
+## 4b. What ticket #18 settled, and what it changed
+
+The design pack that came with the full build brief (ticket #18, 8 December 2026) is the reference
+for look, wording and spacing; this document and the brief are the reference for behaviour and
+data. Where the two disagreed, the pack won, because it is what the previews show.
+
+**Three things in the first build were wrong and have been corrected.** The ink green is #03311A,
+a shade deeper than the brand note had it. The single magenta accent became a range of golds, with
+most interface text in a near-black plum and body copy a softer plum; magenta is still the
+monogram's colour and still belongs on the mark, but it is no longer the interface's accent. And
+the body face is Mulish, not EB Garamond.
+
+**Filtering does not go through Search & Discovery.** The gallery's facets are lists and each
+shows a live count, and Shopify's filters do neither, so the loader filters and counts (brief
+3.2). This is why there are 24 facets where Shopify would allow 25 filters in total, and why there
+is nothing to switch on in the admin. Worth revisiting past about a thousand works.
+
+**The admin comes before the pages.** Fourteen metaobject definitions let the gallery change every
+heading, intro, button, banner slide, garland, frame, footer line and quick link without touching
+code, and they were built first on purpose: on pjk.co.in the two drifted apart because the pages
+came first (ticket #17).
+
+**The map's credit was wrong and is fixed.** It said "MIT licence"; DataMeet shares the outline
+under CC BY-SA 2.5 / ODbL and the state lines under CC BY 4.0. The corrected line must stay on the
+live map.
+
+**The site's own name.** The brief writes the site as phulhaar.com throughout, while the earlier
+note had phulhaargallery.com as the main domain. Nothing is hard-coded either way: every address
+the site prints comes from PHULHAAR_SITE_URL, so settling it is a change to one variable.
+
 ## 5. Still to decide
 
 Needed before the phases that depend on them, not now:
