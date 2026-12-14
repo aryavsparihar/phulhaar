@@ -2797,3 +2797,205 @@ form.facets {
 .crumbs a {
   color: var(--ink-muted);
 }
+
+/* ===========================================================================
+ * The map of India
+ * ======================================================================== */
+
+.map {
+  margin: 0 auto 3rem;
+  max-width: 760px;
+}
+.map-figure {
+  position: relative;
+  width: 100%;
+  background: var(--paper);
+  border-radius: 4px;
+}
+.map-land {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.map-garland {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.map-flowers {
+  position: absolute;
+  inset: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.map-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.map-flower {
+  display: block;
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 999px;
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+.map-flower svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 2px rgba(60, 40, 20, 0.35));
+}
+.map-flower:hover,
+.map-flower:focus-visible {
+  transform: scale(1.25);
+}
+.map-flower.is-picked {
+  /* A picked flower keeps a gold ring, so the chosen places read at a glance. */
+  box-shadow: 0 0 0 2px var(--gold-deep);
+  background: rgba(255, 255, 255, 0.75);
+}
+/* A tradition with nothing to show is drawn faded rather than hidden: it is still part of the map. */
+.map-flower.is-empty {
+  opacity: 0.4;
+}
+
+/* The flowers bloom one after another the first time the map opens, then never again. */
+.map-figure:not(.is-bloomed) .map-flower {
+  animation: bloom 0.45s ease both;
+  animation-delay: calc(900ms + var(--bloom-delay, 0ms));
+}
+@keyframes bloom {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.map-figure:not(.is-bloomed) .map-land {
+  animation: settle 0.9s ease both;
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-figure:not(.is-bloomed) .map-flower,
+  .map-figure:not(.is-bloomed) .map-land {
+    animation: none;
+  }
+}
+
+.map-card {
+  position: absolute;
+  left: 50%;
+  z-index: 5;
+  width: 230px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  background: var(--paper-warm);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  box-shadow: 0 16px 34px -18px rgba(70, 45, 25, 0.45);
+  padding: 0.7rem 0.85rem;
+  pointer-events: none;
+}
+.map-card.above {
+  bottom: calc(100% + 12px);
+}
+.map-card.below {
+  top: calc(100% + 12px);
+}
+.map-card.align-left {
+  left: 0;
+  transform: none;
+}
+.map-card.align-right {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.map-card strong {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 1rem;
+  color: var(--green);
+}
+.map-card-where {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--gold-text);
+}
+.map-card-line {
+  font-size: 0.85rem;
+  color: var(--ink-body);
+}
+.map-card-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.map-credit {
+  margin: 0.9rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+/* The Traditions page */
+.trad-head {
+  max-width: 46rem;
+}
+.trad-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
+  margin: 0 0 3rem;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+.trad-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2rem;
+  list-style: none;
+  margin: 0 0 4rem;
+  padding: 0;
+}
+.trad-list h2 {
+  font-size: 1.3rem;
+  margin: 0 0 0.2rem;
+}
+.trad-where {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.trad-see {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green);
+}
