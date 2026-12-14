@@ -7,6 +7,13 @@ import {
   roomLayout,
   type RecentWork,
 } from '~/lib/artwork-page';
+import {
+  LightButtons,
+  LightCaption,
+  LightFilterDefs,
+  useLight,
+} from '~/components/LightSwitch';
+import {LAMP, LIGHT_FILTER_ID} from '~/lib/light';
 
 export interface ViewerImage {
   id?: string | null;
@@ -178,6 +185,17 @@ export function RoomView({
   const px = person.x;
   const top = floor - person.height;
 
+  const {light, setLight, lamp, nudge, setDistance} = useLight();
+  const stageAspect = wall.width / wall.height;
+  const filter = LIGHT_FILTER_ID[light];
+
+  // The lamp is drawn at the wall's real scale: a 34 cm shade, and the artwork's units are
+  // centimetres, so the whole lamp is as tall here as it would be in the room.
+  const lampShadeCm = 34;
+  const lampHeightCm = lampShadeCm * (498.47 / 100.39);
+  const lampX = lamp.x * wall.width;
+  const lampY = lamp.y * wall.height;
+
   return (
     <dialog ref={ref} className="room-dialog" aria-labelledby="room-title">
       {open ? (
@@ -186,6 +204,7 @@ export function RoomView({
             <h2 id="room-title" className="room-title">
               View in a room
             </h2>
+            <LightButtons light={light} onChange={setLight} />
             <button
               type="button"
               className="lightbox-close"
@@ -195,8 +214,14 @@ export function RoomView({
               ×
             </button>
           </div>
+          <LightFilterDefs />
           <svg
             className="room"
+            /*
+              The whole scene is lit, not just the work: a light that changed the painting but
+              left the wall behind it in daylight would look like a cut-out.
+            */
+            style={filter ? {filter: `url(#${filter})`} : undefined}
             viewBox={`-6 -6 ${wall.width + 12} ${wall.height + 26}`}
             role="img"
             aria-label={`${title}, ${label(heightCm)} high and ${label(widthCm)} wide, on a ${wall.width / 100} m wall beside a 1.7 m figure`}
@@ -363,7 +388,102 @@ export function RoomView({
             >
               Wall {wall.width / 100} × {wall.height / 100} m, drawn to scale
             </text>
+
+            {/*
+              The falloff is a multiply layer over the already-filtered scene, so moving the lamp
+              redraws this one rectangle rather than re-filtering the photograph underneath.
+            */}
+            {light === 'lamp' ? (
+              <>
+                <radialGradient
+                  id="room-lamp-pool"
+                  gradientUnits="userSpaceOnUse"
+                  cx={lampX}
+                  cy={lampY}
+                  r={
+                    wall.width *
+                    (0.5 + (LAMP.maxDistance - lamp.distance) * 0.3)
+                  }
+                >
+                  <stop offset="0" stopColor="#fff" stopOpacity="0" />
+                  <stop offset="0.55" stopColor="#2a1c0e" stopOpacity="0.28" />
+                  <stop offset="1" stopColor="#140d05" stopOpacity="0.62" />
+                </radialGradient>
+                <rect
+                  x="0"
+                  y="0"
+                  width={wall.width}
+                  height={floor}
+                  fill="url(#room-lamp-pool)"
+                  pointerEvents="none"
+                />
+                <g
+                  className="room-lamp"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`The lamp, ${Math.round(lamp.distance * 100)} centimetres from the wall. Move it with the arrow keys.`}
+                  onKeyDown={(event) => {
+                    const step = event.shiftKey ? 0.06 : 0.015;
+                    const moves: Record<string, [number, number]> = {
+                      ArrowLeft: [-step, 0],
+                      ArrowRight: [step, 0],
+                      ArrowUp: [0, -step],
+                      ArrowDown: [0, step],
+                    };
+                    const move = moves[event.key];
+                    if (!move) return;
+                    event.preventDefault();
+                    nudge(move[0], move[1]);
+                  }}
+                >
+                  <image
+                    href="/art/lamp.svg"
+                    x={lampX - lampShadeCm / 2}
+                    /* The column always reaches the floor, whatever height the wall is. */
+                    y={floor - lampHeightCm}
+                    width={lampShadeCm}
+                    height={lampHeightCm}
+                  />
+                </g>
+              </>
+            ) : null}
+
+            {light === 'evening' ? (
+              <>
+                <linearGradient id="room-evening" x1="1" y1="0" x2="0" y2="0">
+                  <stop offset="0" stopColor="#1a1206" stopOpacity="0" />
+                  <stop offset="1" stopColor="#1a1206" stopOpacity="0.4" />
+                </linearGradient>
+                <rect
+                  x="0"
+                  y="0"
+                  width={wall.width}
+                  height={floor}
+                  fill="url(#room-evening)"
+                  pointerEvents="none"
+                />
+              </>
+            ) : null}
           </svg>
+
+          {light === 'lamp' ? (
+            <div className="lamp-controls">
+              <label htmlFor="room-lamp-distance">
+                Lamp distance from the wall
+              </label>
+              <input
+                id="room-lamp-distance"
+                type="range"
+                min={LAMP.minDistance}
+                max={LAMP.maxDistance}
+                step={0.05}
+                value={lamp.distance}
+                onChange={(event) => setDistance(Number(event.target.value))}
+              />
+            </div>
+          ) : null}
+
+          <LightCaption light={light} lamp={lamp} stageAspect={stageAspect} />
         </>
       ) : null}
     </dialog>

@@ -3299,3 +3299,91 @@ form.facets {
 .find-chips a {
   text-decoration: none;
 }
+
+/* ===========================================================================
+ * The light switch, the lamp and the lit stage
+ * ======================================================================== */
+
+/* The filter definitions take no space; they exist only to be referenced by id. */
+.light-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.lightsw {
+  display: inline-flex;
+  border: 1px solid var(--line-warm);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--ground);
+}
+.lightsw button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  padding: 6px 14px;
+  min-height: 34px;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.lightsw button:hover {
+  color: var(--green);
+}
+.lightsw button.is-on {
+  background: var(--green);
+  color: var(--paper);
+}
+
+/*
+ * The change of light fades rather than snapping, as a still copy of the scene on the
+ * compositor. Nothing inside the lit scene animates while it changes: an earlier version that
+ * animated the filter itself showed rainbow banding on some graphics hardware.
+ */
+.room {
+  transition: filter 0.7s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .room {
+    transition: none;
+  }
+}
+
+.room-lamp {
+  cursor: grab;
+}
+.room-lamp:focus-visible {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 3px;
+}
+
+.lamp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.9rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+.lamp-controls input[type='range'] {
+  flex: 1 1 180px;
+  max-width: 280px;
+  accent-color: var(--gold-deep);
+}
+
+.light-caption {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
