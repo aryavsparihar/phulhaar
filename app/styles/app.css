@@ -2999,3 +2999,303 @@ form.facets {
   text-transform: uppercase;
   color: var(--green);
 }
+
+/* ===========================================================================
+ * Verify, Trade, Guides, Garlands, Your garland, Commissions
+ * ======================================================================== */
+
+.prose {
+  max-width: 44rem;
+}
+.prose h2 {
+  margin-top: 2rem;
+}
+
+.verify-head {
+  max-width: 44rem;
+}
+.verify-body {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+  margin-bottom: 2.5rem;
+}
+@media (min-width: 60em) {
+  .verify-body {
+    grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
+    gap: 3.5rem;
+  }
+}
+.verify-aside {
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  padding: 1.5rem;
+}
+.verify-list {
+  margin: 0 0 1rem;
+  padding-left: 1.1rem;
+}
+.verify-list li {
+  margin-bottom: 0.4rem;
+}
+.verify-problem {
+  border: 1px solid var(--magenta);
+  background: #fff6f8;
+  border-radius: 3px;
+  padding: 0.9rem 1.1rem;
+  max-width: 44rem;
+}
+.verify-result {
+  background: var(--paper);
+  border: 1px solid var(--line-gold);
+  border-radius: 4px;
+  padding: 1.75rem;
+  margin-bottom: 4rem;
+  max-width: 48rem;
+}
+.verify-result h2 {
+  font-family: var(--font-heading);
+  letter-spacing: 0.1em;
+  margin: 0.3rem 0 1.25rem;
+}
+.verify-rows {
+  margin: 0 0 1.25rem;
+}
+.verify-rows > div {
+  display: grid;
+  gap: 0.2rem 1.5rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line-soft);
+}
+@media (min-width: 40em) {
+  .verify-rows > div {
+    grid-template-columns: minmax(140px, 0.4fr) minmax(0, 1fr);
+  }
+}
+.verify-rows dt {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--gold-text);
+}
+.verify-rows dd {
+  margin: 0;
+}
+.verify-pending {
+  background: var(--ground);
+  border-left: 3px solid var(--gold-deep);
+  padding: 0.9rem 1.1rem;
+  margin: 0 0 0.75rem;
+}
+
+.season-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.season-list li {
+  position: relative;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: var(--paper);
+}
+.season-list li.is-now {
+  border-color: var(--gold-deep);
+  background: var(--ground);
+}
+.season-list h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1.15rem;
+}
+.season-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green);
+  background: var(--gold-wash);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+.season-tag.next {
+  color: var(--gold-text);
+  background: var(--surface);
+}
+
+.garland-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0 0 3rem;
+  padding: 0;
+}
+.garland-list a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+.garland-list img,
+.garland-noimage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--surface);
+  border-radius: 2px;
+}
+.garland-list strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+.garland-remove,
+.garland-confirm button {
+  background: none;
+  border: 0;
+  padding: 0.3rem 0;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.garland-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  margin: 0.4rem 0 0;
+}
+.garland-confirm button {
+  min-height: 34px;
+  padding: 0 0.8rem;
+  text-decoration: none;
+}
+
+.commission-form {
+  max-width: 44rem;
+  margin-bottom: 4rem;
+}
+.commission-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 2rem;
+}
+/* The step that is not in hand is hidden but still submitted, so going back keeps what was typed. */
+.commission-form fieldset.is-folded {
+  display: none;
+}
+.commission-form legend {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  color: var(--ink);
+  margin-bottom: 1rem;
+  padding: 0;
+}
+.commission-choices {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.commission-choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.75rem;
+  align-items: start;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line-warm);
+  border-radius: 4px;
+  cursor: pointer;
+  background: var(--ground);
+  transition: border-color 0.2s ease;
+}
+.commission-choice.is-on {
+  border-color: var(--green);
+  background: var(--paper);
+}
+.commission-choice input {
+  grid-row: span 2;
+  margin-top: 0.25rem;
+}
+.commission-choice strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+.commission-choice span {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+.commission-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Find a work */
+.find-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 2rem;
+}
+.chip.is-on {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--paper);
+}
+.find-panel {
+  max-width: 44rem;
+  margin-bottom: 4rem;
+}
+.find-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 1.25rem 0;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-style: italic;
+}
+.find-against {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+.find-answer {
+  background: var(--paper);
+  border: 1px solid var(--line-gold);
+  border-radius: 4px;
+  padding: 1.25rem 1.4rem;
+}
+.find-answer strong {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  color: var(--green);
+}
+.find-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0 0 1.75rem;
+  padding: 0;
+}
+.find-chips a {
+  text-decoration: none;
+}
