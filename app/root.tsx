@@ -41,7 +41,12 @@ const PRELOADED_FONTS = [
 export function links() {
   return [
     {rel: 'preconnect', href: 'https://cdn.shopify.com'},
-    // The Phulhaar P, from the garland mark: the whole garland is too fine to read at tab size.
+    /*
+     * The SVG first, so a browser that can use it does and stays sharp at any density; the PNGs
+     * are the fallback. The mark is a single marigold from the garland rather than the whole
+     * garland or the P: neither survives being shrunk to 16 px.
+     */
+    {rel: 'icon', type: 'image/svg+xml', href: '/brand/favicon.svg'},
     {rel: 'icon', href: '/favicon.ico', sizes: '32x32'},
     {
       rel: 'icon',
@@ -50,6 +55,7 @@ export function links() {
       href: '/brand/favicon-192.png',
     },
     {rel: 'apple-touch-icon', href: '/brand/apple-touch-icon.png'},
+    {rel: 'manifest', href: '/manifest.webmanifest'},
     ...PRELOADED_FONTS.map((font) => ({
       rel: 'preload',
       as: 'font',
@@ -67,7 +73,7 @@ export const meta: Route.MetaFunction = () => [
     content:
       'Original work by Indian artists — Madhubani, Pichwai, Gond, Warli, Pattachitra, painting, sculpture and textile. Phulhaar Gallery by PAT and J.K. Co.',
   },
-  {name: 'theme-color', content: '#FBF4E5'},
+  {name: 'theme-color', content: '#FBF8F1'},
 ];
 
 export async function loader({context, request}: Route.LoaderArgs) {

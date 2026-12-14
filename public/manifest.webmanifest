@@ -1,0 +1,28 @@
+{
+  "name": "Phulhaar Gallery",
+  "short_name": "Phulhaar",
+  "description": "An online gallery of original work by Indian artists. Every work is one of a kind, sent by the artist who made it.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF4E5",
+  "theme_color": "#FBF8F1",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/brand/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/brand/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
