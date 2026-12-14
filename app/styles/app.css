@@ -538,7 +538,7 @@ textarea:focus {
 }
 
 /* ---------- Aside (cart, search, mobile menu) ---------- */
-aside {
+.overlay aside {
   background: var(--ground);
   box-shadow: 0 0 50px rgba(2, 49, 24, 0.2);
   height: 100vh;
@@ -550,7 +550,7 @@ aside {
   display: flex;
   flex-direction: column;
 }
-aside header {
+.overlay aside header {
   align-items: center;
   border-bottom: 1px solid var(--line);
   display: flex;
@@ -558,10 +558,10 @@ aside header {
   justify-content: space-between;
   padding: 0 1.25rem;
 }
-aside header h3 {
+.overlay aside header h3 {
   margin: 0;
 }
-aside header .close {
+.overlay aside header .close {
   font-weight: bold;
   opacity: 0.8;
   text-decoration: none;
@@ -569,15 +569,15 @@ aside header .close {
   width: 20px;
   font-size: 1.4rem;
 }
-aside main {
+.overlay aside main {
   margin: 1.25rem;
   overflow-y: auto;
   min-height: 0;
 }
-aside p {
+.overlay aside p {
   margin: 0 0 0.25rem;
 }
-aside li {
+.overlay aside li {
   margin-bottom: 0.125rem;
 }
 .overlay {
@@ -2606,4 +2606,194 @@ form.facets {
 .unitsw button.is-on {
   background: var(--green);
   color: var(--paper);
+}
+
+/* ===========================================================================
+ * The Help centre
+ * ======================================================================== */
+
+.help-head {
+  max-width: 44rem;
+}
+.help-quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  list-style: none;
+  margin: 0 0 3rem;
+  padding: 0;
+}
+.help-quick a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 1.1rem 1.2rem;
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--ink);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.help-quick a:hover,
+.help-quick a:focus-visible {
+  border-color: var(--gold-deep);
+  background: var(--ground);
+}
+.help-quick strong {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: var(--green);
+}
+.help-quick span {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.help-body {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+  margin-bottom: 4rem;
+}
+@media (min-width: 60em) {
+  .help-body {
+    grid-template-columns: minmax(0, 1.6fr) minmax(260px, 0.9fr);
+    gap: 3.5rem;
+  }
+}
+.help-aside {
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  padding: 1.5rem;
+}
+.help-aside ol {
+  padding-left: 1.1rem;
+  margin: 0 0 1rem;
+}
+.help-aside li {
+  margin-bottom: 0.75rem;
+}
+
+/* ---------- Forms ---------- */
+
+.field {
+  display: block;
+  margin: 0 0 1.1rem;
+}
+.field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--ink);
+  background: var(--ground);
+  border: 1px solid var(--line-warm);
+  border-radius: 2px;
+  padding: 0.7rem 0.8rem;
+  min-height: 46px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.field textarea {
+  min-height: auto;
+  resize: vertical;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(3, 49, 26, 0.12);
+}
+.field input[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
+  border-color: var(--magenta);
+}
+.field.tick {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.field.tick input {
+  width: auto;
+  min-height: auto;
+  margin-top: 0.2rem;
+  flex: 0 0 auto;
+}
+.field.tick label {
+  margin: 0;
+  font-weight: 400;
+}
+.field-pair {
+  display: grid;
+  gap: 0 1rem;
+}
+@media (min-width: 40em) {
+  .field-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.field-problem {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--magenta-deep);
+}
+.fine {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+.help-alert {
+  border: 1px solid var(--magenta);
+  background: #fff6f8;
+  border-radius: 3px;
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1.5rem;
+}
+.help-alert p {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+.help-alert ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.help-sent {
+  max-width: 40rem;
+}
+.help-ticket {
+  font-family: var(--font-heading);
+  font-size: clamp(2.6rem, 9vw, 4.5rem);
+  letter-spacing: 0.14em;
+  color: var(--green);
+  margin: 0.5rem 0 1rem;
+}
+
+.crumbs {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  padding: 1.25rem 0 0;
+}
+.crumbs a {
+  color: var(--ink-muted);
 }
