@@ -65,11 +65,23 @@ describe('product metafields', () => {
     }
   });
 
-  it('asks for no more filters than a store is allowed', () => {
+  it('keeps every facet to a type the gallery can group and count', () => {
     const filters = PRODUCT_METAFIELDS.filter((field) => field.filter);
-    // Shopify counts standard filters (price, availability) against the same 25, so the custom
-    // ones have to leave room for them.
-    expect(filters.length).toBeLessThan(FILTER_LIMIT);
+
+    // There are more facets than Shopify's own 25-filter cap would allow, and that is fine: the
+    // gallery filters in the Hydrogen loader rather than through Search & Discovery (brief 3.2),
+    // because our facets are lists -- moods, seasons, materials -- and every one shows a live
+    // count, neither of which Shopify's filters do. The cap only binds if we ever switch.
+    expect(filters.length).toBeGreaterThan(FILTER_LIMIT - 10);
+
+    // What does still matter is that every facet is a type we can read, group and count, which
+    // is the same list Search & Discovery would accept.
+    for (const field of filters) {
+      expect(
+        FILTERABLE_TYPES.has(field.type),
+        `${field.key} is a facet but ${field.type} cannot be grouped`,
+      ).toBe(true);
+    }
   });
 
   it('points every metaobject reference at a definition this script creates', () => {

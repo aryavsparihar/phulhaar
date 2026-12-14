@@ -25,6 +25,14 @@
  * every artwork, and is the only way Search & Discovery will render a colour swatch filter.
  */
 
+import {SITE_METAOBJECTS, siteMetaobjectTypes} from './site-content.ts';
+
+/**
+ * The definitions that let the gallery edit the site itself live next door, in site-content.ts,
+ * and are re-exported here so the setup script has one place to read the whole schema from.
+ */
+export {SITE_METAOBJECTS, siteMetaobjectTypes};
+
 /** Everything Phulhaar adds to products lives under one namespace, so nothing collides. */
 export const NAMESPACE = 'phulhaar';
 
@@ -49,6 +57,12 @@ export interface TaxonomyDefinition {
   entries: TaxonomyEntry[];
   /** A colour swatch, for the colour taxonomy only. */
   withColour?: boolean;
+  /**
+   * Fields beyond the name. Only Tradition has any: it carries everything the map needs, which
+   * is why adding a flower is a matter of filling in one admin form rather than a code change
+   * (brief 6.3).
+   */
+  extraFields?: FieldDefinition[];
 }
 
 /** Turn a display name into a handle, the same way for every taxonomy. */
@@ -146,7 +160,92 @@ export const TAXONOMIES: TaxonomyDefinition[] = [
     description:
       'The named tradition a work belongs to, where it belongs to one. This is the taxonomy ' +
       'Phulhaar exists to show properly, so an entry is added only when an artist and staff ' +
-      'agree the work genuinely sits in it.',
+      'agree the work genuinely sits in it. It also carries the flower on the map: fill in the ' +
+      'latitude and longitude and the flower appears at once (brief 6.3).',
+    extraFields: [
+      {
+        key: 'place',
+        name: 'Place',
+        description:
+          'As it should read under the name on the map card, for example "Shahpura, Bhilwara, ' +
+          'Rajasthan".',
+        type: 'single_line_text_field',
+      },
+      {
+        key: 'one_line',
+        name: 'One line',
+        description:
+          'One sentence on what it is and who makes it. Shown on the map card.',
+        type: 'multi_line_text_field',
+      },
+      {
+        key: 'latitude',
+        name: 'Latitude',
+        description:
+          'The home town, in decimal degrees, north positive, to two places. In Google Maps, ' +
+          'right-click the town and the first line of the menu shows both numbers.',
+        type: 'number_decimal',
+        validations: [
+          {name: 'min', value: '6'},
+          {name: 'max', value: '38'},
+        ],
+      },
+      {
+        key: 'longitude',
+        name: 'Longitude',
+        description:
+          'The home town, in decimal degrees, east positive, to two places.',
+        type: 'number_decimal',
+        validations: [
+          {name: 'min', value: '67'},
+          {name: 'max', value: '98'},
+        ],
+      },
+      {
+        key: 'flower_colour',
+        name: 'Flower colour',
+        description:
+          'The flower on the map. Left empty, the next colour in the map palette is used, which ' +
+          'is usually the right answer.',
+        type: 'color',
+      },
+      {
+        key: 'card_side',
+        name: 'Card side',
+        description:
+          'Leave on Auto. Choose Left or Right only if the card runs off the edge of the map.',
+        type: 'single_line_text_field',
+        validations: [{name: 'choices', value: '["auto","left","right"]'}],
+      },
+      {
+        key: 'picture',
+        name: 'Picture',
+        description: 'For the Traditions page.',
+        type: 'file_reference',
+        validations: [{name: 'file_type_options', value: '["Image"]'}],
+      },
+      {
+        key: 'long_text',
+        name: 'Long text',
+        description:
+          'Where it comes from and what to look for, for the Traditions page.',
+        type: 'rich_text_field',
+      },
+      {
+        key: 'show_on_map',
+        name: 'Show on map',
+        description:
+          'Turn a flower off without losing its history. Deleting the entry would unlink every ' +
+          'work that points at it.',
+        type: 'boolean',
+      },
+      {
+        key: 'order',
+        name: 'Order',
+        description: 'Its place in lists. Lowest first.',
+        type: 'number_integer',
+      },
+    ],
     entries: entries(
       'Madhubani',
       'Pichwai',
@@ -351,6 +450,31 @@ export const ARTIST_METAOBJECT = {
       validations: [
         {name: 'metaobject_definition_type', value: 'phulhaar_tradition'},
       ],
+    },
+    {
+      key: 'one_line',
+      name: 'One line',
+      description:
+        'A single sentence on the artist, shown on the artists thread and in the commission ' +
+        'card. Shorter than the biography on purpose: it has to fit on a card.',
+      type: 'single_line_text_field',
+    },
+    {
+      key: 'studio_photos',
+      name: 'Studio photos',
+      description:
+        'Photographs of where the work is made, sent by the artist. Used on the artist page ' +
+        'and in "Notes from where the work is made".',
+      type: 'list.file_reference',
+      validations: [{name: 'file_type_options', value: '["Image"]'}],
+    },
+    {
+      key: 'show_first_collector',
+      name: 'Show in "Be their first collector"',
+      description:
+        "Only with the artist's consent. The band says something about their sales, so it is " +
+        'never turned on for anyone who has not agreed to it.',
+      type: 'boolean',
     },
     {
       key: 'exhibitions',
@@ -779,13 +903,250 @@ export const PRODUCT_METAFIELDS: ProductMetafield[] = [
     type: 'date_time',
     editor: 'computed',
   },
+
+  // --- Added for ticket #18 -----------------------------------------------
+  //
+  // Weight is deliberately absent: it is the variant's own weight field, which checkout and the
+  // courier already read. A second copy in a metafield would be the one that goes stale.
+
+  {
+    key: 'medium_line',
+    name: 'Medium line',
+    description:
+      'The line on cards and under the title, written out, for example "Natural pigment on ' +
+      'handmade paper". Written rather than assembled from the medium and surface fields, ' +
+      'because the natural phrasing differs from work to work.',
+    type: 'single_line_text_field',
+    editor: 'artist',
+  },
+  {
+    key: 'moods',
+    name: 'Moods',
+    description:
+      'How the work feels. One of the backbones of the feeling search.',
+    type: 'list.single_line_text_field',
+    validations: [
+      {
+        name: 'choices',
+        value:
+          '["Love","Joy","Calm","Wonder","Devotion","Courage","Longing","Playful"]',
+      },
+    ],
+    editor: 'artist',
+    filter: true,
+  },
+  {
+    key: 'occasions',
+    name: 'Occasions',
+    description: 'What a buyer might be buying it for.',
+    type: 'list.single_line_text_field',
+    validations: [
+      {
+        name: 'choices',
+        value:
+          '["A new home","A wedding","Festive gifting","A new baby","An anniversary","A retirement","The office"]',
+      },
+    ],
+    editor: 'artist',
+    filter: true,
+  },
+  {
+    key: 'seasons',
+    name: 'Seasons',
+    description:
+      'The ritus the work belongs to. The gallery marks the current one as "now", which is why ' +
+      'these are the Indian six rather than four.',
+    type: 'list.single_line_text_field',
+    validations: [
+      {
+        name: 'choices',
+        value: '["Vasant","Grishma","Varsha","Sharad","Hemant","Shishir"]',
+      },
+    ],
+    editor: 'artist',
+    filter: true,
+  },
+  {
+    key: 'made_old_way',
+    name: 'Made the old way',
+    description: 'Whether the work was made by traditional means throughout.',
+    type: 'boolean',
+    editor: 'artist',
+    filter: true,
+  },
+  {
+    key: 'made_old_way_how',
+    name: 'Made the old way: how',
+    description: 'Which of the traditional methods were used.',
+    type: 'list.single_line_text_field',
+    validations: [
+      {
+        name: 'choices',
+        value:
+          '["Natural pigment","Handmade paper","Hand-ground colour","Hand stitching"]',
+      },
+    ],
+    editor: 'artist',
+  },
+  {
+    key: 'open_to_version',
+    name: 'Open to a version',
+    description:
+      'Whether the artist is willing to paint a fresh version of this work on commission. Set ' +
+      'by the artist: some prefer never to repeat a work, and that choice is theirs.',
+    type: 'boolean',
+    editor: 'artist',
+    filter: true,
+  },
+  {
+    key: 'keeps_colour_lamp',
+    name: 'Keeps its colour in lamp light',
+    description:
+      "Worked out by the light model from the work's own photograph, never typed by hand. " +
+      'True when the work reads much the same under a 2,700 K lamp as in daylight.',
+    type: 'boolean',
+    editor: 'computed',
+    filter: true,
+  },
+  {
+    key: 'framing_available',
+    name: 'Framing available',
+    description: 'Whether a buyer can choose a frame for this work at all.',
+    type: 'boolean',
+    editor: 'staff',
+  },
+  {
+    key: 'hanging',
+    name: 'Hanging',
+    description:
+      'How it hangs, in a few words, for example "D-rings and cord fitted". Shown in the ' +
+      'details list.',
+    type: 'single_line_text_field',
+    editor: 'artist',
+  },
+  {
+    key: 'frame_set',
+    name: 'Frame set',
+    description:
+      'The group of frames offered for this work. Changing the set changes every work that ' +
+      'points at it.',
+    type: 'metaobject_reference',
+    validations: [
+      {name: 'metaobject_definition_type', value: 'phulhaar_frame_set'},
+    ],
+    editor: 'staff',
+  },
+  {
+    key: 'frame_override',
+    name: 'Frame override',
+    description:
+      'Frames for this work alone. Left empty, the work uses its set; filled, these replace it.',
+    type: 'list.metaobject_reference',
+    validations: [
+      {name: 'metaobject_definition_type', value: 'phulhaar_frame'},
+    ],
+    editor: 'staff',
+  },
+  {
+    key: 'material_finish',
+    name: 'Material and finish',
+    description:
+      'Sculpture. Shown in place of "Medium on surface" on the card and in the details.',
+    type: 'single_line_text_field',
+    editor: 'artist',
+  },
+  {
+    key: 'base',
+    name: 'Base',
+    description:
+      'Sculpture. What the piece stands on, where it has a base of its own.',
+    type: 'single_line_text_field',
+    editor: 'artist',
+  },
+  {
+    key: 'where_it_sits',
+    name: 'Where it sits',
+    description:
+      'Sculpture. Shown as a filter only in the sculpture view, and hidden everywhere else.',
+    type: 'list.single_line_text_field',
+    validations: [
+      {
+        name: 'choices',
+        value: '["Table or shelf","Floor","Plinth or stand","On a wall"]',
+      },
+    ],
+    editor: 'artist',
+    filter: true,
+  },
+  {
+    key: 'indoors_outdoors',
+    name: 'Indoors or out',
+    description: 'Sculpture. Whether the piece can live outside as well as in.',
+    type: 'list.single_line_text_field',
+    validations: [{name: 'choices', value: '["Indoors","Outdoors as well"]'}],
+    editor: 'artist',
+    filter: true,
+  },
+  {
+    key: 'care',
+    name: 'Care',
+    description: "How to look after it, in the artist's own terms.",
+    type: 'multi_line_text_field',
+    editor: 'artist',
+  },
+  {
+    key: 'packing',
+    name: 'Packing',
+    description:
+      'How the artist packs it, which a buyer reads before buying something fragile.',
+    type: 'multi_line_text_field',
+    editor: 'artist',
+  },
+  {
+    key: 'artists_words',
+    name: "In the artist's words",
+    description:
+      'Written by the artist about this work. We correct spelling only: the voice is theirs, ' +
+      'and it is half of what the feeling search reads.',
+    type: 'rich_text_field',
+    editor: 'artist',
+  },
+  {
+    key: 'voice_note',
+    name: 'Voice note',
+    description: 'About 30 seconds of the artist talking about the work.',
+    type: 'file_reference',
+    editor: 'artist',
+  },
+  {
+    key: 'voice_subtitles',
+    name: 'Voice note subtitles',
+    description:
+      'English subtitles for the voice note, as WebVTT. Required wherever there is a voice ' +
+      'note: without them the note is closed to anyone who cannot hear it, and the search ' +
+      'cannot read it either.',
+    type: 'file_reference',
+    editor: 'staff',
+  },
+  {
+    key: 'zoom_image',
+    name: 'Brushwork close-up',
+    description:
+      'About 4,000 px on the long side, for the close-up a visitor can move around. Separate ' +
+      'from the main photograph, which is served much smaller.',
+    type: 'file_reference',
+    validations: [{name: 'file_type_options', value: '["Image"]'}],
+    editor: 'artist',
+  },
 ];
 
-/** Every metaobject definition the script manages, taxonomies and the artist alike. */
+/** Every metaobject definition the script manages. */
 export function allMetaobjectTypes(): string[] {
   return [
     ...TAXONOMIES.map((taxonomy) => taxonomy.type),
     ARTIST_METAOBJECT.type,
+    GALLERY_METAOBJECT.type,
+    ...siteMetaobjectTypes(),
   ];
 }
 
@@ -800,5 +1161,15 @@ export const FILTERABLE_TYPES = new Set([
   'list.metaobject_reference',
 ]);
 
-/** Shopify's cap on filters per store, standard and custom together. */
+/**
+ * Shopify's cap on filters per store, standard and custom together.
+ *
+ * Not a cap we are under, and deliberately so. The gallery's facets are lists -- moods, seasons,
+ * materials, what is in the work -- and each one shows a live count beside it, and Search &
+ * Discovery does neither. So the gallery filters in the Hydrogen loader instead (brief 3.2):
+ * fetch the collection with these metafields, filter and count there, and cache the result. At
+ * this catalogue's size that is quick, and it is worth revisiting past about a thousand works.
+ *
+ * The number is kept because it is the ceiling the moment anyone wants a Shopify-native filter.
+ */
 export const FILTER_LIMIT = 25;

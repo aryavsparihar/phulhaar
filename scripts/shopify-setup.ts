@@ -23,6 +23,7 @@ import {
   ADMIN_API_VERSION,
   ARTIST_METAOBJECT,
   GALLERY_METAOBJECT,
+  SITE_METAOBJECTS,
   NAMESPACE,
   PRODUCT_METAFIELDS,
   TAXONOMIES,
@@ -258,6 +259,10 @@ function taxonomyFields(taxonomy: TaxonomyDefinition): FieldDefinition[] {
       type: 'color',
     });
   }
+
+  // Tradition carries everything the map needs, so that adding a flower is a form to fill in
+  // rather than a change to the code (brief 6.3).
+  if (taxonomy.extraFields) fields.push(...taxonomy.extraFields);
 
   return fields;
 }
@@ -601,6 +606,19 @@ async function main(): Promise<void> {
   console.log('\nGallery settings');
   await syncMetaobjectDefinition(existing, GALLERY_METAOBJECT);
 
+  // The definitions the gallery edits the site with. These come before the pages are built, so
+  // that the admin mirrors the site from the first day rather than catching up with it later
+  // (brief 2.2).
+  console.log('\nSite content');
+  for (const definition of SITE_METAOBJECTS) {
+    await syncMetaobjectDefinition(existing, {
+      type: definition.type,
+      name: definition.name,
+      description: definition.description?.slice(0, 255),
+      fields: definition.fields,
+    });
+  }
+
   console.log('\nArtwork fields');
   await syncProductMetafields(existing);
 
@@ -610,9 +628,9 @@ async function main(): Promise<void> {
     `\n${tally.created} created, ${tally.updated} updated, ${tally.unchanged} already right.`,
   );
   console.log(
-    `\n${filters.length} of these are meant to be storefront filters. Shopify does not let a ` +
-      'script turn them on:\nopen the free Search & Discovery app and add each one as a filter ' +
-      '(docs/DATA-MODEL.md lists them).',
+    `\n${filters.length} of these are the gallery's facets. They are filtered and counted in the ` +
+      'Hydrogen loader,\nnot by Search & Discovery: our facets are lists and every one shows a ' +
+      "live count, and\nShopify's filters do neither. Nothing to switch on in the admin.",
   );
 }
 
