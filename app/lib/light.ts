@@ -1,0 +1,179 @@
+/**
+ * The three lights on a work page, and the lamp the visitor can move.
+ *
+ * Each light is a real light source, and the page shows how the work would look to someone
+ * standing in that room — not a sepia wash. The numbers come from the gallery's light model and
+ * are generated into `light-data.ts`; this module is what turns them into something a browser can
+ * apply, plus the one piece of physics that has to run live, because it changes as the lamp moves.
+ *
+ * The caption on the stage says the light is simulated, and it should stay: the photograph stands
+ * in for the paint's own spectrum, and the visitor's screen changes what they see regardless.
+ */
+
+import {
+  EVENING_MATRIX,
+  EVENING_STOPS,
+  EVENING_TONE,
+  LAMP,
+  LAMP_MATRIX,
+  LAMP_TONE,
+  LIGHT_INFO,
+} from '~/lib/light-data';
+
+export type Light = 'day' | 'evening' | 'lamp';
+
+export const LIGHT_LABELS: Record<Light, string> = {
+  day: 'Daylight',
+  evening: 'Evening',
+  lamp: 'Lamp light',
+};
+
+/** The SVG filter each light is drawn through. Daylight is the photograph as it is. */
+export const LIGHT_FILTER_ID: Record<Light, string | null> = {
+  day: null,
+  evening: 'phulhaar-evening',
+  lamp: 'phulhaar-lamp',
+};
+
+export interface LightFilter {
+  id: string;
+  matrix: readonly number[];
+  tone: {r: readonly number[]; g: readonly number[]; b: readonly number[]};
+}
+
+export const LIGHT_FILTERS: LightFilter[] = [
+  {
+    id: 'phulhaar-evening',
+    matrix: EVENING_MATRIX,
+    tone: EVENING_TONE,
+  },
+  {
+    id: 'phulhaar-lamp',
+    matrix: LAMP_MATRIX,
+    tone: LAMP_TONE,
+  },
+];
+
+/**
+ * An SVG feColorMatrix wants twenty numbers: four rows of five. The model fits only the twelve
+ * that touch colour, because the alpha row never changes — a light does not make a painting
+ * transparent — so it is written out here rather than carried through the fit.
+ */
+export function colourMatrixValues(matrix: readonly number[]): string {
+  const [r1, r2, r3, ro, g1, g2, g3, go, b1, b2, b3, bo] = matrix;
+  return [
+    r1,
+    r2,
+    r3,
+    0,
+    ro,
+    g1,
+    g2,
+    g3,
+    0,
+    go,
+    b1,
+    b2,
+    b3,
+    0,
+    bo,
+    0,
+    0,
+    0,
+    1,
+    0,
+  ].join(' ');
+}
+
+/** feFuncR/G/B take their table as a space-separated list. */
+export function toneTable(values: readonly number[]): string {
+  return values.join(' ');
+}
+
+/**
+ * How bright the wall is, in lux, at a point, with the lamp standing where it stands.
+ *
+ * This is the one piece that has to run live: everything else about a light is fixed and can be
+ * baked into a filter, but moving the lamp changes the pool of light, the shadow and the figure
+ * under the stage. It is the inverse-square law with the cosine already folded in — the `d` on
+ * top is the cosine of the angle the light meets the wall at — plus the light bounced round a
+ * room with light walls, which is why a far corner is dim rather than black.
+ *
+ * Positions are fractions of the stage, which is how the lamp is actually placed in CSS; the
+ * stage is `stageHeightM` metres of wall tall, and that sets the real scale.
+ */
+export function lampLux({
+  x,
+  y,
+  lampX = LAMP.defaultX,
+  lampY = LAMP.defaultY,
+  distanceM = LAMP.defaultDistance,
+  stageAspect,
+}: {
+  /** The point being lit, as fractions of the stage. */
+  x: number;
+  y: number;
+  /** Where the lamp's bulb is, as fractions of the stage. */
+  lampX?: number;
+  lampY?: number;
+  /** How far the lamp stands from the wall, in metres. */
+  distanceM?: number;
+  /** The stage's width divided by its height, so fractions become metres correctly. */
+  stageAspect: number;
+}): number {
+  const heightM = LAMP.stageHeightM;
+  const widthM = stageAspect * heightM;
+
+  const dx = (x - lampX) * widthM;
+  const dy = (y - lampY) * heightM;
+  const rho2 = dx * dx + dy * dy;
+  const d = clampDistance(distanceM);
+
+  return (LAMP.intensity * d) / (d * d + rho2) ** 1.5 + LAMP.indirect;
+}
+
+/** The lamp slider's range. A lamp inside the wall or across the room is not a lamp. */
+export function clampDistance(metres: number): number {
+  if (!Number.isFinite(metres)) return LAMP.defaultDistance;
+  return Math.min(LAMP.maxDistance, Math.max(LAMP.minDistance, metres));
+}
+
+/**
+ * The same brightness as a multiplier against the brightest the lamp can be, which is what the
+ * falloff layer over the lit scene is drawn with. Capped at 1 so the pool never blows out.
+ */
+export function lampFalloff(args: Parameters<typeof lampLux>[0]): number {
+  return Math.min(1, lampLux(args) / LAMP.reference);
+}
+
+/**
+ * The evening falloff across the wall, as CSS gradient stops.
+ *
+ * The window is on the right, so the stops run from it outwards and the gradient is laid right to
+ * left. Each stop is a grey the scene is multiplied by, which is cheap enough to leave on while
+ * the page scrolls.
+ */
+export function eveningGradient(): string {
+  const stops = EVENING_STOPS.map(([metresFromWindow, grey]) => {
+    // The model's stops run 0 to 3 metres out from the window, which is the width of wall the
+    // stage shows, so the two map onto each other directly.
+    const percent = Math.min(100, (metresFromWindow / 3) * 100);
+    return `rgb(${grey} ${grey} ${grey}) ${percent.toFixed(1)}%`;
+  });
+
+  return `linear-gradient(to left, ${stops.join(', ')})`;
+}
+
+/** What to say under the stage about the light in use. */
+export function lightCaption(light: Light, lux?: number): string {
+  if (light === 'day') {
+    return `Daylight, about ${Math.round(LIGHT_INFO.day.lux)} lux on the wall. Simulated: the photograph stands in for the paint, and your screen changes what you see.`;
+  }
+  if (light === 'evening') {
+    return `Evening, about ${LIGHT_INFO.eve.cct} K through a window on the right, around ${Math.round(LIGHT_INFO.eve.lux_centre)} lux. Simulated.`;
+  }
+  const level = lux ?? LIGHT_INFO.lamp.lux_centre;
+  return `Lamp light, ${LIGHT_INFO.lamp.cct} K and ${Math.round(LIGHT_INFO.lamp.lm)} lumens, about ${Math.round(level)} lux where you are looking. Simulated.`;
+}
+
+export {LAMP, LIGHT_INFO};
