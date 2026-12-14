@@ -411,12 +411,15 @@ test('a Help request comes back with a ticket number that reads cleanly', async 
   page,
 }) => {
   await page.goto('/help');
-  await page.getByLabel('Full name').fill('Ananya Sharma');
-  await page.getByLabel('Email address').fill('ananya@example.com');
-  await page
+  // Scoped to the request form: "Letters from the gallery" sits on every page and has an email
+  // field of its own, so an unscoped label matches two things.
+  const form = page.locator('.help-form');
+  await form.getByLabel('Full name').fill('Ananya Sharma');
+  await form.getByLabel('Email address').fill('ananya@example.com');
+  await form
     .getByLabel('Your request')
     .fill('The frame arrived chipped at one corner.');
-  await page.getByRole('button', {name: 'Send request'}).click();
+  await form.getByRole('button', {name: 'Send request'}).click();
 
   await expect(page.getByText('Thank you, Ananya')).toBeVisible();
 

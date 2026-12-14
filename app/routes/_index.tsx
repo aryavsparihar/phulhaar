@@ -1,6 +1,7 @@
 import {Form, Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/_index';
 import {ArtworkGrid} from '~/components/ArtworkCard';
+import {WelcomePopup} from '~/components/WelcomePopup';
 import {
   ARTWORK_CARD_FRAGMENT,
   isArtwork,
@@ -139,6 +140,59 @@ export default function Homepage() {
         </div>
       </section>
 
+      <section className="section">
+        <div className="wrap record-band">
+          <div>
+            <p className="eyebrow">Every work has a record</p>
+            <h2>One of a kind, and you can check it</h2>
+            <p>
+              Every work carries its own SKU, written and signed on the back by
+              the artist, and a certificate you can look up at any time.
+            </p>
+            <Form method="get" action="/verify" className="record-lookup">
+              <label className="visually-hidden" htmlFor="home-sku">
+                Look up a work by its SKU
+              </label>
+              <input
+                id="home-sku"
+                name="sku"
+                placeholder="PHU-AC-SR-4K7PX"
+                autoCapitalize="characters"
+              />
+              <button className="btn" type="submit">
+                Look it up
+              </button>
+            </Form>
+          </div>
+          <ul className="record-list">
+            <li>A certificate from the artist, signed, in the parcel</li>
+            <li>The Phulhaar digital certificate in your account</li>
+            <li>Its own SKU, on the back of the work</li>
+            <li>Packed by the artist who made it</li>
+          </ul>
+        </div>
+      </section>
+
+      {/* "Before you go" appears on Home and the gallery, and nowhere else. */}
+      <section className="section before-you-go">
+        <div className="wrap">
+          <p className="eyebrow">Before you go</p>
+          <h2>Can’t find it on these walls?</h2>
+          <p className="lede">
+            Tell us what you have in mind and we will ask our artists. There is
+            nothing to pay to ask.
+          </p>
+          <p className="before-actions">
+            <Link className="btn" to="/commissions">
+              Ask for a commission
+            </Link>
+            <Link className="chip" to="/garlands">
+              See this season’s garland
+            </Link>
+          </p>
+        </div>
+      </section>
+
       <section className="section section-tint">
         <div className="wrap feature">
           <div>
@@ -167,6 +221,9 @@ export default function Homepage() {
           />
         </div>
       </section>
+
+      {/* Opens five seconds in, once per visitor, and never over another card. */}
+      <WelcomePopup />
     </>
   );
 }

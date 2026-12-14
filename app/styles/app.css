@@ -3387,3 +3387,151 @@ form.facets {
   line-height: 1.5;
   color: var(--ink-muted);
 }
+
+/* ===========================================================================
+ * Letters from the gallery, the band before the footer on every page
+ * ======================================================================== */
+
+.letters {
+  background: var(--paper);
+  border-top: 1px solid var(--line-soft);
+  padding: 3rem 0;
+  margin-top: 4rem;
+}
+.letters-inner {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+@media (min-width: 60em) {
+  .letters-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 0.8fr);
+    gap: 4rem;
+  }
+}
+.letters-words h2 {
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  margin: 0.3rem 0 0.6rem;
+}
+.letters-words p {
+  margin: 0;
+  color: var(--ink-muted);
+  max-width: 34rem;
+}
+.letters-form {
+  max-width: 34rem;
+}
+.letters-thanks {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--green);
+  margin: 0;
+}
+
+/* ===========================================================================
+ * Home: the record band, "Before you go", and the welcome card
+ * ======================================================================== */
+
+.record-band {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+@media (min-width: 60em) {
+  .record-band {
+    grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr);
+    gap: 4rem;
+  }
+}
+.record-lookup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.record-lookup input {
+  flex: 1 1 220px;
+  min-width: 0;
+  font: inherit;
+  padding: 0.7rem 0.9rem;
+  min-height: 52px;
+  border: 1px solid var(--line-warm);
+  border-radius: 2px;
+  background: var(--ground);
+}
+.record-lookup input:focus {
+  outline: none;
+  border-color: var(--green);
+}
+.record-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line-soft);
+}
+.record-list li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink-body);
+}
+
+.before-you-go {
+  text-align: center;
+}
+.before-you-go .lede {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 34rem;
+}
+.before-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+}
+
+/* The welcome card */
+.welcome {
+  width: min(460px, calc(100vw - 2rem));
+  border: 1px solid var(--line-gold);
+  border-radius: 4px;
+  background: var(--paper-warm);
+  color: var(--ink-body);
+  padding: 2rem;
+  box-shadow: 0 40px 80px -40px rgba(70, 45, 25, 0.5);
+}
+.welcome::backdrop {
+  background: rgba(3, 49, 26, 0.35);
+}
+.welcome h2 {
+  font-size: 1.6rem;
+  margin: 0.3rem 0 0.6rem;
+}
+.welcome-close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.8rem;
+  border: 0;
+  background: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.welcome-dismiss {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

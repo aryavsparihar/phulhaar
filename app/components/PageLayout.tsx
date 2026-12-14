@@ -7,6 +7,7 @@ import {Header, HeaderMenu} from '~/components/Header';
 import {CartMain} from '~/components/CartMain';
 import {SearchPanel} from '~/components/SearchPanel';
 import {UnitProvider} from '~/components/Units';
+import {Letters} from '~/components/Letters';
 import type {Unit} from '~/lib/measure';
 
 interface PageLayoutProps {
@@ -39,6 +40,8 @@ export function PageLayout({
         </Aside>
         <Header cart={cart} announcement={announcement} />
         <main id="content">{children}</main>
+        {/* The last band before the footer, on every page (brief 4.1). */}
+        <Letters />
         <Footer enquiryEmail={enquiryEmail} />
       </Aside.Provider>
     </UnitProvider>
