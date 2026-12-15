@@ -179,6 +179,109 @@ const unsent = [
   'app/routes/newsletter.tsx',
 ].filter((path) => /not sent|not added/i.test(read(path)));
 
+/**
+ * Which metaobject definitions nothing can currently reach.
+ *
+ * The schema defines more than the pages use, and that gap is the most confusing thing about a
+ * half-built admin: the gallery fills in a Garland entry, saves it, looks at the site and sees
+ * nothing. Nothing is broken, but nothing says so either.
+ *
+ * A type is reachable two ways, and the first version of this check only counted the first,
+ * which made it report seventeen unread types when most were perfectly in use:
+ *
+ *  1. The app queries it by name -- `metaobjects(type: "phulhaar_home_banner")`.
+ *  2. A field points at it, as `Indian tradition` is pointed at by a product's `traditions`
+ *     metafield. Those are read through the product, never by type, so a search for the type
+ *     name in the app finds nothing at all.
+ *
+ * Only a type that neither of those reaches is worth naming. It is reported, not failed: a
+ * definition ahead of its page is the expected state during a build.
+ */
+function definedTypes(): string[] {
+  const source =
+    read('scripts/shopify/site-content.ts') +
+    read('scripts/shopify/definitions.ts');
+  return [
+    ...new Set(
+      [...source.matchAll(/type: '(phulhaar_[a-z_]+)'/g)].map((m) => m[1]),
+    ),
+  ].sort();
+}
+
+function queriedTypes(): string[] {
+  const source = [
+    ...filesUnder('app/lib'),
+    ...filesUnder('app/routes'),
+    ...filesUnder('app/components'),
+  ]
+    .filter((path) => /\.tsx?$/.test(path) && !path.includes('.test.'))
+    .map((path) => read(path))
+    .join('\n');
+
+  return [
+    ...new Set([...source.matchAll(/"(phulhaar_[a-z_]+)"/g)].map((m) => m[1])),
+  ].sort();
+}
+
+/**
+ * Reachability, followed all the way through.
+ *
+ * A type pointed at only by a type nothing reads is not reachable either, however many arrows
+ * lead to it. `Page · Section text` is the example here: products do not point at it, the app
+ * never queries it, and the only thing that does point at it is `Page · Section order`, which
+ * nothing reads yet. Counting one hop called it reachable; it is not.
+ *
+ * So: start from what the app queries by name, add everything a product or artist metafield
+ * points at (those are rendered on every work and artist page), then follow references out of
+ * each reachable type until nothing new appears.
+ */
+function reachableTypes(): Set<string> {
+  const siteContent = read('scripts/shopify/site-content.ts');
+
+  const targetsIn = (source: string): string[] => [
+    ...[
+      ...source.matchAll(
+        /metaobject_definition_type',\s*value: '(phulhaar_[a-z_]+)'/g,
+      ),
+      ...source.matchAll(/reference\('(phulhaar_[a-z_]+)'\)/g),
+    ].map((m) => m[1]),
+  ];
+
+  // Products and artists are rendered, so anything their metafields point at is reached.
+  const reachable = new Set([
+    ...queriedTypes(),
+    ...targetsIn(read('scripts/shopify/definitions.ts')),
+  ]);
+
+  // One block per metaobject definition. A definition's own `type:` sits at four spaces; a
+  // field's sits at eight, which is what keeps the two apart.
+  const edges = new Map<string, string[]>();
+  for (const block of siteContent.split(/\n {2}\{\n/)) {
+    const owner = /^ {4}type: '(phulhaar_[a-z_]+)'/.exec(block)?.[1];
+    if (owner) edges.set(owner, targetsIn(block));
+  }
+
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const [owner, targets] of edges) {
+      if (!reachable.has(owner)) continue;
+      for (const target of targets) {
+        if (!reachable.has(target)) {
+          reachable.add(target);
+          grew = true;
+        }
+      }
+    }
+  }
+
+  return reachable;
+}
+
+const defined = definedTypes();
+const reachable = reachableTypes();
+const unread = defined.filter((type) => !reachable.has(type));
+
 // ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
@@ -195,6 +298,20 @@ for (const check of checks) {
   failed += 1;
   console.log(`  FAIL  ${check.name}`);
   for (const problem of check.problems) console.log(`          ${problem}`);
+}
+
+console.log(
+  `\nThe admin defines ${defined.length} kinds of entry; ${defined.length - unread.length} can be reached from the site.`,
+);
+if (unread.length > 0) {
+  console.log('Defined, but nothing reads them or points at them yet:');
+  for (const type of unread) {
+    console.log(`  · ${type.replace(/^phulhaar_/, '')}`);
+  }
+  console.log(
+    '  Filling one of these in is not a mistake, and nothing is broken --\n' +
+      '  the page that reads it has not been written yet.',
+  );
 }
 
 if (unsent.length > 0) {

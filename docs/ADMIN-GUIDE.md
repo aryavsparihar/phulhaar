@@ -37,6 +37,23 @@ lines already written.
 | Shipping, returns, terms, privacy               | Settings → Policies                                    |
 | The gallery's address, hours and notice         | Content → Metaobjects → **Phulhaar gallery**           |
 
+## Some kinds of entry do not change the site yet
+
+The admin defines more kinds of entry than the pages currently read. If you fill
+one of these in, save it, and then look at the site and see no difference,
+nothing is broken: the page that reads it has not been written yet.
+
+To see which ones those are today, run:
+
+```
+pnpm pre-launch
+```
+
+It works the list out from the code rather than from this document, so it stays
+right as the pages are built. A definition is counted as reached only if a page
+queries it or something reachable points at it -- a kind of entry pointed at
+only by another unread one is still unread.
+
 ## Three rules worth knowing
 
 **Leaving a field empty means "use the wording the site ships with."** It does not mean "show
