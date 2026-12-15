@@ -1,7 +1,7 @@
 import {Link} from 'react-router';
 import {UnitSwitch} from '~/components/Units';
-import {GALLERY} from '~/lib/gallery';
 import {FOOTER_COLUMNS} from '~/lib/navigation';
+import type {FooterSettings} from '~/lib/site-content.server';
 
 /**
  * The footer, as the brief sets it out (ticket #18, section 4.1): the brand column, The gallery,
@@ -15,23 +15,31 @@ import {FOOTER_COLUMNS} from '~/lib/navigation';
  * Every line here will come from the `Footer · Settings` metaobject once the admin is set up
  * (brief 3.1), so these words are the seed for that entry rather than the final copy.
  */
-export function Footer({enquiryEmail}: {enquiryEmail: string}) {
+export function Footer({
+  enquiryEmail,
+  settings,
+}: {
+  enquiryEmail: string;
+  /** From the `Footer · Settings` metaobject, or the wording the site ships with. */
+  settings: FooterSettings;
+}) {
   const year = new Date().getFullYear();
+  // The admin's address wins where it is set; otherwise the one from the environment.
+  const email = settings.contactEmail ?? enquiryEmail;
 
   return (
     <footer className="footer">
       <div className="footer-inner wrap">
         <div className="footer-brand">
           <img src="/brand/phulhaar-wordmark.svg" alt="Phulhaar" />
-          <p className="footer-tagline">
-            Every artist, a flower. The gallery, the thread.
-          </p>
-          <p className="footer-venture">
-            A venture of {GALLERY.byline.replace(/^by /, '')}
-          </p>
+          <p className="footer-tagline">{settings.tagline}</p>
+          <p className="footer-venture">{settings.ventureLine}</p>
           <ul className="footer-chips">
-            <li className="fchip">Kathua, Jammu &amp; Kashmir</li>
-            <li className="fchip">Originals only</li>
+            {settings.chips.map((chip) => (
+              <li className="fchip" key={chip}>
+                {chip}
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -55,14 +63,14 @@ export function Footer({enquiryEmail}: {enquiryEmail: string}) {
           <h4>Write to us</h4>
           <ul>
             <li>
-              <a href={`mailto:${enquiryEmail}`}>{enquiryEmail}</a>
+              <a href={`mailto:${email}`}>{email}</a>
             </li>
             <li>
-              <Link to="/help">Help centre</Link>
-              <span className="footer-note">Raise a request</span>
+              <Link to="/help">{settings.helpLabel}</Link>
+              <span className="footer-note">{settings.helpLine}</span>
             </li>
           </ul>
-          <h4 className="footer-follow">Follow the gallery</h4>
+          <h4 className="footer-follow">{settings.followHeading}</h4>
           <SocialLinks />
         </div>
       </div>

@@ -526,3 +526,27 @@ test('a filter the kind cannot describe is dropped rather than emptying the gall
   const pills = page.getByRole('list', {name: 'Filters in use'});
   await expect(pills.getByText('Portrait')).toHaveCount(0);
 });
+
+test('the top line and footer render their shipped wording when the admin is empty', async ({
+  page,
+}) => {
+  // mock.shop has none of the metaobjects, which is the state of any new store. Every line must
+  // still be there: a footer of blanks is worse than one nobody has edited yet.
+  await page.goto('/');
+
+  // The long sentence is swapped for a shorter one on a phone, so it is present rather than
+  // visible at every width; the short one is what shows there.
+  await expect(page.locator('.topline-long')).toHaveText(
+    'Every work is an original, with a record you can verify',
+  );
+  await expect(page.locator('.topline-short')).toHaveText(
+    'Every work is a verifiable original',
+  );
+  await expect(page.locator('a.topline')).toHaveAttribute('href', '/verify');
+  await expect(
+    page.getByText('Every artist, a flower. The gallery, the thread.'),
+  ).toBeVisible();
+  await expect(page.getByText('A venture of PAT & J.K. Co.')).toBeVisible();
+  await expect(page.getByText('Kathua, Jammu & Kashmir')).toBeVisible();
+  await expect(page.getByText('Originals only')).toBeVisible();
+});

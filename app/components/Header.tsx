@@ -10,10 +10,13 @@ import {useAside} from '~/components/Aside';
 import {GarlandNav} from '~/components/GarlandNav';
 import {GALLERY} from '~/lib/gallery';
 import {NAV_NAMES} from '~/lib/navigation';
+import type {TopLine} from '~/lib/site-content.server';
 
 interface HeaderProps {
   cart: Promise<CartApiQueryFragment | null>;
   announcement?: string | null;
+  /** From the `Site · Top line` metaobject, or the wording the site ships with. */
+  topLine: TopLine;
 }
 
 type Viewport = 'desktop' | 'mobile';
@@ -31,18 +34,14 @@ const SHOW_CART = false;
  * a line that slides past is both harder to read and a problem for anyone who has asked their
  * device for less motion.
  */
-export function Header({cart, announcement}: HeaderProps) {
+export function Header({cart, announcement, topLine}: HeaderProps) {
   return (
     <>
-      <Link className="topline" to="/verify">
-        <span className="topline-long">
-          Every work is an original, with a record you can verify
-        </span>
+      <Link className="topline" to={topLine.link}>
+        <span className="topline-long">{topLine.text}</span>
         <span className="topline-dot" aria-hidden="true" />
-        <span className="topline-verify">Verify a work</span>
-        <span className="topline-short">
-          Every work is a verifiable original
-        </span>
+        <span className="topline-verify">{topLine.linkLabel}</span>
+        <span className="topline-short">{topLine.shortText}</span>
       </Link>
 
       {/* Staff can still put a notice above the header from /admin/settings. */}

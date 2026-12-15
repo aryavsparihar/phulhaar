@@ -9,12 +9,14 @@ import {SearchPanel} from '~/components/SearchPanel';
 import {UnitProvider} from '~/components/Units';
 import {Letters} from '~/components/Letters';
 import type {Unit} from '~/lib/measure';
+import type {SiteContent} from '~/lib/site-content.server';
 
 interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
   enquiryEmail: string;
   announcement: string | null;
   unit: Unit;
+  site: SiteContent;
   children?: React.ReactNode;
 }
 
@@ -24,6 +26,7 @@ export function PageLayout({
   enquiryEmail,
   announcement,
   unit,
+  site,
 }: PageLayoutProps) {
   // The admin is a workspace, not a page of the shop: no shop header, footer or cart.
   const {pathname} = useLocation();
@@ -38,11 +41,15 @@ export function PageLayout({
         <Aside type="mobile" heading="Menu">
           <HeaderMenu viewport="mobile" />
         </Aside>
-        <Header cart={cart} announcement={announcement} />
+        <Header
+          cart={cart}
+          announcement={announcement}
+          topLine={site.topLine}
+        />
         <main id="content">{children}</main>
         {/* The last band before the footer, on every page (brief 4.1). */}
         <Letters />
-        <Footer enquiryEmail={enquiryEmail} />
+        <Footer enquiryEmail={enquiryEmail} settings={site.footer} />
       </Aside.Provider>
     </UnitProvider>
   );
