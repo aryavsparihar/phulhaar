@@ -27,6 +27,9 @@ import {
   numberOf,
   type ArtworkCardData,
 } from '~/lib/catalogue';
+import {FrameChooser, PriceBreakdown} from '~/components/PriceBreakdown';
+import {chosenFrame, framesFor} from '~/lib/frames';
+import {resolveGstRate} from '~/lib/pricing';
 import {parseEnv} from '~/lib/env.server';
 import {
   artworkJsonLd,
@@ -138,6 +141,22 @@ export default function Artwork() {
 
   const artist = artistOf(product);
   const dimensions = dimensionsOf(product);
+
+  /*
+   * Framing and GST (founder's ticket). The frames come from the work's own list or from the set
+   * it points at; the rate comes from the work, or from its category when the work has none, so
+   * "paintings are 5%" is typed once rather than onto every painting.
+   */
+  const frames = framesFor(product);
+  const [frameId, setFrameId] = useState('none');
+  const frame = chosenFrame(frames, frameId);
+  const gstRate = resolveGstRate(
+    product.gstRate?.value,
+    product.artworkCategory?.reference &&
+      'gstRate' in product.artworkCategory.reference
+      ? product.artworkCategory.reference.gstRate?.value
+      : null,
+  );
   const mediums = namesOf(product.mediums);
   const traditions = namesOf(product.traditions);
   const surface =
@@ -323,9 +342,25 @@ export default function Artwork() {
           </p>
           <hr className="gold-rule" />
 
+          {/*
+           * A frame is only worth choosing on a work that can still be bought. On a sold work
+           * the chooser would be a question about something nobody can have.
+           */}
+          {buyable ? (
+            <FrameChooser
+              chosen={frameId}
+              frames={frames}
+              onChoose={setFrameId}
+            />
+          ) : null}
+
           <div className="artwork-price">
             {buyable ? (
-              <Money data={selectedVariant.price} withoutTrailingZeros />
+              <PriceBreakdown
+                frame={frame}
+                gstRate={gstRate}
+                price={selectedVariant.price}
+              />
             ) : (
               <span className={`art-card-state art-card-${state}`}>
                 {state === 'available'
@@ -480,6 +515,28 @@ const VARIANT_FRAGMENT = `#graphql
   }
 ` as const;
 
+/*
+ * The frame GraphQL lives here rather than beside `framesFor` in app/lib/frames.ts, because the
+ * Shopify codegen only resolves a `${...}` interpolation that is declared in the same file as the
+ * query. Imported, it fails with "Variable FRAME_FIELDS not found". The logic stays in frames.ts;
+ * only the query text had to move.
+ */
+const FRAME_FIELDS = `#graphql
+  fragment FrameFields on Metaobject {
+    handle
+    styleName: field(key: "style_name") { value }
+    material: field(key: "material") { value }
+    swatchColour: field(key: "swatch_colour") { value }
+    mouldingWidth: field(key: "moulding_width") { value }
+    price: field(key: "price") { value }
+    cornerPhoto: field(key: "corner_photo") {
+      reference {
+        ... on MediaImage { image { url altText } }
+      }
+    }
+  }
+` as const;
+
 const ARTWORK_QUERY = `#graphql
   query Artwork(
     $country: CountryCode
@@ -550,9 +607,33 @@ const ARTWORK_QUERY = `#graphql
       care: metafield(namespace: "phulhaar", key: "care") { value }
       packing: metafield(namespace: "phulhaar", key: "packing") { value }
       mediumLine: metafield(namespace: "phulhaar", key: "medium_line") { value }
+      gstRate: metafield(namespace: "phulhaar", key: "gst_rate") { value }
+      artworkCategory: metafield(namespace: "phulhaar", key: "category") {
+        reference {
+          ... on Metaobject {
+            name: field(key: "name") { value }
+            gstRate: field(key: "gst_rate") { value }
+          }
+        }
+      }
+      framingAvailable: metafield(namespace: "phulhaar", key: "framing_available") { value }
+      frameOverride: metafield(namespace: "phulhaar", key: "frame_override") {
+        references(first: 10) { nodes { ...FrameFields } }
+      }
+      frameSet: metafield(namespace: "phulhaar", key: "frame_set") {
+        reference {
+          ... on Metaobject {
+            name: field(key: "name") { value }
+            frames: field(key: "frames") {
+              references(first: 10) { nodes { ...FrameFields } }
+            }
+          }
+        }
+      }
     }
   }
   ${VARIANT_FRAGMENT}
+  ${FRAME_FIELDS}
 ` as const;
 
 const RELATED_QUERY = `#graphql

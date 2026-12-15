@@ -15,7 +15,17 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['app/**/*.test.ts', 'scripts/**/*.test.ts', 'mocks/**/*.test.ts'],
+    /*
+     * .tsx as well as .ts, so a component can be checked by rendering it to a string with
+     * react-dom/server. That needs no browser and no DOM library: the markup is the thing being
+     * checked -- that a price breakdown really does come out as rows of figures against labels.
+     */
+    include: [
+      'app/**/*.test.ts',
+      'app/**/*.test.tsx',
+      'scripts/**/*.test.ts',
+      'mocks/**/*.test.ts',
+    ],
     coverage: {
       provider: 'v8',
       reportsDirectory: 'coverage',

@@ -4281,3 +4281,133 @@ form.facets {
   /* No transition on the transform: panning must track the pointer, not lag behind it. */
   transition: none;
 }
+
+/* -------------------------------------------------------------------------
+ * Price breakdown and frame chooser (founder's ticket)
+ * ---------------------------------------------------------------------- */
+
+/*
+ * The breakdown is a table of figures against what each figure is for, so it is marked up as
+ * one. The display font is kept for the numbers and the labels set smaller, so the total still
+ * reads as the price of the work rather than as a row in a spreadsheet.
+ */
+.price-breakdown {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  font-family: var(--font-body);
+  margin: 0;
+}
+.price-breakdown th,
+.price-breakdown td {
+  padding: 0.4rem 0;
+  text-align: left;
+  font-weight: 400;
+  color: var(--ink-body);
+  vertical-align: baseline;
+}
+.price-breakdown td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.price-breakdown tfoot th,
+.price-breakdown tfoot td {
+  border-top: 1px solid var(--line-gold);
+  padding-top: 0.7rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+.price-breakdown tfoot th {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-family: var(--font-body);
+  color: var(--ink-muted);
+}
+
+.frame-chooser {
+  border: 0;
+  padding: 0;
+  margin: 1.25rem 0 0;
+}
+.frame-chooser legend {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding: 0;
+  margin-bottom: 0.6rem;
+}
+.frame-options {
+  display: grid;
+  gap: 0.4rem;
+}
+
+/*
+ * Each option is the label, so the whole row is the target rather than the radio alone. It is
+ * 44px tall for the same reason the menu links are: a frame is chosen with a thumb as often as
+ * with a mouse, and picking the wrong one here changes the price.
+ */
+.frame-option {
+  display: flex;
+  align-items: center;
+  /*
+   * Wrapping matters on a phone. Without it the note is a fourth thing competing for 375px and
+   * the style name breaks mid-phrase ("Black wood, / narrow"). Wrapped, the name and its price
+   * get the full width and the note drops to its own line underneath.
+   */
+  flex-wrap: wrap;
+  gap: 0.15rem 0.6rem;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  background: var(--paper-warm);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+.frame-option:hover {
+  border-color: var(--line-warm);
+}
+.frame-option.is-chosen {
+  border-color: var(--gold-deep);
+  background: var(--paper);
+}
+/* The radio stays in the accessibility tree and keeps its focus ring; it is just not drawn twice. */
+.frame-option input {
+  accent-color: var(--gold-deep);
+  margin: 0;
+  flex: none;
+}
+.frame-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--line-warm);
+  flex: none;
+}
+.frame-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--ink);
+}
+/* inline-flex, because `<Money>` is its own element and the line would otherwise break
+ * between the "+" and the amount. */
+.frame-price {
+  display: inline-flex;
+  gap: 0.1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-body);
+  white-space: nowrap;
+}
+.frame-note {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  padding-left: 1.9rem;
+}
