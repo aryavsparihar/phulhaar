@@ -124,10 +124,11 @@ export default function Catalogue() {
     <div className="wrap">
       <header className="page-head">
         <p className="eyebrow">The collection</p>
-        <h1>{filters.tag || 'All artworks'}</h1>
+        <h1>{filters.tag || 'The gallery'}</h1>
         <p className="lede">
-          Original work, each piece one of a kind unless it says otherwise.
-          Prices are in rupees.
+          Original work by Indian artists, from folk painting to the abstract.
+          Every piece is the only one of its kind, so once it is gone, it is
+          gone.
         </p>
       </header>
 
