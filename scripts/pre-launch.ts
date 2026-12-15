@@ -334,15 +334,20 @@ Still needs a person (brief 13 and 14):
     places.
   · Filters against real works: counts right, Medium showing only what exists.
   · The map: add a tradition, link a work, see the flower, then remove it.
+  · Settings > Taxes and duties: prices must be entered EXCLUSIVE of tax. The work page adds GST
+    on top of the Shopify price, so a store set to tax-inclusive prices would show a total the
+    checkout then disagrees with. No code here can read that setting. See docs/GST.md.
 
 Still owed by the gallery (brief 14):
 
   · The Phulhaar email address, the real social profile URLs, the logo as vector artwork.
   · The policies, written in Settings > Policies, including the returns window.
-  · Frame styles, frame prices and framed packing.
+  · Frame styles, frame prices and framed packing, entered as Frame metaobjects and pointed at
+    by each work's Frame set or Frame override.
   · How soon we reply to a commission, and any deposit or fee.
   · The threshold for "Keeps its colour in lamp light".
-  · GST rates for drawings, sculpture and textiles, confirmed with the CA.
+  · GST rates for drawings, sculpture and textiles, confirmed with the CA, then set on each
+    Artwork category (or on a work, where it differs from its category).
   · Each artist's consent before their works appear in "Be their first collector".
   · Every real artist, work, photograph and text, replacing every placeholder.
 `);

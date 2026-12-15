@@ -101,6 +101,24 @@ points at it.
 
 ---
 
+## The price a buyer sees, and the frames offered
+
+Both are set per work, and both are covered in full in [GST.md](GST.md).
+
+**The GST rate** goes on the work (Products → the work → Metafields → **GST rate**) as a plain
+number: `5`, `12`, `18`. A work with no rate of its own falls back to the rate on its **Artwork
+category**, so "paintings are 5%" is typed once instead of onto every painting. Empty in both
+places, the work shows its price with no tax line rather than a guessed one.
+
+**Frames** are three fields. **Framing available** turned off means no frames at all, whatever
+else is filled in. **Frame override** is a list of frames for this work alone. **Frame set**
+points at a reusable group, used when there is no override. "No frame" is always offered first
+and never needs adding.
+
+One thing to confirm in Shopify itself: under Settings → Taxes and duties, prices must be entered
+**exclusive** of tax, because the work page adds GST on top of the Shopify price. Nothing in the
+code can check that setting.
+
 ## Every field, definition by definition
 
 Generated from `scripts/shopify/site-content.ts`, so it matches what the setup script creates.
