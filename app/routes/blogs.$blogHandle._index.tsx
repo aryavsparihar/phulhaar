@@ -1,4 +1,4 @@
-import {Link, useLoaderData} from 'react-router';
+import {Link, redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$blogHandle._index';
 import {Image, getPaginationVariables} from '@shopify/hydrogen';
 import type {ArticleItemFragment} from 'storefrontapi.generated';
@@ -30,6 +30,13 @@ async function loadCriticalData({context, request, params}: Route.LoaderArgs) {
 
   if (!params.blogHandle) {
     throw new Response(`blog not found`, {status: 404});
+  }
+
+  // The gallery's own blog is the Journal, and the Journal has a page of its own. One address for
+  // a list of stories rather than two: /journal is the name in the garland, so that is the one
+  // that gets shared and indexed, and this is the plain list it used to land on.
+  if (params.blogHandle === 'news') {
+    throw redirect('/journal', 301);
   }
 
   const [{blog}] = await Promise.all([
