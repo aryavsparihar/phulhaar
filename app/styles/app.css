@@ -3897,3 +3897,70 @@ form.facets {
 .kind-tab.is-empty span {
   color: var(--ink-faint);
 }
+
+/* ---------- Be their first collector ---------- */
+
+.first-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding: 1.1rem 1.4rem;
+  margin-bottom: 1.5rem;
+  background: var(--green);
+  color: var(--paper);
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+.first-band:hover {
+  background: var(--green-deep);
+}
+.first-band-words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.first-band-words strong {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+.first-band-words span {
+  font-size: 0.88rem;
+  opacity: 0.85;
+}
+.first-band-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+/* A switch rather than a button, because it is something you leave on. */
+.first-band-switch {
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(253, 250, 244, 0.25);
+  padding: 3px;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  transition: background 0.2s ease;
+}
+.first-band-switch span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--paper);
+  transition: transform 0.2s ease;
+}
+.first-band.is-on .first-band-switch {
+  background: var(--gold-deep);
+}
+.first-band.is-on .first-band-switch span {
+  transform: translateX(20px);
+}

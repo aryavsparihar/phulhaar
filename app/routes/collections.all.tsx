@@ -90,6 +90,9 @@ export async function loader({context, request}: Route.LoaderArgs) {
       ]),
     ) as Record<string, number>,
     allCount: filterCatalogue(entries, {...filters, kind: ''}).length,
+    /* How many works the band would show, so it can say so before it is switched on. */
+    firstCount: filterCatalogue(entries, {...filters, firstCollector: true})
+      .length,
   };
 }
 
@@ -107,6 +110,7 @@ export default function Catalogue() {
     everything,
     kindCounts,
     allCount,
+    firstCount,
   } = useLoaderData<typeof loader>();
   const submit = useSubmit();
   const withFilter = (change: Partial<CatalogueFilters>) =>
@@ -149,6 +153,30 @@ export default function Catalogue() {
           </Link>
         ))}
       </nav>
+
+      {/*
+        Shown only when there is somebody to show. An empty green band inviting you to be the
+        first collector of nobody is worse than no band.
+      */}
+      {firstCount > 0 || filters.firstCollector ? (
+        <Link
+          className={`first-band${filters.firstCollector ? ' is-on' : ''}`}
+          to={withFilter({firstCollector: !filters.firstCollector})}
+        >
+          <span className="first-band-words">
+            <strong>Be their first collector</strong>
+            <span>
+              Works by artists nobody has bought from on Phulhaar yet.
+            </span>
+          </span>
+          <span className="first-band-count">
+            {firstCount} {firstCount === 1 ? 'work' : 'works'}
+          </span>
+          <span className="first-band-switch" aria-hidden="true">
+            <span />
+          </span>
+        </Link>
+      ) : null}
 
       {tags.length ? (
         <div className="chips" role="list" style={{marginBottom: '1rem'}}>

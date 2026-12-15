@@ -42,6 +42,7 @@ export const ARTWORK_CARD_FRAGMENT = `#graphql
           handle
           displayName: field(key: "display_name") { value }
           artistId: field(key: "artist_id") { value }
+          showFirstCollector: field(key: "show_first_collector") { value }
         }
       }
     }
@@ -97,7 +98,12 @@ export interface ArtworkCardData {
   priceRange: {minVariantPrice: MoneyV2};
   artist?: {
     reference?:
-      | {handle?: string; displayName?: Field; artistId?: Field}
+      | {
+          handle?: string;
+          displayName?: Field;
+          artistId?: Field;
+          showFirstCollector?: Field;
+        }
       | Record<string, never>
       | null;
   } | null;
@@ -311,6 +317,10 @@ export interface CatalogueEntry {
   available: boolean;
   /** Painting, Drawing, Sculpture or Textile & craft: the product type. */
   kind: string;
+  /** The artist's own handle, for grouping works by who made them. */
+  artistHandle: string | null;
+  /** Whether that artist has agreed to appear in "Be their first collector". */
+  artistConsented: boolean;
   surface: string;
   framed: boolean | null;
   readyToHang: boolean | null;
@@ -354,6 +364,14 @@ export function catalogueEntry(
       }),
     ),
     kind: work.productType ?? '',
+    artistHandle:
+      work.artist?.reference && 'handle' in work.artist.reference
+        ? (work.artist.reference.handle ?? null)
+        : null,
+    artistConsented:
+      work.artist?.reference && 'showFirstCollector' in work.artist.reference
+        ? work.artist.reference.showFirstCollector?.value === 'true'
+        : false,
     surface:
       (work.surface?.reference && 'field' in work.surface.reference
         ? (work.surface.reference.field?.value ?? '')
@@ -382,6 +400,8 @@ export interface CatalogueFilters {
    * header's four names work whether or not anyone has made the matching collection in Shopify.
    */
   kind: string;
+  /** Works by artists nobody has bought from here yet, and who agreed to be shown that way. */
+  firstCollector: boolean;
   size: SizeBand | null;
   orientation: Orientation | null;
   medium: string;
@@ -410,6 +430,7 @@ export function parseCatalogueFilters(
     tag: text(params.get('tag')),
     available: params.get('available') === '1',
     kind: text(params.get('kind')),
+    firstCollector: params.get('first') === '1',
     size: size && size in SIZE_LABELS ? (size as SizeBand) : null,
     orientation:
       orientation && orientation in ORIENTATION_LABELS
@@ -424,6 +445,30 @@ export function parseCatalogueFilters(
     whereItSits: text(params.get('sits')),
     indoorsOutdoors: text(params.get('indoors')),
   };
+}
+
+/**
+ * The artists nobody has bought from here yet, and who agreed to be shown that way.
+ *
+ * Read from the catalogue rather than from orders, which the storefront cannot see and should
+ * not: an artist all of whose works are still available has not sold one here. The approximation
+ * is wrong in one direction only — an artist whose sold work was later unpublished keeps the
+ * label a little longer — and never shows a seller as unsold.
+ *
+ * Consent gates it, because the band says something about an artist's sales.
+ */
+export function firstCollectorArtists(entries: CatalogueEntry[]): Set<string> {
+  const consented = new Set<string>();
+  const sold = new Set<string>();
+
+  for (const entry of entries) {
+    if (!entry.artistHandle) continue;
+    if (entry.artistConsented) consented.add(entry.artistHandle);
+    if (!entry.available) sold.add(entry.artistHandle);
+  }
+
+  for (const handle of sold) consented.delete(handle);
+  return consented;
 }
 
 /** "Textile & craft" and "textile-craft" are the same kind written two ways. */
@@ -525,7 +570,22 @@ export function filterCatalogue(
   entries: CatalogueEntry[],
   filters: CatalogueFilters,
 ) {
-  return entries.filter((entry) => passes(entry, filters));
+  /*
+   * "Be their first collector" is the one filter that cannot be decided one work at a time: it
+   * asks whether the *artist* has ever sold here, which is a fact about the whole catalogue. So
+   * the set is worked out once, from everything, and then each work is checked against it.
+   *
+   * From everything, not from what the other filters leave: an artist whose only sold work is a
+   * sculpture has still sold, even while you are looking at paintings.
+   */
+  const first = filters.firstCollector ? firstCollectorArtists(entries) : null;
+
+  return entries.filter(
+    (entry) =>
+      passes(entry, filters) &&
+      (!first ||
+        (entry.artistHandle !== null && first.has(entry.artistHandle))),
+  );
 }
 
 export interface FacetOption {
@@ -665,6 +725,7 @@ export function catalogueHref(
   if (filters.size) params.set('size', filters.size);
   if (filters.orientation) params.set('orientation', filters.orientation);
   if (filters.kind) params.set('kind', filters.kind);
+  if (filters.firstCollector) params.set('first', '1');
   if (filters.medium) params.set('medium', filters.medium);
   if (filters.surface) params.set('surface', filters.surface);
   if (filters.framed !== null) params.set('framed', filters.framed ? '1' : '0');
@@ -684,6 +745,7 @@ export const NO_FILTERS: CatalogueFilters = {
   tag: '',
   available: false,
   kind: '',
+  firstCollector: false,
   surface: '',
   framed: null,
   readyToHang: null,

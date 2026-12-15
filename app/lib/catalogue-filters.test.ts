@@ -2,6 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {
   activeFilters,
   kindHandle,
+  firstCollectorArtists,
   saleStateOf,
   stockFor,
   catalogueEntry,
@@ -101,6 +102,7 @@ describe('parseCatalogueFilters', () => {
       tag: 'Peacock',
       available: true,
       kind: 'paintings',
+      firstCollector: false,
       size: 'large',
       orientation: 'square',
       medium: 'Acrylic',
@@ -384,5 +386,54 @@ describe('kindHandle', () => {
         kindHandle(kind.slug.replace(/s$/, '')),
       );
     }
+  });
+});
+
+describe('firstCollectorArtists', () => {
+  const entry = (
+    artistHandle: string | null,
+    artistConsented: boolean,
+    available: boolean,
+  ) => ({artistHandle, artistConsented, available}) as never;
+
+  it('includes an artist all of whose works are still here', () => {
+    const artists = firstCollectorArtists([
+      entry('sita-devi', true, true),
+      entry('sita-devi', true, true),
+    ]);
+    expect([...artists]).toEqual(['sita-devi']);
+  });
+
+  it('drops an artist the moment one work has gone', () => {
+    const artists = firstCollectorArtists([
+      entry('sita-devi', true, true),
+      entry('sita-devi', true, false),
+    ]);
+    expect(artists.size).toBe(0);
+  });
+
+  it('never includes an artist who has not agreed to it', () => {
+    // The band says something about an artist's sales, so consent gates it absolutely.
+    const artists = firstCollectorArtists([
+      entry('ramesh', false, true),
+      entry('ramesh', false, true),
+    ]);
+    expect(artists.size).toBe(0);
+  });
+
+  it('keeps artists apart, so one seller does not clear the rest', () => {
+    const artists = firstCollectorArtists([
+      entry('sita-devi', true, false),
+      entry('ramesh', true, true),
+    ]);
+    expect([...artists]).toEqual(['ramesh']);
+  });
+
+  it('ignores works with no artist rather than grouping them together', () => {
+    const artists = firstCollectorArtists([
+      entry(null, true, true),
+      entry(null, true, false),
+    ]);
+    expect(artists.size).toBe(0);
   });
 });
