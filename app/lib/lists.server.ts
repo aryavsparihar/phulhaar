@@ -1,4 +1,5 @@
 import type {Storefront} from '@shopify/hydrogen';
+import {WELCOME_SEED, type WelcomeCopy} from '~/components/WelcomePopup';
 
 /**
  * The two ordered lists the gallery edits: the Help centre's quick links and the Trade page's
@@ -173,4 +174,137 @@ export async function tradeQuestions(
     .catch(() => null);
 
   return readTradeQuestions((data?.metaobjects?.nodes ?? []) as RawEntry[]);
+}
+
+/**
+ * The welcome card's wording, and the footer's social links.
+ *
+ * Both are things a visitor can see, so by the ticket's own rule both have to be editable. The
+ * card already took its wording as a prop with the shipped text as the default, so this only
+ * has to fetch it; the social links had nowhere to come from at all.
+ *
+ * The card merges field by field rather than all or nothing, because it is a single entry: a
+ * gallery that wants to change only the heading should not have to retype the other nine lines.
+ * The links are a list, and lists are all or nothing, for the reason given above.
+ */
+
+export interface SocialLink {
+  network: string;
+  url: string;
+}
+
+/**
+ * No social links ship with the site. The gallery's real profiles are still to be confirmed
+ * (brief 14), and inventing plausible URLs would put dead links in the footer of every page.
+ * An empty list renders nothing, which is the honest state until the real ones arrive.
+ */
+export const DEFAULT_SOCIAL_LINKS: SocialLink[] = [];
+
+const NETWORKS = new Set(['Instagram', 'Facebook', 'Pinterest', 'X']);
+
+export function readSocialLinks(raws: RawEntry[]): SocialLink[] {
+  return (
+    [...raws]
+      .sort((a, b) => order(a) - order(b))
+      .filter((raw) => text(raw.shown) !== 'false')
+      .map((raw) => ({network: text(raw.network), url: text(raw.profile_url)}))
+      // The icons live in code, one per network, so a network we have no icon for would render
+      // as a gap. Better to leave it out than to draw a hole in the footer.
+      .filter(
+        (link) => NETWORKS.has(link.network) && link.url.startsWith('http'),
+      )
+  );
+}
+
+const SOCIAL_QUERY = `#graphql
+  query SocialLinks($country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    metaobjects(type: "phulhaar_social_link", first: 10) {
+      nodes {
+        network: field(key: "network") { value }
+        profile_url: field(key: "profile_url") { value }
+        shown: field(key: "shown") { value }
+        order: field(key: "order") { value }
+      }
+    }
+  }
+` as const;
+
+export async function socialLinks(
+  storefront: Storefront,
+): Promise<SocialLink[]> {
+  const data = await storefront
+    .query(SOCIAL_QUERY, {cache: storefront.CacheShort()})
+    .catch(() => null);
+
+  return readSocialLinks((data?.metaobjects?.nodes ?? []) as RawEntry[]);
+}
+
+const WELCOME_QUERY = `#graphql
+  query SiteWelcome($country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    metaobjects(type: "phulhaar_site_welcome", first: 1) {
+      nodes {
+        on: field(key: "on") { value }
+        delay_seconds: field(key: "delay_seconds") { value }
+        eyebrow: field(key: "eyebrow") { value }
+        heading: field(key: "heading") { value }
+        text: field(key: "text") { value }
+        email_placeholder: field(key: "email_placeholder") { value }
+        button_label: field(key: "button_label") { value }
+        dismiss_label: field(key: "dismiss_label") { value }
+        thanks_heading: field(key: "thanks_heading") { value }
+        thanks_text: field(key: "thanks_text") { value }
+      }
+    }
+  }
+` as const;
+
+/**
+ * Merge the written entry over the shipped wording, field by field.
+ *
+ * Field by field rather than all or nothing, because this is a single entry: a gallery that
+ * wants to change only the heading should not have to retype the other nine lines, and an empty
+ * box in the admin means "leave this one alone", not "make this line blank".
+ *
+ * `on` is the exception. It is a switch, and an explicit `false` has to win -- otherwise the one
+ * field whose whole purpose is turning the card off would be the one field that cannot.
+ */
+export function mergeWelcome(
+  raw: RawEntry | undefined,
+  seed: WelcomeCopy,
+): WelcomeCopy {
+  if (!raw) return seed;
+
+  const pick = (key: string, fallback: string): string =>
+    text(raw[key]) || fallback;
+
+  const delay = Number.parseInt(text(raw.delay_seconds), 10);
+
+  return {
+    on: text(raw.on) === 'false' ? false : seed.on,
+    delaySeconds:
+      Number.isFinite(delay) && delay >= 0 ? delay : seed.delaySeconds,
+    eyebrow: pick('eyebrow', seed.eyebrow),
+    heading: pick('heading', seed.heading),
+    text: pick('text', seed.text),
+    emailPlaceholder: pick('email_placeholder', seed.emailPlaceholder),
+    buttonLabel: pick('button_label', seed.buttonLabel),
+    dismissLabel: pick('dismiss_label', seed.dismissLabel),
+    thanksHeading: pick('thanks_heading', seed.thanksHeading),
+    thanksText: pick('thanks_text', seed.thanksText),
+  };
+}
+
+export async function siteWelcome(
+  storefront: Storefront,
+): Promise<WelcomeCopy> {
+  const data = await storefront
+    .query(WELCOME_QUERY, {cache: storefront.CacheShort()})
+    .catch(() => null);
+
+  return mergeWelcome(
+    (data?.metaobjects?.nodes?.[0] ?? undefined) as RawEntry | undefined,
+    WELCOME_SEED,
+  );
 }

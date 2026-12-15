@@ -10,6 +10,7 @@ import {UnitProvider} from '~/components/Units';
 import {Letters} from '~/components/Letters';
 import type {Unit} from '~/lib/measure';
 import type {SiteContent} from '~/lib/site-content.server';
+import type {SocialLink} from '~/lib/lists.server';
 import type {NewestByKind} from '~/lib/newest.server';
 
 interface PageLayoutProps {
@@ -18,6 +19,7 @@ interface PageLayoutProps {
   announcement: string | null;
   unit: Unit;
   site: SiteContent;
+  social: SocialLink[];
   newest: NewestByKind;
   children?: React.ReactNode;
 }
@@ -29,6 +31,7 @@ export function PageLayout({
   announcement,
   unit,
   site,
+  social,
   newest,
 }: PageLayoutProps) {
   // The admin is a workspace, not a page of the shop: no shop header, footer or cart.
@@ -53,7 +56,11 @@ export function PageLayout({
         <main id="content">{children}</main>
         {/* The last band before the footer, on every page (brief 4.1). */}
         <Letters />
-        <Footer enquiryEmail={enquiryEmail} settings={site.footer} />
+        <Footer
+          enquiryEmail={enquiryEmail}
+          settings={site.footer}
+          social={social}
+        />
       </Aside.Provider>
     </UnitProvider>
   );

@@ -4,6 +4,7 @@ import {ArtworkGrid} from '~/components/ArtworkCard';
 import {WelcomePopup} from '~/components/WelcomePopup';
 import {BannerSlides} from '~/components/Banner';
 import {homeBanner} from '~/lib/banner.server';
+import {siteWelcome} from '~/lib/lists.server';
 import {
   ARTWORK_CARD_FRAGMENT,
   isArtwork,
@@ -18,7 +19,7 @@ export const meta: Route.MetaFunction = () => [
 
 export async function loader({context}: Route.LoaderArgs) {
   const {storefront} = context;
-  const [latest, featured, slides] = await Promise.all([
+  const [latest, featured, slides, welcome] = await Promise.all([
     storefront.query(HOME_QUERY, {
       variables: {first: 8, sortKey: 'CREATED_AT', reverse: true},
       cache: storefront.CacheShort(),
@@ -28,6 +29,7 @@ export async function loader({context}: Route.LoaderArgs) {
       cache: storefront.CacheShort(),
     }),
     homeBanner(storefront),
+    siteWelcome(storefront),
   ]);
 
   const tags = await popularTags(storefront, 16).catch(() => [] as string[]);
@@ -35,13 +37,15 @@ export async function loader({context}: Route.LoaderArgs) {
   return {
     tags,
     slides,
+    welcome,
     latest: (latest.products.nodes as ArtworkCardData[]).filter(isArtwork),
     featured: (featured.products.nodes as ArtworkCardData[]).filter(isArtwork),
   };
 }
 
 export default function Homepage() {
-  const {latest, featured, tags, slides} = useLoaderData<typeof loader>();
+  const {latest, featured, tags, slides, welcome} =
+    useLoaderData<typeof loader>();
 
   return (
     <>
@@ -198,7 +202,7 @@ export default function Homepage() {
       </section>
 
       {/* Opens five seconds in, once per visitor, and never over another card. */}
-      <WelcomePopup />
+      <WelcomePopup copy={welcome} />
     </>
   );
 }

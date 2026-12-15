@@ -536,6 +536,64 @@ export type TradeQuestionsQuery = {
   };
 };
 
+export type SocialLinksQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type SocialLinksQuery = {
+  metaobjects: {
+    nodes: Array<{
+      network?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      profile_url?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      shown?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      order?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+    }>;
+  };
+};
+
+export type SiteWelcomeQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type SiteWelcomeQuery = {
+  metaobjects: {
+    nodes: Array<{
+      on?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      delay_seconds?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      eyebrow?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      heading?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      text?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      email_placeholder?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      button_label?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      dismiss_label?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      thanks_heading?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      thanks_text?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+    }>;
+  };
+};
+
 export type NewestWorksQueryVariables = StorefrontAPI.Exact<{
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
   language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
@@ -1787,6 +1845,14 @@ interface GeneratedQueryTypes {
   '#graphql\n  query TradeQuestions($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_trade_question", first: 25) {\n      nodes {\n        question: field(key: "question") { value }\n        answer: field(key: "answer") { value }\n        order: field(key: "order") { value }\n      }\n    }\n  }\n': {
     return: TradeQuestionsQuery;
     variables: TradeQuestionsQueryVariables;
+  };
+  '#graphql\n  query SocialLinks($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_social_link", first: 10) {\n      nodes {\n        network: field(key: "network") { value }\n        profile_url: field(key: "profile_url") { value }\n        shown: field(key: "shown") { value }\n        order: field(key: "order") { value }\n      }\n    }\n  }\n': {
+    return: SocialLinksQuery;
+    variables: SocialLinksQueryVariables;
+  };
+  '#graphql\n  query SiteWelcome($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_site_welcome", first: 1) {\n      nodes {\n        on: field(key: "on") { value }\n        delay_seconds: field(key: "delay_seconds") { value }\n        eyebrow: field(key: "eyebrow") { value }\n        heading: field(key: "heading") { value }\n        text: field(key: "text") { value }\n        email_placeholder: field(key: "email_placeholder") { value }\n        button_label: field(key: "button_label") { value }\n        dismiss_label: field(key: "dismiss_label") { value }\n        thanks_heading: field(key: "thanks_heading") { value }\n        thanks_text: field(key: "thanks_text") { value }\n      }\n    }\n  }\n': {
+    return: SiteWelcomeQuery;
+    variables: SiteWelcomeQueryVariables;
   };
   '#graphql\n  query NewestWorks($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    products(first: 12, sortKey: CREATED_AT, reverse: true) {\n      nodes {\n        handle\n        title\n        vendor\n        productType\n        availableForSale\n        featuredImage { url altText }\n        artist: metafield(namespace: "phulhaar", key: "artist") {\n          reference {\n            ... on Metaobject {\n              displayName: field(key: "display_name") { value }\n            }\n          }\n        }\n      }\n    }\n  }\n': {
     return: NewestWorksQuery;

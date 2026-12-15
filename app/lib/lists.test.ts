@@ -3,8 +3,11 @@ import {
   DEFAULT_QUICK_LINKS,
   DEFAULT_TRADE_QUESTIONS,
   readQuickLinks,
+  readSocialLinks,
+  mergeWelcome,
   readTradeQuestions,
 } from '~/lib/lists.server';
+import {WELCOME_SEED} from '~/components/WelcomePopup';
 
 const f = (value: string | null) => ({value});
 
@@ -76,5 +79,79 @@ describe('readTradeQuestions', () => {
     expect(
       readTradeQuestions([{question: f('  Spaced  '), answer: f(' Yes. ')}]),
     ).toEqual([{question: 'Spaced', answer: 'Yes.'}]);
+  });
+});
+
+describe('readSocialLinks', () => {
+  const link = (over: Record<string, unknown> = {}) => ({
+    network: f('Instagram'),
+    profile_url: f('https://instagram.com/phulhaar'),
+    ...over,
+  });
+
+  it('ships none, because the real profiles are not confirmed yet', () => {
+    // Inventing plausible URLs would put dead links in the footer of every page.
+    expect(readSocialLinks([])).toEqual([]);
+  });
+
+  it('leaves out a network we have no icon for', () => {
+    expect(readSocialLinks([link({network: f('Tumblr')})])).toEqual([]);
+  });
+
+  it('leaves out anything that is not a real address', () => {
+    expect(readSocialLinks([link({profile_url: f('instagram.com')})])).toEqual(
+      [],
+    );
+  });
+
+  it('respects Shown without needing the entry deleted', () => {
+    expect(readSocialLinks([link({shown: f('false')})])).toEqual([]);
+    expect(readSocialLinks([link({shown: f('true')})])).toHaveLength(1);
+  });
+
+  it('shows an entry that has never been touched', () => {
+    // `shown` is empty until somebody opens the entry, and that must not hide it.
+    expect(readSocialLinks([link()])).toHaveLength(1);
+  });
+});
+
+describe('mergeWelcome', () => {
+  const seed = WELCOME_SEED;
+
+  it('uses the shipped wording when nothing has been written', () => {
+    expect(mergeWelcome(undefined, seed)).toEqual(seed);
+  });
+
+  it('changes only the line that was filled in', () => {
+    // An empty box in the admin means "leave this one alone", not "make this line blank".
+    const merged = mergeWelcome({heading: f('Something new')}, seed);
+    expect(merged.heading).toBe('Something new');
+    expect(merged.text).toBe(seed.text);
+    expect(merged.buttonLabel).toBe(seed.buttonLabel);
+  });
+
+  it('lets the switch actually turn the card off', () => {
+    // `on` cannot fall back the way the wording does, or the one field whose purpose is
+    // turning the card off would be the one field that cannot.
+    expect(mergeWelcome({on: f('false')}, seed).on).toBe(false);
+    expect(mergeWelcome({on: f('true')}, seed).on).toBe(true);
+    expect(mergeWelcome({}, seed).on).toBe(seed.on);
+  });
+
+  it('keeps the shipped delay when the box is empty or nonsense', () => {
+    expect(mergeWelcome({delay_seconds: f('')}, seed).delaySeconds).toBe(
+      seed.delaySeconds,
+    );
+    expect(mergeWelcome({delay_seconds: f('soon')}, seed).delaySeconds).toBe(
+      seed.delaySeconds,
+    );
+    expect(mergeWelcome({delay_seconds: f('-3')}, seed).delaySeconds).toBe(
+      seed.delaySeconds,
+    );
+  });
+
+  it('allows no delay at all', () => {
+    // Zero is a real answer and must not be read as an empty box.
+    expect(mergeWelcome({delay_seconds: f('0')}, seed).delaySeconds).toBe(0);
   });
 });
