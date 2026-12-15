@@ -165,12 +165,35 @@ reads it only reached `main` with the design-pack merge on 15 December. For five
 variable sat on an environment running a build that had never heard of it. Setting the variable is
 half the job, and it is the half that looks finished.
 
-What the gate does once it is on: every request gets the password page instead of the site --
-every path, including `/robots.txt` and the sitemap -- served by the worker **before** Hydrogen
-runs. No page, no data, and no Storefront API call made on behalf of someone who has not given the
-password. It answers 401 and carries `noindex`, so a crawler that arrives early does not index an
-empty shell. Someone who gives the password gets a cookie good for thirty days and lands on the
-page they originally asked for, so a deep link shared with an artist still works.
+What the gate does once it is on: every request gets the password page instead of the site,
+served by the worker **before** Hydrogen runs. No page, no data, and no Storefront API call made
+on behalf of someone who has not given the password. It answers 401 with `Cache-Control: no-store`
+and an `X-Robots-Tag`, so a crawler that arrives early does not index an empty shell. Someone who
+gives the password gets a cookie good for thirty days and lands on the page they originally asked
+for, so a deep link shared with an artist still works.
+
+**Two paths are not the worker's, on the `o2.myshopify.dev` address.** Oxygen answers
+`/robots.txt` itself, with `User-agent: * / Disallow: /`, and `/sitemap.xml` with its own 404.
+Neither reaches the gate. That is a stronger result than the gate would have given, not a weaker
+one -- a blanket disallow beats a 401 for keeping crawlers out -- but it is worth knowing the
+difference, because on a **custom domain** those two paths do reach the worker and are gated like
+everything else. The same site answers them differently depending on which address you ask.
+
+Measured on the public Production URL, 15 December 2026, signed out:
+
+| Path               | Result                      |
+| ------------------ | --------------------------- |
+| `/`                | 401, password page          |
+| `/artists`         | 401                         |
+| `/collections/all` | 401                         |
+| `/robots.txt`      | 200, Oxygen's `Disallow: /` |
+| `/sitemap.xml`     | 404, Oxygen's               |
+
+The 401 body is 2.5 KB and the only words in it are the gallery's name and the password prompt --
+no artist, no title, no price. The header on the wire reads `x-robots-tag: none` rather than the
+`noindex, nofollow` the code sets at `gate.server.ts`; Oxygen appears to normalise it, and
+[Google treats `none` as equivalent](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag),
+so the effect is the same.
 
 Changing `SITE_PASSWORD` later signs everybody out, because the cookie is a digest of the password
 and `SESSION_SECRET`, not the password itself.
