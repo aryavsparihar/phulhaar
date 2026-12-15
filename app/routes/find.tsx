@@ -4,6 +4,14 @@ import type {Route} from './+types/find';
 import {useUnit} from '~/components/Units';
 import {fromInputValue, toInputValue} from '~/lib/measure';
 import {KINDS, kindUrl, MOODS, handleOf} from '~/lib/navigation';
+import {filtersFromReading, readingChips, readRequest} from '~/lib/feeling';
+
+/** The three the design offers, which between them show what the reader can do. */
+const EXAMPLES = [
+  'Sunshine in my bedroom, coffee at dusk',
+  'The blue one with the peacock',
+  'Calm and large for a dark hallway',
+];
 
 export const meta: Route.MetaFunction = () => [
   {title: 'Find a work — Phulhaar Gallery'},
@@ -60,12 +68,17 @@ export default function Find() {
    */
   const [spaceCm, setSpaceCm] = useState<number | null>(null);
   const [against, setAgainst] = useState<'wall' | 'furniture'>('furniture');
+  const [asked, setAsked] = useState('');
+
+  const reading = readRequest(asked);
+  const chips = readingChips(reading);
+  const narrowed = filtersFromReading(reading);
 
   const suggested = spaceCm ? suggestedWidthCm(spaceCm, against) : null;
 
   return (
     <div className="wrap">
-      <header className="section trad-head">
+      <header className="section find-head">
         <p className="eyebrow">Find a work</p>
         <h1>Remember a feeling, a moment or a colour? That is enough.</h1>
       </header>
@@ -87,7 +100,7 @@ export default function Find() {
             type="button"
             role="tab"
             aria-selected={mode === value}
-            className={`chip${mode === value ? ' is-on' : ''}`}
+            className={`find-tab${mode === value ? ' is-on' : ''}`}
             onClick={() => setMode(value)}
           >
             {label}
@@ -96,42 +109,84 @@ export default function Find() {
       </div>
 
       {mode === 'describe' ? (
-        <section className="find-panel">
-          <Form action="/search" method="get" role="search">
-            <p className="field">
-              <label htmlFor="describe">
-                What should it feel like, or what do you remember?
-              </label>
-              <textarea
-                id="describe"
-                name="q"
-                rows={3}
-                placeholder="something calm for a dark hallway"
-              />
-            </p>
+        <section className="find-panel find-describe">
+          <Form
+            action="/search"
+            method="get"
+            role="search"
+            className="find-ask"
+          >
+            <label className="visually-hidden" htmlFor="describe">
+              What should it feel like, or what do you remember?
+            </label>
+            <input
+              id="describe"
+              name="q"
+              value={asked}
+              onChange={(event) => setAsked(event.target.value)}
+              placeholder="something calm for a dark hallway"
+            />
             <button className="btn" type="submit">
-              Find works
+              Search
             </button>
           </Form>
 
-          <ul className="find-examples">
-            {[
-              'something calm for a dark hallway',
-              'the blue one with the peacock',
-              'barsaat ki shaam',
-            ].map((example) => (
-              <li key={example}>
-                <Link to={`/search?q=${encodeURIComponent(example)}`}>
-                  “{example}”
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <div className="find-try">
+            <span className="find-try-label">Try</span>
+            <ul>
+              {EXAMPLES.map((example) => (
+                <li key={example}>
+                  <button
+                    type="button"
+                    className={`chip${asked === example ? ' is-on' : ''}`}
+                    onClick={() => setAsked(example)}
+                  >
+                    {example}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/*
+            Showing the reading is the honest part. A search that quietly guesses is impossible to
+            argue with; one that says what it heard can be corrected — and the blanks tell the
+            visitor what else they could say.
+          */}
+          {asked.trim() ? (
+            <div className="find-read">
+              <p className="find-read-head">
+                <span className="eyebrow">How we read it</span>
+              </p>
+              <ul className="find-read-chips">
+                {chips.map((chip) => (
+                  <li
+                    key={chip.label}
+                    className={chip.given ? 'is-given' : undefined}
+                  >
+                    <span>{chip.label}</span>
+                    {chip.value}
+                  </li>
+                ))}
+              </ul>
+              {Object.keys(narrowed).length > 0 ? (
+                <p>
+                  <Link
+                    className="btn"
+                    to={`/collections/all?${new URLSearchParams(narrowed).toString()}`}
+                  >
+                    See works that match
+                  </Link>
+                </p>
+              ) : null}
+            </div>
+          ) : null}
 
           <p className="fine">
-            This searches titles, artists, traditions and tags today. The search
-            that reads a work’s picture and the artist’s own words, and learns
-            from what people open and save, is being built in the PJK back end.
+            This reads your words into the gallery’s own vocabulary and searches
+            titles, artists, traditions and tags. The search that also reads a
+            work’s picture and the artist’s own words, and learns from what
+            people open and save, is being built in the PJK back end.
           </p>
         </section>
       ) : null}

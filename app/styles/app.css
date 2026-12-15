@@ -3708,3 +3708,142 @@ form.facets {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- Find a work: the design's tabs, examples and reading ---------- */
+
+.find-modes {
+  justify-content: center;
+  gap: 1.75rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 2.5rem;
+}
+.find-tab {
+  appearance: none;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 0.6rem 0.2rem;
+  /* The underline is the tab, so it has to sit on the group's own rule. */
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.find-tab:hover {
+  color: var(--green);
+}
+.find-tab.is-on {
+  color: var(--ink);
+  border-bottom-color: var(--green);
+}
+
+.find-describe {
+  max-width: 56rem;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+.find-ask {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.find-ask input {
+  flex: 1 1 380px;
+  min-width: 0;
+  max-width: 520px;
+  font: inherit;
+  padding: 0 1rem;
+  min-height: 52px;
+  border: 1px solid var(--line-warm);
+  border-radius: 2px;
+  background: var(--ground);
+  color: var(--ink);
+}
+.find-ask input:focus {
+  outline: none;
+  border-color: var(--green);
+}
+.find-try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+.find-try-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.find-try ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.find-read {
+  border-top: 1px solid var(--line);
+  padding-top: 1.75rem;
+  margin-bottom: 2rem;
+  text-align: left;
+}
+.find-read-head {
+  margin: 0 0 0.9rem;
+}
+.find-read-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+.find-read-chips li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  border: 1px solid var(--line-warm);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+  /* Not-given reads quietly: it is a prompt, not a result. */
+  color: var(--ink-faint);
+  background: var(--ground);
+}
+.find-read-chips li.is-given {
+  color: var(--ink);
+  border-color: var(--line-gold);
+  background: var(--paper);
+}
+.find-read-chips span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+/* The question is the page's whole invitation, so it is centred and given room. */
+.find-head {
+  max-width: 44rem;
+  margin: 0 auto;
+  text-align: center;
+}
+.find-head .eyebrow {
+  justify-content: center;
+}

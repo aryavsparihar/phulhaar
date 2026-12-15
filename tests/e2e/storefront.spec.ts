@@ -583,3 +583,29 @@ test('the welcome card asks for no tick box, but the letters band does', async (
     ),
   ).toBeVisible();
 });
+
+test('Find a work says what it read, and what it did not', async ({page}) => {
+  await page.goto('/find');
+  // The reading is worked out in the browser, so wait until the page is interactive.
+  await page.waitForLoadState('networkidle');
+  await page
+    .getByRole('button', {name: 'The blue one with the peacock'})
+    .click();
+
+  const chips = page.locator('.find-read-chips li');
+  await expect(chips.filter({hasText: 'Indigo'})).toBeVisible();
+  await expect(chips.filter({hasText: 'Birds and creatures'})).toBeVisible();
+
+  // The blanks are the useful part: they tell the visitor what else they could say.
+  await expect(chips.filter({hasText: 'Room'})).toContainText('not given');
+});
+
+test('Find a work reads Hinglish, which half the buyers will type', async ({
+  page,
+}) => {
+  await page.goto('/find');
+  await page.waitForLoadState('networkidle');
+  await page.getByLabel(/What should it feel like/).fill('barsaat ki shaam');
+
+  await expect(page.locator('.find-read-chips')).toContainText('Varsha');
+});
