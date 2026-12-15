@@ -164,6 +164,8 @@ export default function Artwork() {
     images: images.map((img) => img.url),
     price: selectedVariant?.price ?? null,
     state,
+    sku: selectedVariant?.sku ?? null,
+    kind: product.productType || null,
   };
   const enquiry = enquiryMailto(enquiryEmail, facts);
   const recent = useMemo(

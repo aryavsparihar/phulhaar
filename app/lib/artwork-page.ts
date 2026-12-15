@@ -21,6 +21,10 @@ export interface ArtworkFacts {
   images: string[];
   price: {amount: string; currencyCode: string} | null;
   state: SaleState;
+  /** The variant's SKU, which is also what Verify looks a work up by. */
+  sku?: string | null;
+  /** Painting, Drawing, Sculpture or Textile & craft: the product type. */
+  kind?: string | null;
 }
 
 /** "mailto:" with a subject and a body that already says which work, so nobody has to ask. */
@@ -70,12 +74,17 @@ export function artworkJsonLd(work: ArtworkFacts) {
     '@type': ['VisualArtwork', 'Product'],
     name: work.title,
     url: work.url,
+    // The SKU is the one identifier that reaches outside the site: it is on the certificate, on
+    // the back of the work, and it is what Verify looks a work up by. Search engines and the
+    // tools built on them should be reading the same string.
+    sku: work.sku || undefined,
     image: work.images.length ? work.images : undefined,
     description: work.description || undefined,
     artist,
     creator: artist,
     brand: {'@type': 'Brand', name: 'Phulhaar Gallery'},
     dateCreated: work.year || undefined,
+    artform: work.kind || undefined,
     artMedium: work.medium || undefined,
     artworkSurface: work.surface || undefined,
     height: measure(work.heightCm),

@@ -27,6 +27,8 @@ const work: ArtworkFacts = {
   images: ['https://cdn.shopify.com/s/files/peacock.jpg'],
   price: {amount: '45000.0', currencyCode: 'INR'},
   state: 'available',
+  sku: 'PHU-NP-SD-4K7PX',
+  kind: 'Painting',
 };
 
 const bodyOf = (mailto: string) =>
@@ -76,6 +78,25 @@ describe('enquiryMailto', () => {
 });
 
 describe('artworkJsonLd', () => {
+  it('carries the SKU and the kind of work, as the brief example does', () => {
+    const data = artworkJsonLd(work) as Record<string, unknown>;
+
+    // The SKU is the one identifier that leaves the site: it is on the certificate, on the back
+    // of the work, and it is what Verify looks a work up by.
+    expect(data.sku).toBe('PHU-NP-SD-4K7PX');
+    expect(data.artform).toBe('Painting');
+  });
+
+  it('leaves both out rather than writing an empty string', () => {
+    const data = artworkJsonLd({...work, sku: null, kind: null}) as Record<
+      string,
+      unknown
+    >;
+
+    expect('sku' in data && data.sku !== undefined).toBe(false);
+    expect('artform' in data && data.artform !== undefined).toBe(false);
+  });
+
   it('describes a VisualArtwork that is also a Product with an Offer', () => {
     const data = artworkJsonLd(work);
     expect(data['@type']).toEqual(['VisualArtwork', 'Product']);
