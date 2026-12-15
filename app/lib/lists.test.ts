@@ -4,6 +4,7 @@ import {
   DEFAULT_TRADE_QUESTIONS,
   readQuickLinks,
   readSocialLinks,
+  readStudioNotes,
   mergeWelcome,
   readTradeQuestions,
 } from '~/lib/lists.server';
@@ -153,5 +154,37 @@ describe('mergeWelcome', () => {
   it('allows no delay at all', () => {
     // Zero is a real answer and must not be read as an empty box.
     expect(mergeWelcome({delay_seconds: f('0')}, seed).delaySeconds).toBe(0);
+  });
+});
+
+describe('readStudioNotes', () => {
+  it('ships none, because a note is about something happening now', () => {
+    // A shipped one would be a stock photo with invented words under it, still on Home in a
+    // year.
+    expect(readStudioNotes([])).toEqual([]);
+  });
+
+  it('skips an entry with no title', () => {
+    expect(
+      readStudioNotes([{title: f('  ')}, {title: f('At the wheel')}]),
+    ).toHaveLength(1);
+  });
+
+  it('puts them in the order the gallery set', () => {
+    const notes = readStudioNotes([
+      {title: f('Second'), order: f('2')},
+      {title: f('First'), order: f('1')},
+    ]);
+    expect(notes.map((n) => n.title)).toEqual(['First', 'Second']);
+  });
+
+  it('reads the photo through its reference', () => {
+    const notes = readStudioNotes([
+      {
+        title: f('At the wheel'),
+        photo: {reference: {image: {url: 'https://cdn/studio.jpg'}}},
+      },
+    ]);
+    expect(notes[0].photo).toBe('https://cdn/studio.jpg');
   });
 });

@@ -4166,3 +4166,31 @@ form.facets {
   color: var(--ink-muted);
   margin: 0;
 }
+
+/* In the studio: notes about work being made, not about stock. */
+.studio-notes {
+  display: grid;
+  gap: 1.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+.studio-notes img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+}
+.studio-note-words {
+  padding-top: 0.9rem;
+}
+.studio-note-words h3 {
+  margin: 0.15rem 0 0.45rem;
+  font-size: 1.15rem;
+}
+.studio-note-words p {
+  margin: 0 0 0.6rem;
+  color: var(--ink-body);
+}

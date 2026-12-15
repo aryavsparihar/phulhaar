@@ -21,10 +21,12 @@ interface RawField {
   value?: string | null;
 }
 
-type RawEntry = Record<string, RawField | null | undefined>;
+type RawEntry = Record<string, RawField | string | null | undefined>;
 
-const text = (field: RawField | null | undefined): string =>
-  typeof field?.value === 'string' ? field.value.trim() : '';
+const text = (field: RawField | string | null | undefined): string => {
+  if (typeof field === 'string') return field.trim();
+  return typeof field?.value === 'string' ? field.value.trim() : '';
+};
 
 const order = (entry: RawEntry): number => {
   const parsed = Number.parseInt(text(entry.order), 10);
@@ -307,4 +309,75 @@ export async function siteWelcome(
     (data?.metaobjects?.nodes?.[0] ?? undefined) as RawEntry | undefined,
     WELCOME_SEED,
   );
+}
+
+/**
+ * The "In the studio" notes on Home.
+ *
+ * Short cards about a work being made, an artist at the wheel, a tradition being kept. They are
+ * the one place on Home that is about people rather than stock, and the brief asks for them to
+ * be changed often -- which is exactly why they cannot live in code.
+ *
+ * None ships. A studio note is about something happening now, and a shipped one would be a
+ * stock photo with invented words under it, still sitting on Home in a year. Until the gallery
+ * writes one the section is not rendered at all.
+ */
+export interface StudioNote {
+  id: string;
+  kicker: string;
+  title: string;
+  lines: string;
+  photo: string | null;
+  linkLabel: string;
+  link: string;
+}
+
+export function readStudioNotes(raws: RawEntry[]): StudioNote[] {
+  return (
+    [...raws]
+      .sort((a, b) => order(a) - order(b))
+      .map((raw, index) => ({
+        id: typeof raw.id === 'string' ? raw.id : `note-${index}`,
+        kicker: text(raw.kicker),
+        title: text(raw.title),
+        lines: text(raw.lines),
+        photo:
+          (raw.photo as {reference?: {image?: {url?: string | null} | null}})
+            ?.reference?.image?.url ?? null,
+        linkLabel: text(raw.link_label),
+        link: text(raw.link),
+      }))
+      // A card with no title is an entry somebody started, not a note.
+      .filter((note) => note.title.length > 0)
+  );
+}
+
+const STUDIO_QUERY = `#graphql
+  query StudioNotes($country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    metaobjects(type: "phulhaar_home_studio_note", first: 6) {
+      nodes {
+        id
+        order: field(key: "order") { value }
+        kicker: field(key: "kicker") { value }
+        title: field(key: "title") { value }
+        lines: field(key: "lines") { value }
+        link_label: field(key: "link_label") { value }
+        link: field(key: "link") { value }
+        photo: field(key: "photo") {
+          reference { ... on MediaImage { image { url } } }
+        }
+      }
+    }
+  }
+` as const;
+
+export async function studioNotes(
+  storefront: Storefront,
+): Promise<StudioNote[]> {
+  const data = await storefront
+    .query(STUDIO_QUERY, {cache: storefront.CacheShort()})
+    .catch(() => null);
+
+  return readStudioNotes((data?.metaobjects?.nodes ?? []) as RawEntry[]);
 }

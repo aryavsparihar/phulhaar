@@ -4,7 +4,7 @@ import {ArtworkGrid} from '~/components/ArtworkCard';
 import {WelcomePopup} from '~/components/WelcomePopup';
 import {BannerSlides} from '~/components/Banner';
 import {homeBanner} from '~/lib/banner.server';
-import {siteWelcome} from '~/lib/lists.server';
+import {siteWelcome, studioNotes} from '~/lib/lists.server';
 import {
   ARTWORK_CARD_FRAGMENT,
   isArtwork,
@@ -19,7 +19,7 @@ export const meta: Route.MetaFunction = () => [
 
 export async function loader({context}: Route.LoaderArgs) {
   const {storefront} = context;
-  const [latest, featured, slides, welcome] = await Promise.all([
+  const [latest, featured, slides, welcome, notes] = await Promise.all([
     storefront.query(HOME_QUERY, {
       variables: {first: 8, sortKey: 'CREATED_AT', reverse: true},
       cache: storefront.CacheShort(),
@@ -30,6 +30,7 @@ export async function loader({context}: Route.LoaderArgs) {
     }),
     homeBanner(storefront),
     siteWelcome(storefront),
+    studioNotes(storefront),
   ]);
 
   const tags = await popularTags(storefront, 16).catch(() => [] as string[]);
@@ -38,13 +39,14 @@ export async function loader({context}: Route.LoaderArgs) {
     tags,
     slides,
     welcome,
+    notes,
     latest: (latest.products.nodes as ArtworkCardData[]).filter(isArtwork),
     featured: (featured.products.nodes as ArtworkCardData[]).filter(isArtwork),
   };
 }
 
 export default function Homepage() {
-  const {latest, featured, tags, slides, welcome} =
+  const {latest, featured, tags, slides, welcome, notes} =
     useLoaderData<typeof loader>();
 
   return (
@@ -202,6 +204,46 @@ export default function Homepage() {
       </section>
 
       {/* Opens five seconds in, once per visitor, and never over another card. */}
+      {notes.length > 0 ? (
+        <section className="section">
+          <div className="wrap">
+            <div className="section-head">
+              <div>
+                <p className="eyebrow">In the studio</p>
+                <h2>What is being made</h2>
+              </div>
+            </div>
+            <ul className="studio-notes">
+              {notes.map((note) => (
+                <li key={note.id}>
+                  {note.photo ? (
+                    <img
+                      src={note.photo}
+                      alt=""
+                      loading="lazy"
+                      width="520"
+                      height="390"
+                    />
+                  ) : null}
+                  <div className="studio-note-words">
+                    {note.kicker ? (
+                      <p className="eyebrow">{note.kicker}</p>
+                    ) : null}
+                    <h3>{note.title}</h3>
+                    {note.lines ? <p>{note.lines}</p> : null}
+                    {note.link && note.linkLabel ? (
+                      <Link to={note.link} prefetch="intent">
+                        {note.linkLabel}
+                      </Link>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
       <WelcomePopup copy={welcome} />
     </>
   );
