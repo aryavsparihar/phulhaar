@@ -4116,3 +4116,53 @@ form.facets {
 .banner-lines button:hover::before {
   background: var(--green);
 }
+
+/* ===========================================================================
+ * Garlands
+ * ======================================================================== */
+
+.garland-grid {
+  display: grid;
+  gap: 1.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+.garland-grid > li {
+  border: 1px solid var(--line-warm);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--ground);
+  transition: border-color 0.2s ease;
+}
+.garland-grid > li:hover {
+  border-color: var(--gold-deep);
+}
+.garland-grid a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.garland-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 10 / 7;
+  object-fit: cover;
+}
+.garland-card-words {
+  padding: 1.25rem 1.35rem 1.5rem;
+}
+.garland-card-words h3 {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 1.3rem;
+}
+.garland-card-words p {
+  margin: 0 0 0.6rem;
+  color: var(--ink-body);
+}
+.garland-meta {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin: 0;
+}

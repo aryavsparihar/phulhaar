@@ -1,5 +1,6 @@
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/garlands';
+import {curatedGarlands} from '~/lib/garlands.server';
 import {SEASONS} from '~/lib/navigation';
 
 export const meta: Route.MetaFunction = () => [
@@ -57,14 +58,18 @@ export function currentSeasonIndex(now: Date): number {
   return best === -1 ? 5 : best;
 }
 
-export function loader(_args: Route.LoaderArgs) {
+export async function loader({context}: Route.LoaderArgs) {
   const index = currentSeasonIndex(new Date());
-  return {current: index, next: (index + 1) % SEASONS.length};
+  return {
+    current: index,
+    next: (index + 1) % SEASONS.length,
+    garlands: await curatedGarlands(context.storefront),
+  };
 }
 
 export default function Garlands() {
   // Worked out on the server so the "This season" mark is right on the first paint.
-  const {current, next} = useLoaderData<typeof loader>();
+  const {current, next, garlands} = useLoaderData<typeof loader>();
 
   return (
     <div className="wrap">
@@ -104,18 +109,57 @@ export default function Garlands() {
         </ul>
       </section>
 
-      <section className="section prose">
+      <section className="section">
         <h2>Garlands around a colour, a room or a mood</h2>
-        <p>
-          Sunlit Rooms, Blue Hours, Quiet Corners, Marigold and Rose, Held in
-          the Hand. These are strung by the gallery and by guest curators, and
-          they change as the works do.
-        </p>
-        <p>
-          <Link className="btn" to="/collections/all">
-            See all works
-          </Link>
-        </p>
+        {garlands.length > 0 ? (
+          <ul className="garland-grid">
+            {garlands.map((garland) => (
+              <li key={garland.handle}>
+                <Link to={`/garlands/${garland.handle}`} prefetch="intent">
+                  {garland.cover ? (
+                    <img
+                      src={garland.cover}
+                      alt=""
+                      loading="lazy"
+                      width="600"
+                      height="420"
+                    />
+                  ) : null}
+                  <div className="garland-card-words">
+                    {garland.kicker ? (
+                      <p className="eyebrow">{garland.kicker}</p>
+                    ) : null}
+                    <h3>{garland.name}</h3>
+                    {garland.intro ? <p>{garland.intro}</p> : null}
+                    <p className="garland-meta">
+                      {garland.works.length}{' '}
+                      {garland.works.length === 1 ? 'work' : 'works'} · strung
+                      by {garland.strungBy}
+                    </p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          /*
+           * No garlands have been strung yet. Rather than an empty heading, this says what one
+           * is and what it will look like -- the names are examples of the kind of thing, not a
+           * list of garlands that exist, so nothing here can be clicked and disappoint.
+           */
+          <div className="prose">
+            <p>
+              A garland is strung by the gallery or by a guest curator, around a
+              colour, a room or a mood: sunlit rooms, blue hours, quiet corners.
+              None has been strung yet. They will appear here as they are made.
+            </p>
+            <p>
+              <Link className="btn" to="/collections/all">
+                See all works
+              </Link>
+            </p>
+          </div>
+        )}
       </section>
 
       <section className="section prose">
