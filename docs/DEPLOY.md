@@ -246,6 +246,19 @@ One thing to notice before saving: phulhaar.in is typed as the **market domain f
 Changing its target does not change the market, but it is worth knowing that the two settings sit
 on the same domain, and that Settings > Domains is where both live.
 
+**Done, 15 December 2026.** Three domains were moved, not one: phulhaar.com, phulhaar.in and
+phulhaargallery.in all serve the app and all answer 401 with the password page, 2,561 bytes of it,
+on `/`, `/artists` and `/robots.txt` alike. Checked signed out, from outside.
+
+`robots.txt` confirms the custom-domain difference described above: on these three it is the
+worker's 401, not Oxygen's `Disallow: /`. The `X-Robots-Tag` here reads `noindex, nofollow` --
+the value the code sets -- where the `o2` address normalises it to `none`.
+
+**phulhaargallery.com is still on the Online Store**, and 301s to
+`42gy1i-11.myshopify.com`, which puts the store's internal handle in a customer's address bar. Not
+urgent and not a leak, but it should either move across with the others or be set to redirect to
+phulhaar.com before launch.
+
 ### 5. Leave Shopify's own password on
 
 Settings > Online Store > Preferences > Restrict store access stays **on**. It is a different
