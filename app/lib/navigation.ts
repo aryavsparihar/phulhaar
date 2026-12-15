@@ -94,6 +94,26 @@ export const MOODS = [
   'Playful',
 ] as const;
 
+/**
+ * The nine rasas, which file the Journal's stories (brief 4.8).
+ *
+ * Not the same list as MOODS above, and deliberately so: MOODS is how a buyer picks a *work* and
+ * is in plain English because it is a shopping filter. The rasas are how a *story* is filed, and
+ * they keep their own names because they are the names the tradition uses. The gloss is there so
+ * nobody has to already know them, which is the same reason the Journal shows both.
+ */
+export const RASAS = [
+  {name: 'Shringara', gloss: 'love'},
+  {name: 'Hasya', gloss: 'laughter'},
+  {name: 'Karuna', gloss: 'compassion'},
+  {name: 'Raudra', gloss: 'anger'},
+  {name: 'Veera', gloss: 'courage'},
+  {name: 'Bhayanaka', gloss: 'fear'},
+  {name: 'Bibhatsa', gloss: 'disgust'},
+  {name: 'Adbhuta', gloss: 'wonder'},
+  {name: 'Shanta', gloss: 'peace'},
+] as const;
+
 /** What is in the work. "What's in the work" in the filters, "What is in it" in the menu. */
 export const SUBJECTS = [
   'Birds and creatures',

@@ -11,8 +11,10 @@ import {
   isArtwork,
   type ArtworkCardData,
 } from '~/lib/catalogue';
-import {GALLERY} from '~/lib/gallery';
 import {popularTags} from '~/lib/search-index.server';
+import {curatedGarlands} from '~/lib/garlands.server';
+import {currentSeasonIndex} from '~/lib/seasons';
+import {RASAS, SEASONS} from '~/lib/navigation';
 
 export const meta: Route.MetaFunction = () => [
   {title: 'Phulhaar Gallery — original work by Indian artists'},
@@ -20,62 +22,125 @@ export const meta: Route.MetaFunction = () => [
 
 export async function loader({context}: Route.LoaderArgs) {
   const {storefront} = context;
-  const [latest, featured, slides, welcome, notes] = await Promise.all([
-    storefront.query(HOME_QUERY, {
-      variables: {first: 8, sortKey: 'CREATED_AT', reverse: true},
-      cache: storefront.CacheShort(),
-    }),
-    storefront.query(HOME_QUERY, {
-      variables: {first: 4, sortKey: 'BEST_SELLING', reverse: false},
-      cache: storefront.CacheShort(),
-    }),
-    homeBanner(storefront),
-    siteWelcome(storefront),
-    studioNotes(storefront),
-  ]);
+  const [latest, featured, slides, welcome, notes, garlands, people, stories] =
+    await Promise.all([
+      storefront.query(HOME_QUERY, {
+        variables: {first: 8, sortKey: 'CREATED_AT', reverse: true},
+        cache: storefront.CacheShort(),
+      }),
+      storefront.query(HOME_QUERY, {
+        variables: {first: 4, sortKey: 'BEST_SELLING', reverse: false},
+        cache: storefront.CacheShort(),
+      }),
+      homeBanner(storefront),
+      siteWelcome(storefront),
+      studioNotes(storefront),
+      // Each of these three bands is a frame the admin fills. A store without the schema, or
+      // without anything in it yet, answers with nothing rather than throwing: the band then
+      // shows its own empty line instead of taking the page down with it.
+      curatedGarlands(storefront).catch(() => []),
+      storefront
+        .query(HOME_ARTISTS_QUERY, {cache: storefront.CacheShort()})
+        .then(({metaobjects}) => metaobjects.nodes)
+        .catch(() => []),
+      storefront
+        .query(HOME_STORIES_QUERY, {
+          variables: {first: 4},
+          cache: storefront.CacheShort(),
+        })
+        .then(({blog}) => blog?.articles.nodes ?? [])
+        .catch(() => []),
+    ]);
 
   const tags = await popularTags(storefront, 16).catch(() => [] as string[]);
+
+  const season = currentSeasonIndex(new Date());
 
   return {
     tags,
     slides,
     welcome,
     notes,
+    stories,
+    season: SEASONS[season].name,
+    garlands,
+    artists: people.map((artist) => ({
+      handle: artist.handle,
+      name: artist.displayName?.value ?? artist.handle,
+      portrait:
+        artist.portrait?.reference && 'image' in artist.portrait.reference
+          ? (artist.portrait.reference.image?.url ?? null)
+          : null,
+      tradition: artist.tradition?.value ?? null,
+    })),
     latest: (latest.products.nodes as ArtworkCardData[]).filter(isArtwork),
     featured: (featured.products.nodes as ArtworkCardData[]).filter(isArtwork),
   };
 }
 
 export default function Homepage() {
-  const {latest, featured, tags, slides, welcome, notes} =
-    useLoaderData<typeof loader>();
+  const {
+    latest,
+    featured,
+    tags,
+    slides,
+    welcome,
+    notes,
+    garlands,
+    artists,
+    stories,
+    season,
+  } = useLoaderData<typeof loader>();
+
+  // This season's garland leads the band. Falling back to whichever is marked featured, then to
+  // the first, so the band still has something to lead with in the weeks around a season turning.
+  const seasonGarland =
+    garlands.find((garland) => garland.season === season) ??
+    garlands.find((garland) => garland.featured) ??
+    garlands[0] ??
+    null;
+  const otherGarlands = garlands
+    .filter((garland) => garland.handle !== seasonGarland?.handle)
+    .slice(0, 5);
+
+  const [lead, ...shortReads] = stories;
 
   return (
     <>
       <BannerSlides slides={slides} />
 
-      {featured.length > 0 ? (
-        <section className="section">
-          <div className="wrap">
-            <SectionHead
-              page="Home"
-              section="On the wall"
-              eyebrow="On the wall"
-              heading="Featured works"
-            >
-              <Link className="link-arrow" to="/collections/all">
-                All artworks
-              </Link>
-            </SectionHead>
-            <ArtworkGrid products={featured} />
-          </div>
-        </section>
-      ) : null}
+      <section className="section">
+        <div className="wrap">
+          <SectionHead
+            page="Home"
+            section="Newly strung"
+            eyebrow="Newly strung"
+            heading="New to the gallery"
+          >
+            <Link className="link-arrow" to="/collections/all?sort=newest">
+              See all new works
+            </Link>
+          </SectionHead>
+          <ArtworkGrid products={latest} eager={0} />
+        </div>
+      </section>
 
       <section className="section section-tint">
         <div className="wrap search-feature">
           <p className="eyebrow">Find a work</p>
-          <h2>Remember a colour, a creature, a word? That is enough.</h2>
+          <h2>Remember a feeling, a moment or a colour? That is enough.</h2>
+          {/* The three ways in live on /find; this is the door to them, not a second copy. */}
+          <p className="find-ways">
+            <Link className="find-way is-on" to="/find?mode=describe">
+              Describe it
+            </Link>
+            <Link className="find-way" to="/find?mode=wall">
+              Fits a wall
+            </Link>
+            <Link className="find-way" to="/find?mode=browse">
+              Browse
+            </Link>
+          </p>
           <Form
             method="get"
             action="/search"
@@ -92,6 +157,20 @@ export default function Homepage() {
               Search
             </button>
           </Form>
+          <div className="search-tries">
+            <span className="eyebrow">Try</span>
+            <div className="chips">
+              {TRY_THESE.map((phrase) => (
+                <Link
+                  key={phrase}
+                  className="chip"
+                  to={`/search?q=${encodeURIComponent(phrase)}`}
+                >
+                  {phrase}
+                </Link>
+              ))}
+            </div>
+          </div>
           {tags.length ? (
             <div className="chips" style={{justifyContent: 'center'}}>
               {tags.map((tag) => (
@@ -108,19 +187,276 @@ export default function Homepage() {
         </div>
       </section>
 
+      {notes.length > 0 ? (
+        <section className="section">
+          <div className="wrap">
+            <SectionHead
+              page="Home"
+              section="In the studio"
+              eyebrow="In the studio"
+              heading="Notes from where the work is made"
+              intro="Short pieces with photographs, written with the artists about what they are making now."
+            />
+            <ul className="studio-notes">
+              {notes.map((note) => (
+                <li key={note.id}>
+                  {note.photo ? (
+                    <img
+                      src={note.photo}
+                      alt=""
+                      loading="lazy"
+                      width="520"
+                      height="390"
+                    />
+                  ) : null}
+                  <div className="studio-note-words">
+                    {note.kicker ? (
+                      <p className="eyebrow">{note.kicker}</p>
+                    ) : null}
+                    <h3>{note.title}</h3>
+                    {note.lines ? <p>{note.lines}</p> : null}
+                    {note.link && note.linkLabel ? (
+                      <Link to={note.link} prefetch="intent">
+                        {note.linkLabel}
+                      </Link>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
       <section className="section">
         <div className="wrap">
           <SectionHead
             page="Home"
-            section="Just hung"
-            eyebrow="Just hung"
-            heading="New to the gallery"
+            section="The gallery"
+            eyebrow="The gallery"
+            heading="Every work here is the only one of its kind"
+            intro="One of each, never reprinted. Filter by price, colour and size, or look at everything."
           >
-            <Link className="link-arrow" to="/collections/all?sort=newest">
-              See what is new
+            <Link className="link-arrow" to="/collections/all">
+              Browse the whole gallery
             </Link>
           </SectionHead>
-          <ArtworkGrid products={latest} eager={0} />
+          <ArtworkGrid products={featured} />
+          <p className="band-more">
+            <Link className="btn btn-quiet" to="/collections/all">
+              See all works
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      <section className="section section-tint">
+        <div className="wrap">
+          <SectionHead
+            page="Home"
+            section="Garlands"
+            eyebrow="Garlands"
+            heading="Works strung together by feeling"
+            intro="A garland is many flowers on one thread. Ours are small collections gathered around a mood, a colour or a room."
+          >
+            <Link className="link-arrow" to="/garlands">
+              All garlands
+            </Link>
+          </SectionHead>
+
+          {seasonGarland ? (
+            <div className="garland-feature">
+              <div className="garland-feature-words">
+                <p className="eyebrow">
+                  {seasonGarland.kicker || 'This season’s garland'}
+                </p>
+                <h3>{seasonGarland.name}</h3>
+                {seasonGarland.intro ? <p>{seasonGarland.intro}</p> : null}
+                <p className="garland-meta">
+                  {seasonGarland.strungBy ? (
+                    <span>Strung by {seasonGarland.strungBy}</span>
+                  ) : null}
+                  <span>A new garland each season</span>
+                </p>
+                <Link
+                  className="link-arrow"
+                  to={`/garlands/${seasonGarland.handle}`}
+                  prefetch="intent"
+                >
+                  See the {seasonGarland.name} garland
+                </Link>
+              </div>
+              {seasonGarland.cover ? (
+                <img
+                  className="garland-feature-cover"
+                  src={seasonGarland.cover}
+                  alt=""
+                  loading="lazy"
+                  width="620"
+                  height="420"
+                />
+              ) : null}
+            </div>
+          ) : (
+            <p className="empty">
+              The season’s garland is being strung. Look at{' '}
+              <Link to="/collections/all">the whole gallery</Link> meanwhile.
+            </p>
+          )}
+
+          {otherGarlands.length ? (
+            <ul className="garland-grid">
+              {otherGarlands.map((garland) => (
+                <li key={garland.handle}>
+                  <Link to={`/garlands/${garland.handle}`} prefetch="intent">
+                    {garland.cover ? (
+                      <img
+                        src={garland.cover}
+                        alt=""
+                        loading="lazy"
+                        width="320"
+                        height="320"
+                      />
+                    ) : (
+                      <span className="garland-noimage" aria-hidden="true" />
+                    )}
+                    <div className="garland-card-words">
+                      <h3>{garland.name}</h3>
+                      {garland.theme ? <p>{garland.theme}</p> : null}
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <SectionHead
+            page="Home"
+            section="The artists"
+            eyebrow="The artists"
+            heading="The people behind the work"
+            intro="Emerging names beside established ones. Choose an artist to hear from them."
+          >
+            <Link className="link-arrow" to="/artists">
+              All artists
+            </Link>
+          </SectionHead>
+          {artists.length ? (
+            <ul className="home-artists">
+              {artists.slice(0, 6).map((artist) => (
+                <li key={artist.handle}>
+                  <Link to={`/artists/${artist.handle}`} prefetch="intent">
+                    <span className="home-artist-bead" aria-hidden="true" />
+                    {artist.portrait ? (
+                      <img
+                        className="avatar"
+                        src={artist.portrait}
+                        alt=""
+                        loading="lazy"
+                        width="160"
+                        height="160"
+                      />
+                    ) : (
+                      <span
+                        className="avatar avatar-blank"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="home-artist-name">{artist.name}</span>
+                    {artist.tradition ? (
+                      <span className="muted">{artist.tradition}</span>
+                    ) : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="empty">
+              The first artists are being introduced.{' '}
+              <Link to="/for-artists">How an artist joins</Link>.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="section section-tint">
+        <div className="wrap">
+          <SectionHead
+            page="Home"
+            section="The journal"
+            eyebrow="The journal"
+            heading="Read by feeling"
+            intro="Each story is filed under one of the nine moods of classical Indian aesthetics, so you can pick a story the way you would pick a work."
+          >
+            <Link className="link-arrow" to="/blogs/news">
+              All stories
+            </Link>
+          </SectionHead>
+
+          <ul className="rasa-chips">
+            {RASAS.map((rasa) => (
+              <li key={rasa.name}>
+                <Link
+                  className="chip"
+                  to={`/blogs/news?rasa=${encodeURIComponent(rasa.name.toLowerCase())}`}
+                >
+                  {rasa.name} <span className="muted">{rasa.gloss}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {lead ? (
+            <div className="journal-feature">
+              <Link
+                className="journal-lead"
+                to={`/blogs/news/${lead.handle}`}
+                prefetch="intent"
+              >
+                {lead.image ? (
+                  <img
+                    src={lead.image.url}
+                    alt={lead.image.altText ?? ''}
+                    loading="lazy"
+                    width="820"
+                    height="520"
+                  />
+                ) : null}
+                <h3>{lead.title}</h3>
+                {lead.excerpt ? <p>{lead.excerpt}</p> : null}
+                <span className="link-arrow">Read the story</span>
+              </Link>
+              {shortReads.length ? (
+                <div className="journal-shorts">
+                  <p className="eyebrow">Short reads</p>
+                  <ol>
+                    {shortReads.map((story, index) => (
+                      <li key={story.handle}>
+                        <span className="journal-number" aria-hidden="true">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <Link
+                          to={`/blogs/news/${story.handle}`}
+                          prefetch="intent"
+                        >
+                          {story.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <p className="empty">
+              The first stories are being written. The nine moods above are how
+              they will be filed.
+            </p>
+          )}
         </div>
       </section>
 
@@ -207,50 +543,64 @@ export default function Homepage() {
       </section>
 
       {/* Opens five seconds in, once per visitor, and never over another card. */}
-      {notes.length > 0 ? (
-        <section className="section">
-          <div className="wrap">
-            <SectionHead
-              page="Home"
-              section="In the studio"
-              eyebrow="In the studio"
-              heading="What is being made"
-            />
-            <ul className="studio-notes">
-              {notes.map((note) => (
-                <li key={note.id}>
-                  {note.photo ? (
-                    <img
-                      src={note.photo}
-                      alt=""
-                      loading="lazy"
-                      width="520"
-                      height="390"
-                    />
-                  ) : null}
-                  <div className="studio-note-words">
-                    {note.kicker ? (
-                      <p className="eyebrow">{note.kicker}</p>
-                    ) : null}
-                    <h3>{note.title}</h3>
-                    {note.lines ? <p>{note.lines}</p> : null}
-                    {note.link && note.linkLabel ? (
-                      <Link to={note.link} prefetch="intent">
-                        {note.linkLabel}
-                      </Link>
-                    ) : null}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      ) : null}
-
       <WelcomePopup copy={welcome} />
     </>
   );
 }
+
+/** The examples under the search box: three different ways of not knowing what you want. */
+const TRY_THESE = [
+  'Sunshine in my bedroom, coffee at dusk',
+  'The blue one with the peacock',
+  'Calm and large for a dark hallway',
+];
+
+/**
+ * Just enough of an artist for a portrait on a thread. The artists page asks for more, because it
+ * has a directory to fill; here it is a face, a name and the tradition under it.
+ */
+const HOME_ARTISTS_QUERY = `#graphql
+  query HomeArtists($country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    metaobjects(type: "phulhaar_artist", first: 12) {
+      nodes {
+        handle
+        displayName: field(key: "display_name") { value }
+        tradition: field(key: "tradition") { value }
+        portrait: field(key: "portrait") {
+          reference {
+            ... on MediaImage { image { url altText width height } }
+          }
+        }
+      }
+    }
+  }
+` as const;
+
+/**
+ * The Journal is the Shopify blog at `news` -- /journal redirects there, so the band reads from
+ * the same place rather than inventing a second source of stories.
+ */
+const HOME_STORIES_QUERY = `#graphql
+  query HomeStories(
+    $country: CountryCode
+    $language: LanguageCode
+    $first: Int!
+  ) @inContext(country: $country, language: $language) {
+    blog(handle: "news") {
+      articles(first: $first, sortKey: PUBLISHED_AT, reverse: true) {
+        nodes {
+          handle
+          title
+          excerpt
+          publishedAt
+          tags
+          image { url altText width height }
+        }
+      }
+    }
+  }
+` as const;
 
 const HOME_QUERY = `#graphql
   query HomeArtworks(
