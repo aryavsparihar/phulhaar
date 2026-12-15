@@ -102,20 +102,7 @@ That merge has happened, and Production has been rebuilt from it; merging does t
 The step is recorded here because it comes back with every later phase: whatever is going to be
 on a domain has to be on `main` before the domain is moved.
 
-### 2. Point the domain at the Hydrogen storefront
-
-Today every custom domain is attached to the **Online Store** -- the theme. Settings > Domains
-shows this: the domains are grouped under "Online Store", and the Hydrogen storefront
-("phulhaar (Production)") has only its own `o2.myshopify.dev` address.
-
-Moving one is done on that page, by changing which target the domain points at. A domain serves
-one target at a time, so a domain moved here stops serving the theme.
-
-It is worth moving **one** domain first -- phulhaar.in, say -- and leaving phulhaar.com on the
-theme until the app has been looked at on a real domain. Nothing about the move is hard to undo,
-but doing it to the primary domain first means finding out in public.
-
-### 3. Set SITE_PASSWORD, while the environment is still private
+### 2. Set SITE_PASSWORD, while the environment is still private
 
 The gate goes on **before** the door opens, not after. Storefront settings > Environments and
 variables > Production > Add variable:
@@ -154,7 +141,7 @@ Type the value straight into the admin. It does not belong in this repository, i
 or in a commit message -- the only places it needs to exist are the Oxygen variable and whatever
 you say to the people you are showing the site to.
 
-### 4. Make the Production environment public
+### 3. Make the Production environment public
 
 Only once the step above has been seen to work. Oxygen environments are **private by default**,
 and private means a visitor has to be logged in to the Shopify store to see anything. That is fine
@@ -164,6 +151,27 @@ Storefront settings > Environments and variables > Production > **URL privacy** 
 
 Plans allow **one** public environment on Basic, Grow and Advanced (25 on Plus). Development and
 trial stores get **none**, so this step needs the store to be on a paid plan.
+
+### 4. Point the domain at the Hydrogen storefront
+
+**Last, not first.** Shopify's go-live guide puts the domain after the environment is public, and
+a custom domain on a private environment has been reported to just bounce back to the
+`o2.myshopify.dev` alias. The domain is the last thing to move, not the first.
+
+Today every custom domain is attached to the **Online Store** -- the theme. Settings > Domains
+shows this: the domains are grouped under "Online Store", and the Hydrogen storefront appears as
+a separate target, named "Hydrogen" in the change-target dialog.
+
+Moving one is done on that page, by changing which target the domain points at. A domain serves
+one target at a time, so a domain moved here stops serving the theme.
+
+Move **one** domain first -- phulhaar.in, say -- and leave phulhaar.com on the theme until the app
+has been looked at on a real domain. Nothing about the move is hard to undo, but doing it to the
+primary domain first means finding out in public.
+
+One thing to notice before saving: phulhaar.in is typed as the **market domain for India**.
+Changing its target does not change the market, but it is worth knowing that the two settings sit
+on the same domain, and that Settings > Domains is where both live.
 
 ### 5. Leave Shopify's own password on
 
@@ -234,3 +242,5 @@ GST rates confirmed, and the gallery's own email address and social profiles.
 - [Managing deployments](https://shopify.dev/docs/storefronts/hydrogen/deploy/oxygen/manage-deployments)
 - [Deploy from any CI/CD system with deployment tokens](https://shopify.dev/docs/storefronts/headless/hydrogen/deployments/custom-ci-cd)
 - [Migrate from the online store to Hydrogen](https://shopify.dev/docs/storefronts/headless/hydrogen/migrate)
+- [Take your storefront live](https://shopify.dev/docs/storefronts/hydrogen/deploy/go-live) -- the
+  one that puts the domain after the environment is public
