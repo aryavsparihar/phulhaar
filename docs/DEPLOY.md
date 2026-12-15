@@ -104,42 +104,60 @@ on a domain has to be on `main` before the domain is moved.
 
 ### 2. Set SITE_PASSWORD, while the environment is still private
 
-The gate goes on **before** the door opens, not after. Storefront settings > Environments and
-variables > Production > Add variable:
+The gate goes on **before** the door opens, not after.
 
-```
-SITE_PASSWORD = whatever-you-want-to-tell-people
-```
+In the admin, open the Hydrogen storefront, then **Storefront settings > Environments and
+variables**. Under **Custom variables**, choose **Add variable**:
 
-Doing it in this order matters. **Deployments are immutable**: the variable does not reach a
-deployment that already exists, so Production has to be redeployed before the gate is really
-there -- Oxygen offers to when you save. Make the environment public first and that redeploy is a
-window, however short, with the site open and nothing in front of it.
+| Field        | Value                              |
+| ------------ | ---------------------------------- |
+| Key          | `SITE_PASSWORD`                    |
+| Value        | whatever you intend to tell people |
+| Secret       | tick it -- it is a credential      |
+| Environments | Production                         |
 
-Private also makes this the one moment the gate can be checked safely. After the redeploy, open
-the `o2.myshopify.dev` address while signed in to Shopify as staff. Staff login gets you past
-Oxygen's privacy, and what should greet you then is the password page -- not the site. That is
-the gate running on Oxygen rather than on a laptop. If the site loads instead, the variable did
-not reach the deployment, and nothing below should happen until it has.
-
-Storefront settings > Environments and variables > Production >
-Add variable:
-
-```
-SITE_PASSWORD = whatever-you-want-to-tell-people
-```
-
-Every request then gets a password page instead of the site -- every path, including
-`/robots.txt` and the sitemap -- served by the worker **before** Hydrogen runs. No page, no data,
-and no Storefront API call made on behalf of someone who has not given the password. It answers
-401 and carries `noindex`, so a crawler that arrives early does not index an empty shell.
-
-Someone who gives the password gets a cookie good for thirty days and lands on the page they
-originally asked for, so a deep link shared with an artist still works.
+Ticking **secret** hides the value in the admin afterwards. That is the right setting for a
+password, with one consequence worth knowing: you cannot read it back later, only replace it. You
+will be telling people the password anyway, so this is rarely a problem, but it is not reversible
+by looking.
 
 Type the value straight into the admin. It does not belong in this repository, in a chat window,
 or in a commit message -- the only places it needs to exist are the Oxygen variable and whatever
 you say to the people you are showing the site to.
+
+#### Then redeploy, because saving is not enough
+
+**Deployments are immutable.** A deployment keeps the variable values it had when it was built, so
+the one already running does not pick this up. The admin offers to redeploy the affected
+environments when you save; take the offer. If you miss it, go to the storefront overview page,
+open the **...** menu on the Production environment and choose **Redeploy environment**.
+
+A redeploy rebuilds the environment from the same code as its current deployment, with the
+environment's current variables. It is not a new build of anything, so it is quick, and it cannot
+pick up code you have not deployed.
+
+Two limits worth knowing: redeploy works for Production and custom environments but **not for
+Preview**, and an environment takes at most 110 variables.
+
+#### Check it before going any further
+
+Private is what makes this the one moment the gate can be checked safely. After the redeploy, open
+the `o2.myshopify.dev` address while signed in to Shopify as staff. Staff login gets you past
+Oxygen's privacy, and what should greet you then is the **password page** -- not the site. That is
+the gate running on Oxygen rather than on a laptop.
+
+If the site loads instead, the variable has not reached the deployment. Nothing below should
+happen until it has.
+
+What the gate does once it is on: every request gets the password page instead of the site --
+every path, including `/robots.txt` and the sitemap -- served by the worker **before** Hydrogen
+runs. No page, no data, and no Storefront API call made on behalf of someone who has not given the
+password. It answers 401 and carries `noindex`, so a crawler that arrives early does not index an
+empty shell. Someone who gives the password gets a cookie good for thirty days and lands on the
+page they originally asked for, so a deep link shared with an artist still works.
+
+Changing `SITE_PASSWORD` later signs everybody out, because the cookie is a digest of the password
+and `SESSION_SECRET`, not the password itself.
 
 ### 3. Make the Production environment public
 
@@ -244,3 +262,5 @@ GST rates confirmed, and the gallery's own email address and social profiles.
 - [Migrate from the online store to Hydrogen](https://shopify.dev/docs/storefronts/headless/hydrogen/migrate)
 - [Take your storefront live](https://shopify.dev/docs/storefronts/hydrogen/deploy/go-live) -- the
   one that puts the domain after the environment is public
+- [Manage Oxygen deployments](https://shopify.dev/docs/storefronts/hydrogen/deploy/oxygen/manage-deployments)
+  -- where Redeploy environment lives, and which environments it works for
