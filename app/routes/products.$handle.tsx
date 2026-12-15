@@ -31,6 +31,7 @@ import {parseEnv} from '~/lib/env.server';
 import {
   artworkJsonLd,
   detailRows,
+  viewLabels,
   enquiryMailto,
   jsonForScript,
   type ArtworkFacts,
@@ -133,6 +134,7 @@ export default function Artwork() {
   const closeLightbox = useCallback(() => setLightbox(null), []);
   const closeRoom = useCallback(() => setRoom(false), []);
   const image = images[current] ?? selectedVariant?.image;
+  const viewNames = viewLabels(product.productType, images);
 
   const artist = artistOf(product);
   const dimensions = dimensionsOf(product);
@@ -267,7 +269,11 @@ export default function Artwork() {
                   key={thumb.id}
                   type="button"
                   aria-current={index === current}
-                  aria-label={`View image ${index + 1}`}
+                  /*
+                   * Named, not numbered. "View image 3" tells somebody who cannot see the
+                   * thumbnails nothing; "The back" tells them what they would be looking at.
+                   */
+                  aria-label={viewNames[index]}
                   onClick={() => setCurrent(index)}
                 >
                   <Image
@@ -277,6 +283,7 @@ export default function Artwork() {
                     height={72}
                     crop="center"
                   />
+                  <span>{viewNames[index]}</span>
                 </button>
               ))}
             </div>

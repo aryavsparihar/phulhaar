@@ -3974,3 +3974,28 @@ form.facets {
 .first-band.is-on .first-band-switch span {
   transform: translateX(20px);
 }
+
+/* Named views under the stage, so a thumbnail says what it shows. */
+.artwork-thumbs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  width: auto;
+}
+.artwork-thumbs button > span {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  max-width: 80px;
+  text-align: center;
+  line-height: 1.25;
+  /* A long alt text must not stretch the row; one line, then an ellipsis. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.artwork-thumbs button[aria-current='true'] > span {
+  color: var(--green);
+  font-weight: 700;
+}

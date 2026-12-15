@@ -7,6 +7,7 @@ import {
   artworkJsonLd,
   detailRows,
   kindTag,
+  viewLabels,
   viewsFor,
   enquiryMailto,
   jsonForScript,
@@ -380,5 +381,53 @@ describe('kindTag and viewsFor', () => {
   it('gives everything else the full stage', () => {
     expect(viewsFor('Painting')).toContain('On a wall');
     expect(viewsFor('Painting')).toContain('Beside her');
+  });
+});
+
+describe('viewLabels', () => {
+  const blank = (count: number) => Array.from({length: count}, () => ({}));
+
+  it('names the views the brief names', () => {
+    expect(viewLabels('Painting', blank(4))).toEqual([
+      'The work',
+      'Close-up',
+      'Signature',
+      'The back',
+    ]);
+  });
+
+  it('gives a sculpture its own three', () => {
+    expect(viewLabels('Sculpture', blank(3))).toEqual([
+      'The work',
+      'Close up',
+      "Maker's mark",
+    ]);
+  });
+
+  it('prefers alt text, which a person wrote while looking at the picture', () => {
+    const labels = viewLabels('Painting', [
+      {altText: 'The whole painting'},
+      {altText: '  '},
+      {altText: 'The artist’s signature, lower right'},
+    ]);
+    expect(labels).toEqual([
+      'The whole painting',
+      // Blank alt text falls back rather than becoming an empty label.
+      'Close-up',
+      'The artist’s signature, lower right',
+    ]);
+  });
+
+  it('keeps naming views past the ones it has names for', () => {
+    // A work with ten photographs must not run out of labels.
+    const labels = viewLabels('Sculpture', blank(5));
+    expect(labels[3]).toBe('Another view, 1');
+    expect(labels[4]).toBe('Another view, 2');
+  });
+
+  it('returns one label per image, always', () => {
+    for (const count of [0, 1, 6, 12]) {
+      expect(viewLabels('Painting', blank(count))).toHaveLength(count);
+    }
   });
 });

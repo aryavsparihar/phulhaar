@@ -418,3 +418,28 @@ export function viewsFor(kind: string | null): string[] {
         'Beside her',
       ];
 }
+
+/**
+ * What to call each view on the stage.
+ *
+ * The brief names them (4.4 and 4.7): The work, Close-up, Signature, The back, On a wall, Beside
+ * her — and for a sculpture, The work, Close up, Maker's mark. Naming them matters most to
+ * somebody who cannot see the thumbnails: "View image 3" tells them nothing, "The back" tells
+ * them what they would be looking at.
+ *
+ * An image's own alt text wins where it has one, because that was written by a person looking at
+ * the picture and the position is only a convention about upload order. Past the named views the
+ * numbering starts again, so a work with ten photographs does not run out of names.
+ */
+export function viewLabels(
+  kind: string | null,
+  images: Array<{altText?: string | null}>,
+): string[] {
+  const names = viewsFor(kind);
+
+  return images.map((image, index) => {
+    const written = image.altText?.trim();
+    if (written) return written;
+    return names[index] ?? `Another view, ${index + 1 - names.length}`;
+  });
+}
