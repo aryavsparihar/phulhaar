@@ -3847,3 +3847,53 @@ form.facets {
 .find-head .eyebrow {
   justify-content: center;
 }
+
+/* ---------- The gallery's kind tabs ---------- */
+
+.kind-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.5rem;
+}
+.kind-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.65rem 0.2rem;
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.kind-tab span {
+  font-family: var(--font-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.kind-tab:hover {
+  color: var(--green);
+  border-bottom-color: var(--gold-deep);
+}
+.kind-tab.is-on {
+  color: var(--green);
+  border-bottom-color: var(--green);
+}
+/*
+ * A kind with nothing to show is dimmed rather than hidden. Taking it away would make the four
+ * kinds appear and disappear as filters change, and a visitor cannot choose what is not there.
+ */
+.kind-tab.is-empty {
+  color: var(--ink-faint);
+}
+.kind-tab.is-empty span {
+  color: var(--ink-faint);
+}

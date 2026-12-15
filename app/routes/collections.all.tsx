@@ -16,6 +16,7 @@ import {
   type FacetOption,
 } from '~/lib/catalogue';
 import {catalogueEntries, popularTags} from '~/lib/search-index.server';
+import {KINDS} from '~/lib/navigation';
 import {
   clearFiltersForKind,
   facetsForKind,
@@ -76,6 +77,19 @@ export async function loader({context, request}: Route.LoaderArgs) {
     pages,
     total,
     everything: entries.length,
+    /*
+     * One count per kind, worked out against the other filters but ignoring the kind itself, so
+     * the tabs say how many works each kind would show if you switched to it rather than how many
+     * it has in total. A tab reading "Sculpture 12" that lands on an empty page because of a
+     * colour filter is worse than no number.
+     */
+    kindCounts: Object.fromEntries(
+      KINDS.map((kind) => [
+        kind.slug,
+        filterCatalogue(entries, {...filters, kind: kind.slug}).length,
+      ]),
+    ) as Record<string, number>,
+    allCount: filterCatalogue(entries, {...filters, kind: ''}).length,
   };
 }
 
@@ -91,6 +105,8 @@ export default function Catalogue() {
     pages,
     total,
     everything,
+    kindCounts,
+    allCount,
   } = useLoaderData<typeof loader>();
   const submit = useSubmit();
   const withFilter = (change: Partial<CatalogueFilters>) =>
@@ -110,6 +126,29 @@ export default function Catalogue() {
           Prices are in rupees.
         </p>
       </header>
+
+      {/* The kinds, with what each would show (brief 4.3). */}
+      <nav className="kind-tabs" aria-label="Kinds of work">
+        <Link
+          className={`kind-tab${filters.kind ? '' : ' is-on'}`}
+          aria-current={filters.kind ? undefined : 'page'}
+          to={catalogueHref(clearFiltersForKind(filters, ''), sort)}
+        >
+          All works <span>{allCount}</span>
+        </Link>
+        {KINDS.map((kind) => (
+          <Link
+            key={kind.slug}
+            className={`kind-tab${filters.kind === kind.slug ? ' is-on' : ''}${
+              kindCounts[kind.slug] === 0 ? ' is-empty' : ''
+            }`}
+            aria-current={filters.kind === kind.slug ? 'page' : undefined}
+            to={catalogueHref(clearFiltersForKind(filters, kind.slug), sort)}
+          >
+            {kind.label} <span>{kindCounts[kind.slug] ?? 0}</span>
+          </Link>
+        ))}
+      </nav>
 
       {tags.length ? (
         <div className="chips" role="list" style={{marginBottom: '1rem'}}>

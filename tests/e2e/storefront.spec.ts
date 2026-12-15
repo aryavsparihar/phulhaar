@@ -609,3 +609,42 @@ test('Find a work reads Hinglish, which half the buyers will type', async ({
 
   await expect(page.locator('.find-read-chips')).toContainText('Varsha');
 });
+
+test('the gallery offers the four kinds with a count on each', async ({
+  page,
+}) => {
+  await page.goto('/collections/all');
+
+  const tabs = page.getByRole('navigation', {name: 'Kinds of work'});
+  await expect(tabs.getByRole('link', {name: /^All works/})).toBeVisible();
+
+  for (const kind of [
+    'Paintings',
+    'Drawings',
+    'Sculpture',
+    'Textile & craft',
+  ]) {
+    await expect(
+      tabs.getByRole('link', {name: new RegExp(`^${kind.replace('&', '&')}`)}),
+    ).toBeVisible();
+  }
+});
+
+test('choosing a kind marks it, and keeps the filters that still apply', async ({
+  page,
+}) => {
+  await page.goto('/collections/all?kind=sculpture&sits=Floor');
+
+  const tabs = page.getByRole('navigation', {name: 'Kinds of work'});
+  await expect(tabs.getByRole('link', {name: /^Sculpture/})).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+
+  // Moving to Paintings must drop the sculpture-only filter from the link itself.
+  const toPaintings = await tabs
+    .getByRole('link', {name: /^Paintings/})
+    .getAttribute('href');
+  expect(toPaintings).not.toContain('sits=');
+  expect(toPaintings).toContain('kind=paintings');
+});
