@@ -16,6 +16,13 @@ import {
   type FacetOption,
 } from '~/lib/catalogue';
 import {catalogueEntries, popularTags} from '~/lib/search-index.server';
+import {
+  clearFiltersForKind,
+  facetsForKind,
+  INDOORS_OUTDOORS,
+  mediumHeadingFor,
+  WHERE_IT_SITS,
+} from '~/lib/gallery-view';
 
 const PER_PAGE = 24;
 
@@ -37,7 +44,14 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const text = url.searchParams.get('q')?.trim();
   if (text) throw redirect(`/search?q=${encodeURIComponent(text)}`);
 
-  const filters = parseCatalogueFilters(url.searchParams);
+  /*
+   * Filters the current kind cannot be described by are dropped rather than applied. Someone who
+   * narrows sculpture to "Floor" and then switches to paintings would otherwise carry a filter no
+   * painting can satisfy, and land on an empty gallery with no sign of why — the sidebar does not
+   * even show the filter that is emptying it.
+   */
+  const asked = parseCatalogueFilters(url.searchParams);
+  const filters = clearFiltersForKind(asked, asked.kind);
   const sort = sortFrom(url);
   const [entries, tags] = await Promise.all([
     catalogueEntries(context.storefront).catch(() => []),
@@ -81,6 +95,10 @@ export default function Catalogue() {
   const submit = useSubmit();
   const withFilter = (change: Partial<CatalogueFilters>) =>
     catalogueHref({...filters, ...change}, sort);
+
+  // Which facet groups this kind can be described by (app/lib/gallery-view.ts).
+  const shown = new Set(facetsForKind(filters.kind));
+  const shows = (group: string) => shown.has(group as never);
 
   return (
     <div className="wrap">
@@ -130,6 +148,9 @@ export default function Catalogue() {
         {filters.colour ? (
           <input type="hidden" name="colour" value={filters.colour} />
         ) : null}
+        {filters.kind ? (
+          <input type="hidden" name="kind" value={filters.kind} />
+        ) : null}
         <label className="facet-check">
           <input
             type="checkbox"
@@ -146,18 +167,49 @@ export default function Catalogue() {
           value={filters.size ?? ''}
           options={facets.size}
         />
-        <FacetSelect
-          name="orientation"
-          label="Orientation"
-          value={filters.orientation ?? ''}
-          options={facets.orientation}
-        />
+        {shows('orientation') ? (
+          <FacetSelect
+            name="orientation"
+            label="Orientation"
+            value={filters.orientation ?? ''}
+            options={facets.orientation}
+          />
+        ) : null}
+        {/*
+          Headed "Material" for sculpture, where "medium" means something else to the people who
+          make it. The options narrow with the works themselves, so a kind only ever offers what
+          it actually has.
+        */}
         <FacetSelect
           name="medium"
-          label="Medium"
+          label={mediumHeadingFor(filters.kind)}
           value={filters.medium}
           options={facets.medium}
         />
+        {shows('wheresits') ? (
+          <FacetSelect
+            name="sits"
+            label="Where it sits"
+            value={filters.whereItSits}
+            options={WHERE_IT_SITS.map((value) => ({
+              value,
+              label: value,
+              count: 0,
+            }))}
+          />
+        ) : null}
+        {shows('indoors') ? (
+          <FacetSelect
+            name="indoors"
+            label="Indoors or out"
+            value={filters.indoorsOutdoors}
+            options={INDOORS_OUTDOORS.map((value) => ({
+              value,
+              label: value,
+              count: 0,
+            }))}
+          />
+        ) : null}
         <FacetSelect
           name="tradition"
           label="Tradition"

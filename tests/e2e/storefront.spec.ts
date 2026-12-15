@@ -485,3 +485,44 @@ test('llms.txt describes the gallery for the tools that read it', async ({
   // It must never promise prints or editions, which Phulhaar does not sell.
   expect(body).toContain('one-of-a-kind');
 });
+
+/* ---------------------------------------------------------------------------
+ * The sculpture view (ticket #18, section 4.3)
+ * ------------------------------------------------------------------------ */
+
+test('the sculpture view swaps Medium for Material and offers its own two groups', async ({
+  page,
+}) => {
+  await page.goto('/collections/all?kind=sculpture');
+
+  await expect(page.getByLabel('Material')).toBeVisible();
+  await expect(page.getByLabel('Where it sits')).toBeVisible();
+  await expect(page.getByLabel('Indoors or out')).toBeVisible();
+
+  // A terracotta pot has no orientation on a wall.
+  await expect(page.getByLabel('Orientation')).toHaveCount(0);
+});
+
+test('every other kind keeps Medium and Orientation, and never sees the sculpture groups', async ({
+  page,
+}) => {
+  await page.goto('/collections/all?kind=paintings');
+
+  await expect(page.getByLabel('Medium')).toBeVisible();
+  await expect(page.getByLabel('Orientation')).toBeVisible();
+  await expect(page.getByLabel('Where it sits')).toHaveCount(0);
+});
+
+test('a filter the kind cannot describe is dropped rather than emptying the gallery', async ({
+  page,
+}) => {
+  // Arriving at sculpture while still holding an orientation would otherwise show nothing, with
+  // no sign of why: the sidebar does not even offer the filter that is emptying it.
+  const response = await page.goto(
+    '/collections/all?kind=sculpture&orientation=portrait&sits=Floor',
+  );
+  expect(response?.status()).toBe(200);
+
+  const pills = page.getByRole('list', {name: 'Filters in use'});
+  await expect(pills.getByText('Portrait')).toHaveCount(0);
+});

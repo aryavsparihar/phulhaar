@@ -104,8 +104,13 @@ describe('parseCatalogueFilters', () => {
       size: 'large',
       orientation: 'square',
       medium: 'Acrylic',
+      surface: '',
       tradition: 'Gond',
       colour: '',
+      framed: null,
+      readyToHang: null,
+      whereItSits: '',
+      indoorsOutdoors: '',
     });
     expect(
       parseCatalogueFilters(

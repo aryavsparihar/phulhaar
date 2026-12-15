@@ -57,6 +57,16 @@ export const ARTWORK_CARD_FRAGMENT = `#graphql
         }
       }
     }
+    surface: metafield(namespace: "phulhaar", key: "surface") {
+      reference {
+        ... on Metaobject { field(key: "name") { value } }
+      }
+    }
+    framed: metafield(namespace: "phulhaar", key: "framed") { value }
+    readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }
+    whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }
+    indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }
+    materialFinish: metafield(namespace: "phulhaar", key: "material_finish") { value }
   }
 ` as const;
 
@@ -97,6 +107,38 @@ export interface ArtworkCardData {
   widthCm?: Field;
   depthCm?: Field;
   mediums?: NamedNodes;
+  surface?: {reference?: {field?: Field} | Record<string, never> | null} | null;
+  framed?: Field;
+  readyToHang?: Field;
+  /** Lists, stored by Shopify as a JSON array in a single string. */
+  whereItSits?: Field;
+  indoorsOutdoors?: Field;
+  materialFinish?: Field;
+}
+
+/**
+ * A Shopify list metafield arrives as a JSON array inside one string. Parsed here so that every
+ * reader of a list field does it the same way, and so a malformed value is an empty list rather
+ * than a thrown page.
+ */
+export function listOf(field: Field): string[] {
+  const raw = field?.value;
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+/** A Shopify boolean metafield, which is the string "true" or "false". */
+export function boolOf(field: Field): boolean | null {
+  if (field?.value === 'true') return true;
+  if (field?.value === 'false') return false;
+  return null;
 }
 
 export function namesOf(field: NamedNodes): string[] {
@@ -261,6 +303,11 @@ export interface CatalogueEntry {
   available: boolean;
   /** Painting, Drawing, Sculpture or Textile & craft: the product type. */
   kind: string;
+  surface: string;
+  framed: boolean | null;
+  readyToHang: boolean | null;
+  whereItSits: string[];
+  indoorsOutdoors: string[];
   size: SizeBand | null;
   orientation: Orientation | null;
   mediums: string[];
@@ -299,6 +346,14 @@ export function catalogueEntry(
       }),
     ),
     kind: work.productType ?? '',
+    surface:
+      (work.surface?.reference && 'field' in work.surface.reference
+        ? (work.surface.reference.field?.value ?? '')
+        : '') || '',
+    framed: boolOf(work.framed),
+    readyToHang: boolOf(work.readyToHang),
+    whereItSits: listOf(work.whereItSits),
+    indoorsOutdoors: listOf(work.indoorsOutdoors),
     size: dims ? sizeBandOf(dims) : null,
     orientation: dims ? orientationOf(dims) : null,
     mediums: namesOf(work.mediums),
@@ -322,11 +377,20 @@ export interface CatalogueFilters {
   size: SizeBand | null;
   orientation: Orientation | null;
   medium: string;
+  surface: string;
   tradition: string;
   colour: string;
+  framed: boolean | null;
+  readyToHang: boolean | null;
+  /** Sculpture only: hidden, and cleared, for every other kind. */
+  whereItSits: string;
+  indoorsOutdoors: string;
 }
 
 const text = (value: string | null) => value?.trim().slice(0, 60) ?? '';
+/** A tri-state from the address: "1" is yes, "0" is no, anything else is "did not ask". */
+const flag = (value: string | null) =>
+  value === '1' ? true : value === '0' ? false : null;
 
 /** Filters from the address bar. Anything not recognised is ignored, never an error. */
 export function parseCatalogueFilters(
@@ -344,8 +408,13 @@ export function parseCatalogueFilters(
         ? (orientation as Orientation)
         : null,
     medium: text(params.get('medium')),
+    surface: text(params.get('surface')),
     tradition: text(params.get('tradition')),
     colour: text(params.get('colour') ?? params.get('color')),
+    framed: flag(params.get('framed')),
+    readyToHang: flag(params.get('ready')),
+    whereItSits: text(params.get('sits')),
+    indoorsOutdoors: text(params.get('indoors')),
   };
 }
 
@@ -394,6 +463,36 @@ function passes(
     ignore !== 'medium' &&
     filters.medium &&
     !includes(entry.mediums, filters.medium)
+  )
+    return false;
+  if (
+    ignore !== 'surface' &&
+    filters.surface &&
+    !same(entry.surface, filters.surface)
+  )
+    return false;
+  if (
+    ignore !== 'framed' &&
+    filters.framed !== null &&
+    entry.framed !== filters.framed
+  )
+    return false;
+  if (
+    ignore !== 'readyToHang' &&
+    filters.readyToHang !== null &&
+    entry.readyToHang !== filters.readyToHang
+  )
+    return false;
+  if (
+    ignore !== 'whereItSits' &&
+    filters.whereItSits &&
+    !includes(entry.whereItSits, filters.whereItSits)
+  )
+    return false;
+  if (
+    ignore !== 'indoorsOutdoors' &&
+    filters.indoorsOutdoors &&
+    !includes(entry.indoorsOutdoors, filters.indoorsOutdoors)
   )
     return false;
   if (
@@ -528,6 +627,18 @@ export function activeFilters(filters: CatalogueFilters) {
       label: ORIENTATION_LABELS[filters.orientation],
     });
   if (filters.medium) pills.push({key: 'medium', label: filters.medium});
+  if (filters.surface) pills.push({key: 'surface', label: filters.surface});
+  if (filters.framed !== null)
+    pills.push({key: 'framed', label: filters.framed ? 'Framed' : 'Unframed'});
+  if (filters.readyToHang !== null)
+    pills.push({
+      key: 'readyToHang',
+      label: filters.readyToHang ? 'Ready to hang' : 'Not ready to hang',
+    });
+  if (filters.whereItSits)
+    pills.push({key: 'whereItSits', label: filters.whereItSits});
+  if (filters.indoorsOutdoors)
+    pills.push({key: 'indoorsOutdoors', label: filters.indoorsOutdoors});
   if (filters.tradition)
     pills.push({key: 'tradition', label: filters.tradition});
   if (filters.colour) pills.push({key: 'colour', label: filters.colour});
@@ -547,6 +658,12 @@ export function catalogueHref(
   if (filters.orientation) params.set('orientation', filters.orientation);
   if (filters.kind) params.set('kind', filters.kind);
   if (filters.medium) params.set('medium', filters.medium);
+  if (filters.surface) params.set('surface', filters.surface);
+  if (filters.framed !== null) params.set('framed', filters.framed ? '1' : '0');
+  if (filters.readyToHang !== null)
+    params.set('ready', filters.readyToHang ? '1' : '0');
+  if (filters.whereItSits) params.set('sits', filters.whereItSits);
+  if (filters.indoorsOutdoors) params.set('indoors', filters.indoorsOutdoors);
   if (filters.tradition) params.set('tradition', filters.tradition);
   if (filters.colour) params.set('colour', filters.colour);
   if (sort !== 'featured') params.set('sort', sort);
@@ -559,6 +676,11 @@ export const NO_FILTERS: CatalogueFilters = {
   tag: '',
   available: false,
   kind: '',
+  surface: '',
+  framed: null,
+  readyToHang: null,
+  whereItSits: '',
+  indoorsOutdoors: '',
   size: null,
   orientation: null,
   medium: '',
