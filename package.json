@@ -26,7 +26,7 @@
     "shopify:setup": "tsx scripts/shopify-setup.ts",
     "mock:pjk": "tsx mocks/pjk/server.ts",
     "pre-launch": "tsx scripts/pre-launch.ts",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm pre-launch"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:env && pnpm test && pnpm shopify:setup --dry-run && pnpm build && pnpm pre-launch"
   },
   "prettier": "@shopify/prettier-config",
   "dependencies": {

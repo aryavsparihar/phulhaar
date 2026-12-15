@@ -68,6 +68,14 @@ const schema = z.object({
     .optional()
     .catch(undefined),
   PHULHAAR_SITE_URL: z.string().trim().url().optional().catch(undefined),
+
+  /*
+   * The password in front of the gallery before it opens. Listed here because this schema is the
+   * catalogue of what the app reads, and `pnpm check:env` holds .env.example to it -- but the
+   * gate does not go through parseEnv. It reads the raw worker env, because it runs before
+   * anything else does, including this. See app/lib/gate.server.ts.
+   */
+  SITE_PASSWORD: optional(),
 });
 
 export type PhulhaarEnv = z.infer<typeof schema>;
