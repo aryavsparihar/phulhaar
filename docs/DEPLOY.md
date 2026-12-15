@@ -159,6 +159,12 @@ the gate running on Oxygen rather than on a laptop.
 If the site loads instead, the variable has not reached the deployment. Nothing below should
 happen until it has.
 
+**Done, 15 December 2026.** The password page came up on the Production address. Worth recording
+why it took until then: `SITE_PASSWORD` had been set in the admin on 7 November, but the code that
+reads it only reached `main` with the design-pack merge on 15 December. For five weeks the
+variable sat on an environment running a build that had never heard of it. Setting the variable is
+half the job, and it is the half that looks finished.
+
 What the gate does once it is on: every request gets the password page instead of the site --
 every path, including `/robots.txt` and the sitemap -- served by the worker **before** Hydrogen
 runs. No page, no data, and no Storefront API call made on behalf of someone who has not given the
@@ -171,7 +177,7 @@ and `SESSION_SECRET`, not the password itself.
 
 ### 3. Make the Production environment public
 
-Only once the step above has been seen to work. Oxygen environments are **private by default**,
+Only once the step above has been seen to work -- it has. Oxygen environments are **private by default**,
 and private means a visitor has to be logged in to the Shopify store to see anything. That is fine
 for staff review and useless for showing the site to an artist or a photographer.
 
