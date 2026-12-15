@@ -64,17 +64,18 @@ store's schema, and deploying.
 
 ## Commands
 
-|                                                |                                               |
-| ---------------------------------------------- | --------------------------------------------- |
-| `pnpm dev`                                     | The site, on port 3000                        |
-| `pnpm build`                                   | A production build                            |
-| `pnpm lint` · `pnpm typecheck` · `pnpm format` | The usual                                     |
-| `pnpm test`                                    | Unit tests                                    |
-| `pnpm test:e2e`                                | Browser tests (needs `pnpm mock:pjk`)         |
-| `pnpm check:env`                               | That every environment variable is documented |
-| `pnpm mock:pjk`                                | The stand-in for PJK's sign-in endpoints      |
-| `pnpm shopify:setup --dry-run`                 | What the store schema script would do         |
-| `pnpm shopify:setup`                           | Apply the store schema                        |
+|                                                |                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------- |
+| `pnpm dev`                                     | The site, on port 3000                                                    |
+| `pnpm build`                                   | A production build                                                        |
+| `pnpm lint` · `pnpm typecheck` · `pnpm format` | The usual                                                                 |
+| `pnpm test`                                    | Unit tests                                                                |
+| `pnpm test:e2e`                                | Browser tests (needs `pnpm mock:pjk`)                                     |
+| `pnpm check:env`                               | That every environment variable is documented                             |
+| `pnpm mock:pjk`                                | The stand-in for PJK's sign-in endpoints                                  |
+| `pnpm pre-launch`                              | The hand-over checks a machine can make, and a list of the ones it cannot |
+| `pnpm shopify:setup --dry-run`                 | What the store schema script would do                                     |
+| `pnpm shopify:setup`                           | Apply the store schema                                                    |
 
 Everything above runs with no credentials. The storefront builds against `mock.shop` and the
 browser tests run against that and the mock PJK, so the whole suite passes on a fresh clone.

@@ -70,6 +70,12 @@ jobs:
       - name: The store schema script runs
         run: pnpm shopify:setup --dry-run
 
+      # The automatic half of the brief's hand-over checks (section 13): no placeholder artwork
+      # ships, the map keeps the credit its licences require, and nothing promises a reply time,
+      # a returns window or a deposit before those are decided.
+      - name: Pre-launch checks
+        run: pnpm pre-launch
+
       - name: Production build
         run: pnpm build
 
