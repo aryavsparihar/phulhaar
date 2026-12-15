@@ -189,6 +189,19 @@ variables, with the environment selected. Same setting, same effect.)
 Plans allow **one** public environment on Basic, Grow and Advanced (25 on Plus). Development and
 trial stores get **none**, so this step needs the store to be on a paid plan.
 
+**One means one, and Preview may already have it.** Saving can fail with "You've reached your
+plan's limit of 1 public environment", which reads like a billing problem and is not one. Some
+other environment is holding the slot. Set that one back to **Private** first, then Production to
+Public. Do not upgrade the plan to get a second: Production is the only environment that needs to
+be public, and Preview being private is the right state anyway -- branch builds are for staff, and
+staff are signed in.
+
+Worth checking while you are in there, rather than assuming: which environments `SITE_PASSWORD`
+applies to. Scoped to both Preview and Production, as it is here, a public Preview was still
+gated. Scoped to Production only, a public Preview would have been serving the site to anyone
+with the URL -- and `robots.txt` is Hydrogen's stock one, which does not disallow crawling and
+does advertise the sitemap.
+
 ### 4. Point the domain at the Hydrogen storefront
 
 **Last, not first.** Shopify's go-live guide puts the domain after the environment is public, and
