@@ -50,7 +50,8 @@ for (const [name, path] of PAGES) {
 
     for (const width of WIDTHS) {
       await page.setViewportSize({width, height: 900});
-      await page.goto(path);
+      // The first load of a run compiles the route, which can take longer than the default.
+      await page.goto(path, {timeout: 45000});
       await page.waitForLoadState('networkidle');
 
       // The welcome card opens over Home and is a dialog, which is allowed to be its own size.

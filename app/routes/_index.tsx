@@ -2,6 +2,8 @@ import {Form, Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/_index';
 import {ArtworkGrid} from '~/components/ArtworkCard';
 import {WelcomePopup} from '~/components/WelcomePopup';
+import {BannerSlides} from '~/components/Banner';
+import {homeBanner} from '~/lib/banner.server';
 import {
   ARTWORK_CARD_FRAGMENT,
   isArtwork,
@@ -16,7 +18,7 @@ export const meta: Route.MetaFunction = () => [
 
 export async function loader({context}: Route.LoaderArgs) {
   const {storefront} = context;
-  const [latest, featured] = await Promise.all([
+  const [latest, featured, slides] = await Promise.all([
     storefront.query(HOME_QUERY, {
       variables: {first: 8, sortKey: 'CREATED_AT', reverse: true},
       cache: storefront.CacheShort(),
@@ -25,52 +27,25 @@ export async function loader({context}: Route.LoaderArgs) {
       variables: {first: 4, sortKey: 'BEST_SELLING', reverse: false},
       cache: storefront.CacheShort(),
     }),
+    homeBanner(storefront),
   ]);
 
   const tags = await popularTags(storefront, 16).catch(() => [] as string[]);
 
   return {
     tags,
+    slides,
     latest: (latest.products.nodes as ArtworkCardData[]).filter(isArtwork),
     featured: (featured.products.nodes as ArtworkCardData[]).filter(isArtwork),
   };
 }
 
 export default function Homepage() {
-  const {latest, featured, tags} = useLoaderData<typeof loader>();
+  const {latest, featured, tags, slides} = useLoaderData<typeof loader>();
 
   return (
     <>
-      <section className="hero">
-        <div className="hero-inner">
-          <div>
-            <p className="eyebrow">Phulhaar Gallery {GALLERY.byline}</p>
-            <h1>
-              Original work by <em>Indian artists</em>, shown properly
-            </h1>
-            <p className="lede">
-              Madhubani, Pichwai, Gond, Warli and Pattachitra beside painting,
-              drawing, sculpture and textile. Every work comes from the artist
-              who made it.
-            </p>
-            <div className="hero-actions">
-              <Link className="btn" to="/collections/all" prefetch="intent">
-                See the artworks
-              </Link>
-              <Link className="btn btn-quiet" to="/artists" prefetch="intent">
-                Meet the artists
-              </Link>
-            </div>
-          </div>
-          <img
-            className="hero-mark"
-            src="/brand/phulhaar-garland.webp"
-            alt="The Phulhaar garland"
-            width="360"
-            height="543"
-          />
-        </div>
-      </section>
+      <BannerSlides slides={slides} />
 
       {featured.length > 0 ? (
         <section className="section">

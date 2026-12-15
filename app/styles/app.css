@@ -3999,3 +3999,120 @@ form.facets {
   color: var(--green);
   font-weight: 700;
 }
+
+/* ===========================================================================
+ * The Home banner
+ * ======================================================================== */
+
+.banner {
+  position: relative;
+  background: var(--ground);
+}
+.banner-slide {
+  display: none;
+  position: relative;
+  align-items: center;
+  min-height: min(72vh, 620px);
+  padding: 3rem 0;
+  background-size: cover;
+  background-position: center;
+}
+.banner-slide.is-shown {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 60em) {
+  .banner-slide.is-shown {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+/* The dimming layer sits under the words and over the picture. */
+.banner-dim {
+  position: absolute;
+  inset: 0;
+  background: #1a1206;
+  pointer-events: none;
+}
+.banner-words {
+  position: relative;
+  z-index: 1;
+  max-width: 44rem;
+}
+.banner-words h1 {
+  font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+  margin: 0.4rem 0 1rem;
+}
+.banner-verified {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+  border: 1px solid var(--line-gold);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  margin: 0 0 1.25rem;
+}
+
+.banner-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 var(--gutter) 2rem;
+  max-width: var(--max);
+  margin: 0 auto;
+}
+.banner-arrow {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-warm);
+  border-radius: 999px;
+  background: var(--ground);
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.banner-arrow:hover {
+  border-color: var(--gold-deep);
+  color: var(--green);
+}
+.banner-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+.banner-lines {
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.banner-lines button {
+  /* 44px of target around a 2px line: the line is the mark, not the button. */
+  display: block;
+  width: 44px;
+  height: 44px;
+  padding: 21px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.banner-lines button::before {
+  content: '';
+  display: block;
+  height: 2px;
+  background: var(--line-warm);
+  transition: background 0.2s ease;
+}
+.banner-lines button.is-on::before,
+.banner-lines button:hover::before {
+  background: var(--green);
+}

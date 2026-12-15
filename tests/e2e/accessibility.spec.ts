@@ -74,6 +74,15 @@ for (const [name, path] of PAGES) {
      */
     const hasMap = (await page.locator('.map-flowers').count()) > 0;
 
+    // The flowers bloom in over a couple of seconds the first time the map opens. Scanning
+    // mid-animation measures elements that are still scaling up, which is how this check becomes
+    // flaky rather than useful.
+    if (hasMap) {
+      await expect(page.locator('.map-figure')).toHaveClass(/is-bloomed/, {
+        timeout: 15000,
+      });
+    }
+
     const violations = hasMap
       ? [
           ...(
