@@ -73,6 +73,7 @@ store's schema, and deploying.
 | `pnpm test:e2e`                                | Browser tests (needs `pnpm mock:pjk`)                                     |
 | `pnpm check:env`                               | That every environment variable is documented                             |
 | `pnpm mock:pjk`                                | The stand-in for PJK's sign-in endpoints                                  |
+| `pnpm check`                                   | Everything CI runs, in one command. Run this before every commit          |
 | `pnpm pre-launch`                              | The hand-over checks a machine can make, and a list of the ones it cannot |
 | `pnpm shopify:setup --dry-run`                 | What the store schema script would do                                     |
 | `pnpm shopify:setup`                           | Apply the store schema                                                    |
