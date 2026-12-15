@@ -119,6 +119,8 @@
 
   /* The design's own measure: 1840px of content inside a 40px gutter, 20px on small screens. */
   --gutter: 40px;
+  /* 40px of margin either side leaves too little for the words on a phone; see the media
+   * query below, which narrows the token rather than one class. */
   --max: 1840px;
   --header-height: 5rem;
   --radius: 2px;
@@ -126,6 +128,12 @@
   --aside-width: min(420px, 100vw);
   --grid-item-width: 355px;
   color-scheme: light;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: 20px;
+  }
 }
 
 /* ---------- Base ---------- */
@@ -202,10 +210,24 @@ hr,
   background: rgba(198, 1, 75, 0.15);
 }
 
+/*
+ * One .wrap rule, not two.
+ *
+ * There was a second copy of this further down the file. Same selector, same specificity, later
+ * in the sheet -- so it won, and its `padding: 0 var(--gutter)` flattened the vertical padding
+ * of every component that combines .wrap with a class of its own. The footer lost all 5.5rem of
+ * its top and bottom padding and sat straight against the band above it; the banner, the letters
+ * band, the record band and the studio page lost theirs the same way.
+ *
+ * The narrower gutter it set on phones was worth keeping, but it belongs on the token rather
+ * than on this one class, so that everything measuring from --gutter narrows together instead of
+ * only the handful of elements that happen to carry .wrap.
+ */
 .wrap {
   max-width: var(--max);
   margin: 0 auto;
   padding: 0 var(--gutter);
+  box-sizing: border-box;
 }
 .eyebrow {
   font-family: var(--font-text);
@@ -516,8 +538,23 @@ textarea:focus {
   font-size: 1.35rem;
   font-family: var(--font-heading);
 }
+/*
+ * On a phone this drawer is how the whole site is navigated, and each link was 27px tall. That
+ * clears WCAG 2.2's 24px minimum, which is why the automated check passed it, but 27px is a
+ * fiddly thing to hit with a thumb on a moving bus, and ten of them stacked is ten chances to
+ * open the wrong one. 44px is the size a finger actually wants.
+ *
+ * The gap between them comes down to match, so the drawer does not simply get taller: the
+ * spacing moves inside the target, where it does some work.
+ */
 .header-menu-mobile a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   text-decoration: none;
+}
+.header-menu-mobile {
+  gap: 0.2rem;
 }
 .cart-count {
   display: inline-grid;
@@ -572,11 +609,17 @@ textarea:focus {
   margin: 0;
 }
 .overlay aside header .close {
+  /* The glyph is small; the thing you tap should not be. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -0.6rem;
   font-weight: bold;
   opacity: 0.8;
   text-decoration: none;
   transition: all 200ms;
-  width: 20px;
   font-size: 1.4rem;
 }
 .overlay aside main {
@@ -1434,9 +1477,36 @@ textarea:focus {
   margin: 0 auto;
   padding: 3.5rem var(--gutter) 2rem;
 }
+/*
+ * The footer has five children, not four: the brand block and four columns of links. It was
+ * laid out in four, so the last column wrapped underneath the brand and left three empty
+ * columns beside it -- a hole the width of half the footer.
+ *
+ * Two steps up. On a tablet the brand runs the full width with the links in a block beneath it,
+ * because five things across a tablet are five things too narrow to read. Only once there is
+ * room for all five does the brand move back beside them, which is the design's own layout.
+ */
 @media (min-width: 48em) {
   .footer-inner {
-    grid-template-columns: 1.4fr repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 64em) {
+  .footer-inner {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 80em) {
+  .footer-inner {
+    /* 1.7, not 1.4: at 1.4 the brand column came to 311px and the two chips to 317, so they
+     * wrapped onto two lines for the sake of six pixels. */
+    grid-template-columns: 1.7fr repeat(4, minmax(0, 1fr));
+  }
+  .footer-brand {
+    grid-column: auto;
   }
 }
 .footer h4 {
@@ -1453,6 +1523,21 @@ textarea:focus {
 }
 .footer li {
   margin-bottom: 0.4rem;
+}
+/*
+ * On a phone the footer is a long single column of links, so the same 44px rule applies here as
+ * in the menu drawer. On a wider screen they sit in columns the eye reads as a block and the
+ * tighter rhythm is the right one, so this stays below the breakpoint.
+ */
+@media (max-width: 47.99em) {
+  .footer-col li {
+    margin-bottom: 0;
+  }
+  .footer-col li > a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 .footer a {
   text-decoration: none;
@@ -2317,18 +2402,6 @@ form.facets {
     display: inline;
     font-size: 11px;
     letter-spacing: 0.16em;
-  }
-}
-
-.wrap {
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: 0 var(--gutter);
-  box-sizing: border-box;
-}
-@media (max-width: 760px) {
-  .wrap {
-    padding: 0 20px;
   }
 }
 

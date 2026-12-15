@@ -53,6 +53,7 @@ store's schema, and deploying.
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | [docs/DECISIONS.md](docs/DECISIONS.md)                     | What we build on, what it costs, what the alternatives were — with everything checked against Shopify's own documentation |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)               | How it fits together                                                                                                      |
+| [docs/DEPLOY.md](docs/DEPLOY.md)                           | How the site reaches Shopify, and why the password page is not the thing to remove                                        |
 | [docs/ADMIN-GUIDE.md](docs/ADMIN-GUIDE.md)                 | Where each part of the site is edited in Shopify, field by field                                                          |
 | [docs/DATA-MODEL.md](docs/DATA-MODEL.md)                   | Every field, its type, who may change it, where it shows                                                                  |
 | [docs/PJK-INTEGRATION.md](docs/PJK-INTEGRATION.md)         | The contract with PJK for artist sign-in and payouts                                                                      |

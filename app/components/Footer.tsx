@@ -74,8 +74,17 @@ export function Footer({
               <span className="footer-note">{settings.helpLine}</span>
             </li>
           </ul>
-          <h4 className="footer-follow">{settings.followHeading}</h4>
-          <SocialLinks links={social} />
+          {/*
+           * The heading only exists if there is something under it. The links come from the
+           * admin and none has been written yet, so without this the footer ends on a heading
+           * with nothing beneath it, hard against the line above the copyright.
+           */}
+          {social.length > 0 ? (
+            <>
+              <h4 className="footer-follow">{settings.followHeading}</h4>
+              <SocialLinks links={social} />
+            </>
+          ) : null}
         </div>
       </div>
 
