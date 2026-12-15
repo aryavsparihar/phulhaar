@@ -52,7 +52,16 @@ for (const [name, path] of PAGES) {
       await page.setViewportSize({width, height: 900});
       // The first load of a run compiles the route, which can take longer than the default.
       await page.goto(path, {timeout: 45000});
-      await page.waitForLoadState('networkidle');
+      /*
+       * `load`, not `networkidle`.
+       *
+       * What this test measures is layout, and layout is settled once the images and stylesheets
+       * that take up space have loaded. `networkidle` additionally waits for half a second of
+       * complete quiet, which a dev server under a dozen parallel workers does not reliably
+       * reach -- it timed out here twice on pages that were rendering perfectly well. A wait
+       * that fails for reasons unrelated to what is being checked is worse than no wait.
+       */
+      await page.waitForLoadState('load');
 
       // The welcome card opens over Home and is a dialog, which is allowed to be its own size.
       await page.evaluate(() => {
@@ -106,7 +115,7 @@ test('the garland scrolls rather than stretching the page', async ({
   // dragged sideways instead, which is the worst version of this bug.
   await page.setViewportSize({width: 320, height: 900});
   await page.goto('/');
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState('load');
 
   const scroller = page.locator('.gn-scroll');
   await expect(scroller).toHaveCSS('overflow-x', 'auto');

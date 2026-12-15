@@ -4194,3 +4194,17 @@ form.facets {
   margin: 0 0 0.6rem;
   color: var(--ink-body);
 }
+
+/* The close-up: a hand to say it can be moved, and no text selection while moving it. */
+.lightbox-stage.is-zoomed .lightbox-image {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.lightbox-stage.is-zoomed .lightbox-image:active {
+  cursor: grabbing;
+}
+.lightbox-image img {
+  /* No transition on the transform: panning must track the pointer, not lag behind it. */
+  transition: none;
+}
