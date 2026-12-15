@@ -88,6 +88,16 @@ the gallery is not open yet.
 
 Five steps, and the order matters.
 
+**First, where any of this lives.** The Hydrogen storefront is a **sales channel**, not a section
+of Settings. Settings is where Domains lives, and that is the one step of the five that happens
+there. Everything else starts at:
+
+**Sales channels > Hydrogen > (the storefront) > Storefront settings**
+
+The storefront's own overview page lists its environments. Per-environment things -- URL privacy,
+redeploying -- hang off the **...** menu beside an environment on that page, rather than sitting
+in Storefront settings itself.
+
 ### 1. Have the work on `main` -- done
 
 A domain attached to the Hydrogen storefront serves **Production**, and Production is whatever is
@@ -106,7 +116,7 @@ on a domain has to be on `main` before the domain is moved.
 
 The gate goes on **before** the door opens, not after.
 
-In the admin, open the Hydrogen storefront, then **Storefront settings > Environments and
+**Sales channels > Hydrogen > (the storefront) > Storefront settings > Environments and
 variables**. Under **Custom variables**, choose **Add variable**:
 
 | Field        | Value                              |
@@ -165,7 +175,10 @@ Only once the step above has been seen to work. Oxygen environments are **privat
 and private means a visitor has to be logged in to the Shopify store to see anything. That is fine
 for staff review and useless for showing the site to an artist or a photographer.
 
-Storefront settings > Environments and variables > Production > **URL privacy** > Public.
+On the storefront overview, click the **...** beside the **Production** environment and choose
+**Edit environment**. **URL privacy** is in there: set it to **Public** and save. (Depending on
+the admin's version you may instead find it under Storefront settings > Environments and
+variables, with the environment selected. Same setting, same effect.)
 
 Plans allow **one** public environment on Basic, Grow and Advanced (25 on Plus). Development and
 trial stores get **none**, so this step needs the store to be on a paid plan.
