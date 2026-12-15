@@ -88,18 +88,19 @@ the gallery is not open yet.
 
 Five steps, and the order matters.
 
-### 1. Merge the work into `main` first
+### 1. Have the work on `main` -- done
 
 A domain attached to the Hydrogen storefront serves **Production**, and Production is whatever is
 on `main`. That is the step it is easy to skip, because nothing on the Domains page mentions it.
 
-`main` is a long way behind. It has the routes but none of the design pack, and -- the part that
-matters here -- **no password gate**. The gate is one of the commits sitting on
-`design-pack-build`. Point a domain at Production before merging and the result is a half-built
-site with nothing in front of it, on a real address.
+Before the design pack was merged, `main` had the routes but none of the design, and -- the part
+that mattered -- **no password gate**, because the gate was one of the commits sitting on
+`design-pack-build`. Pointing a domain at Production then would have put a half-built and entirely
+open site on a real address.
 
-So the design-pack pull request gets merged first. Merging rebuilds Production by itself; there is
-no separate step. Everything below assumes that has happened.
+That merge has happened, and Production has been rebuilt from it; merging does that by itself.
+The step is recorded here because it comes back with every later phase: whatever is going to be
+on a domain has to be on `main` before the domain is moved.
 
 ### 2. Point the domain at the Hydrogen storefront
 
@@ -114,20 +115,27 @@ It is worth moving **one** domain first -- phulhaar.in, say -- and leaving phulh
 theme until the app has been looked at on a real domain. Nothing about the move is hard to undo,
 but doing it to the primary domain first means finding out in public.
 
-### 3. Make the Production environment public
+### 3. Set SITE_PASSWORD, while the environment is still private
 
-Oxygen environments are **private by default**, and private means a visitor has to be logged in
-to the Shopify store to see anything. That is fine for staff review and useless for showing the
-site to an artist or a photographer.
+The gate goes on **before** the door opens, not after. Storefront settings > Environments and
+variables > Production > Add variable:
 
-Storefront settings > Environments and variables > Production > **URL privacy** > Public.
+```
+SITE_PASSWORD = whatever-you-want-to-tell-people
+```
 
-Plans allow **one** public environment on Basic, Grow and Advanced (25 on Plus). Development and
-trial stores get **none**, so this step needs the store to be on a paid plan.
+Doing it in this order matters. **Deployments are immutable**: the variable does not reach a
+deployment that already exists, so Production has to be redeployed before the gate is really
+there -- Oxygen offers to when you save. Make the environment public first and that redeploy is a
+window, however short, with the site open and nothing in front of it.
 
-### 4. Set SITE_PASSWORD
+Private also makes this the one moment the gate can be checked safely. After the redeploy, open
+the `o2.myshopify.dev` address while signed in to Shopify as staff. Staff login gets you past
+Oxygen's privacy, and what should greet you then is the password page -- not the site. That is
+the gate running on Oxygen rather than on a laptop. If the site loads instead, the variable did
+not reach the deployment, and nothing below should happen until it has.
 
-This is what makes "public" safe. Storefront settings > Environments and variables > Production >
+Storefront settings > Environments and variables > Production >
 Add variable:
 
 ```
@@ -146,8 +154,16 @@ Type the value straight into the admin. It does not belong in this repository, i
 or in a commit message -- the only places it needs to exist are the Oxygen variable and whatever
 you say to the people you are showing the site to.
 
-**Deployments are immutable**: the variable does not reach a deployment that already exists.
-Redeploy Production after saving -- Oxygen offers to.
+### 4. Make the Production environment public
+
+Only once the step above has been seen to work. Oxygen environments are **private by default**,
+and private means a visitor has to be logged in to the Shopify store to see anything. That is fine
+for staff review and useless for showing the site to an artist or a photographer.
+
+Storefront settings > Environments and variables > Production > **URL privacy** > Public.
+
+Plans allow **one** public environment on Basic, Grow and Advanced (25 on Plus). Development and
+trial stores get **none**, so this step needs the store to be on a paid plan.
 
 ### 5. Leave Shopify's own password on
 
