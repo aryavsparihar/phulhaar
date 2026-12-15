@@ -5,6 +5,9 @@ import {
   artistJsonLd,
   galleryJsonLd,
   artworkJsonLd,
+  detailRows,
+  kindTag,
+  viewsFor,
   enquiryMailto,
   jsonForScript,
   parseRecent,
@@ -270,5 +273,112 @@ describe('galleryJsonLd', () => {
     expect(data['@type']).toBe('ArtGallery');
     expect(data.email).toBe('hello@pjk.co.in');
     expect(data.telephone).toBeUndefined();
+  });
+});
+
+describe('detailRows', () => {
+  const full = {
+    artist: 'Sita Devi',
+    year: '2024',
+    medium: 'Natural pigments',
+    mediumLine: 'Natural pigment on handmade paper',
+    surface: 'Handmade paper',
+    tradition: 'Madhubani',
+    size: '60 × 45 cm',
+    weight: '4.2 kg',
+    signed: 'Signed by the artist',
+    framed: 'Unframed',
+    hanging: 'D-rings and cord fitted',
+    certificate: 'Certificate of authenticity',
+    shipsAs: 'rolled',
+    materialFinish: 'Terracotta, burnished',
+    base: 'Teak plinth',
+    whereItSits: 'Floor',
+    indoorsOutdoors: 'Indoors',
+    care: 'Dust with a dry cloth.',
+    packing: 'Crated.',
+  };
+  const labels = (kind: string | null) =>
+    detailRows(kind, full).map(([label]) => label);
+
+  it('gives a sculpture the facts that describe it', () => {
+    expect(labels('Sculpture')).toEqual([
+      'Artist',
+      'Year',
+      'Material',
+      'Tradition',
+      'Size',
+      'Weight',
+      'Where it sits',
+      'Base',
+      'Indoors or out',
+      'Signed',
+      'Care',
+      'Packing',
+    ]);
+  });
+
+  it('never offers a sculpture a surface, framing or hanging', () => {
+    // A blank "Framed" row against a brass vessel suggests we do not know what we are selling.
+    for (const absent of ['Surface', 'Framed', 'Hanging', 'Ships as']) {
+      expect(labels('Sculpture')).not.toContain(absent);
+    }
+  });
+
+  it('never offers a painting a base or somewhere to sit', () => {
+    for (const absent of [
+      'Weight',
+      'Base',
+      'Where it sits',
+      'Indoors or out',
+    ]) {
+      expect(labels('Painting')).not.toContain(absent);
+    }
+    expect(labels('Painting')).toContain('Surface');
+    expect(labels('Painting')).toContain('Framed');
+  });
+
+  it('prefers the written medium line to the list of mediums', () => {
+    const rows = detailRows('Painting', full);
+    expect(rows.find(([label]) => label === 'Medium')?.[1]).toBe(
+      'Natural pigment on handmade paper',
+    );
+  });
+
+  it('falls back to the mediums when no line was written', () => {
+    const rows = detailRows('Painting', {...full, mediumLine: null});
+    expect(rows.find(([label]) => label === 'Medium')?.[1]).toBe(
+      'Natural pigments',
+    );
+  });
+
+  it('drops what is not known rather than showing an empty row', () => {
+    const rows = detailRows('Painting', {artist: 'Sita Devi', year: '  '});
+    expect(rows).toEqual([['Artist', 'Sita Devi']]);
+  });
+
+  it('treats an unknown kind as something that hangs', () => {
+    // Better to offer a surface that turns out to be empty than to hide framing from a painting.
+    expect(labels(null)).toContain('Surface');
+    expect(labels('')).toContain('Framed');
+  });
+});
+
+describe('kindTag and viewsFor', () => {
+  it('names the kind above the title', () => {
+    expect(kindTag('Painting')).toBe('Original painting');
+    expect(kindTag('Sculpture')).toBe('Original sculpture');
+    expect(kindTag(null)).toBe('One of one');
+  });
+
+  it('gives a sculpture no wall views, since it has no wall', () => {
+    const views = viewsFor('Sculpture');
+    expect(views).toEqual(['The work', 'Close up', "Maker's mark"]);
+    expect(views).not.toContain('On a wall');
+  });
+
+  it('gives everything else the full stage', () => {
+    expect(viewsFor('Painting')).toContain('On a wall');
+    expect(viewsFor('Painting')).toContain('Beside her');
   });
 });

@@ -308,3 +308,113 @@ export function galleryJsonLd(gallery: {
     },
   };
 }
+
+/* ---------------------------------------------------------------------------
+ * What a work page shows, which is not the same for every kind
+ * ------------------------------------------------------------------------ */
+
+/** The facts a work page can list. Everything optional: most works have only some. */
+export interface WorkFields {
+  artist?: string | null;
+  year?: string | null;
+  medium?: string | null;
+  mediumLine?: string | null;
+  surface?: string | null;
+  tradition?: string | null;
+  size?: string | null;
+  weight?: string | null;
+  signed?: string | null;
+  framed?: string | null;
+  hanging?: string | null;
+  certificate?: string | null;
+  shipsAs?: string | null;
+  materialFinish?: string | null;
+  base?: string | null;
+  whereItSits?: string | null;
+  indoorsOutdoors?: string | null;
+  care?: string | null;
+  packing?: string | null;
+}
+
+export type DetailRow = readonly [string, string];
+
+/**
+ * The details list, which switches on the kind of work (brief 4.4 and 4.7).
+ *
+ * A sculpture is not a painting with a third dimension. It has no surface it was painted on, no
+ * framing and nothing to hang, and it does have a weight, a base, somewhere it sits and whether
+ * it can live outside. Listing a blank "Framed" row against a brass vessel is not neutral: it
+ * suggests the gallery does not know what it is selling.
+ *
+ * Empty values are dropped rather than shown as a dash, so the list is only ever what is actually
+ * known about that work.
+ */
+export function detailRows(
+  kind: string | null,
+  fields: WorkFields,
+): DetailRow[] {
+  const sculpture = (kind ?? '').trim().toLowerCase().startsWith('sculpt');
+
+  const rows: Array<readonly [string, string | null | undefined]> = sculpture
+    ? [
+        ['Artist', fields.artist],
+        ['Year', fields.year],
+        [
+          'Material',
+          fields.materialFinish ?? fields.mediumLine ?? fields.medium,
+        ],
+        ['Tradition', fields.tradition],
+        ['Size', fields.size],
+        ['Weight', fields.weight],
+        ['Where it sits', fields.whereItSits],
+        ['Base', fields.base],
+        ['Indoors or out', fields.indoorsOutdoors],
+        ['Signed', fields.signed],
+        ['Care', fields.care],
+        ['Packing', fields.packing],
+      ]
+    : [
+        ['Artist', fields.artist],
+        ['Year', fields.year],
+        ['Medium', fields.mediumLine ?? fields.medium],
+        ['Surface', fields.surface],
+        ['Tradition', fields.tradition],
+        ['Size', fields.size],
+        ['Signed', fields.signed],
+        ['Hanging', fields.hanging],
+        ['Framed', fields.framed],
+        ['Certificate', fields.certificate],
+        ['Ships as', fields.shipsAs],
+        ['Care', fields.care],
+      ];
+
+  return rows
+    .filter(
+      (row): row is DetailRow =>
+        typeof row[1] === 'string' && row[1].trim().length > 0,
+    )
+    .map(([label, value]) => [label, value.trim()] as const);
+}
+
+/** The tag above the title: "Original painting", "Original sculpture", and so on. */
+export function kindTag(kind: string | null): string {
+  const name = (kind ?? '').trim();
+  return name ? `Original ${name.toLowerCase()}` : 'One of one';
+}
+
+/**
+ * The views on the stage. A sculpture has no wall, so it has no wall views: offering "On a wall"
+ * for a terracotta pot would be a promise the AR cannot keep either (brief 4.7).
+ */
+export function viewsFor(kind: string | null): string[] {
+  return (kind ?? '').trim().toLowerCase().startsWith('sculpt')
+    ? ['The work', 'Close up', "Maker's mark"]
+    : [
+        'The work',
+        'Close-up',
+        'Signature',
+        'The back',
+        'On a wall',
+        'Beside her',
+      ];
+}

@@ -134,6 +134,14 @@ export function listOf(field: Field): string[] {
   }
 }
 
+/** Shopify's weight units, written the way a label reads rather than shouted. */
+export const WEIGHT_UNITS: Record<string, string> = {
+  KILOGRAMS: 'kg',
+  GRAMS: 'g',
+  POUNDS: 'lb',
+  OUNCES: 'oz',
+};
+
 /** A Shopify boolean metafield, which is the string "true" or "false". */
 export function boolOf(field: Field): boolean | null {
   if (field?.value === 'true') return true;

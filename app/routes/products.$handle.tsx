@@ -15,6 +15,8 @@ import {ArtworkGrid} from '~/components/ArtworkCard';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {
   isArtwork,
+  listOf,
+  WEIGHT_UNITS,
   ARTWORK_CARD_FRAGMENT,
   artistOf,
   belongsTo,
@@ -28,6 +30,7 @@ import {
 import {parseEnv} from '~/lib/env.server';
 import {
   artworkJsonLd,
+  detailRows,
   enquiryMailto,
   jsonForScript,
   type ArtworkFacts,
@@ -178,26 +181,44 @@ export default function Artwork() {
     [product.handle, product.title, artist.name, images],
   );
 
-  const details: Array<[string, string | null | undefined]> = [
-    ['Artist', artist.name],
-    ['Year', product.year?.value],
-    ['Medium', mediums.join(', ') || product.productType],
-    ['Surface', surface],
-    ['Tradition', traditions.join(', ')],
-    ['Size', dimensions],
-    ['Signed', boolean(product.signed?.value, 'Signed by the artist')],
-    [
-      'Framed',
+  /*
+   * The details switch on the kind of work. A sculpture has no surface it was painted on, no
+   * framing and nothing to hang, and it does have a weight, a base and somewhere it sits
+   * (brief 4.7). Listing a blank "Framed" row against a brass vessel is not neutral: it suggests
+   * the gallery does not know what it is selling.
+   */
+  const weightLabel =
+    selectedVariant?.weight && selectedVariant.weight > 0
+      ? `${selectedVariant.weight} ${WEIGHT_UNITS[selectedVariant.weightUnit ?? 'KILOGRAMS'] ?? ''}`.trim()
+      : null;
+
+  const details = detailRows(product.productType, {
+    artist: artist.name,
+    year: product.year?.value,
+    medium: mediums.join(', ') || product.productType,
+    mediumLine: product.mediumLine?.value,
+    surface,
+    tradition: traditions.join(', '),
+    size: dimensions,
+    weight: weightLabel,
+    signed: boolean(product.signed?.value, 'Signed by the artist'),
+    hanging: product.hanging?.value,
+    framed:
       product.framed?.value === 'true'
         ? product.frameDetails?.value || 'Framed'
         : boolean(product.framed?.value, null, 'Unframed'),
-    ],
-    [
-      'Certificate',
-      boolean(product.hasCertificate?.value, 'Certificate of authenticity'),
-    ],
-    ['Ships as', product.shipsAs?.value],
-  ];
+    certificate: boolean(
+      product.hasCertificate?.value,
+      'Certificate of authenticity',
+    ),
+    shipsAs: product.shipsAs?.value,
+    materialFinish: product.materialFinish?.value,
+    base: product.base?.value,
+    whereItSits: listOf(product.whereItSits).join(', '),
+    indoorsOutdoors: listOf(product.indoorsOutdoors).join(', '),
+    care: product.care?.value,
+    packing: product.packing?.value,
+  });
 
   return (
     <div className="wrap">
@@ -320,14 +341,13 @@ export default function Artwork() {
           </div>
 
           <dl className="details">
-            {details
-              .filter(([, value]) => !!value)
-              .map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
+            {/* detailRows has already dropped anything empty. */}
+            {details.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
           </dl>
 
           {product.artistNote?.value ? (
@@ -447,6 +467,8 @@ const VARIANT_FRAGMENT = `#graphql
     selectedOptions { name value }
     sku
     title
+    weight
+    weightUnit
     unitPrice { amount currencyCode }
   }
 ` as const;
@@ -512,6 +534,15 @@ const ARTWORK_QUERY = `#graphql
       frameDetails: metafield(namespace: "phulhaar", key: "frame_details") { value }
       hasCertificate: metafield(namespace: "phulhaar", key: "has_certificate") { value }
       shipsAs: metafield(namespace: "phulhaar", key: "ships_as") { value }
+      readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }
+      hanging: metafield(namespace: "phulhaar", key: "hanging") { value }
+      materialFinish: metafield(namespace: "phulhaar", key: "material_finish") { value }
+      base: metafield(namespace: "phulhaar", key: "base") { value }
+      whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }
+      indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }
+      care: metafield(namespace: "phulhaar", key: "care") { value }
+      packing: metafield(namespace: "phulhaar", key: "packing") { value }
+      mediumLine: metafield(namespace: "phulhaar", key: "medium_line") { value }
     }
   }
   ${VARIANT_FRAGMENT}
