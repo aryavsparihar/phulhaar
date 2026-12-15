@@ -550,3 +550,36 @@ test('the top line and footer render their shipped wording when the admin is emp
   await expect(page.getByText('Kathua, Jammu & Kashmir')).toBeVisible();
   await expect(page.getByText('Originals only')).toBeVisible();
 });
+
+test('the welcome card asks for no tick box, but the letters band does', async ({
+  page,
+}) => {
+  // The brief gives the two places different wordings (4.1 and 4.2), and the close-up confirms
+  // it: the card carries a plain unsubscribe line where the band carries an explicit agreement.
+  await page.goto('/');
+  await page.evaluate(() => {
+    try {
+      localStorage.removeItem('phWelcomeSeen');
+    } catch {
+      /* private browsing: the card simply will not show, and the band is still checked below */
+    }
+  });
+  await page.reload();
+
+  const card = page.locator('dialog.welcome');
+  await expect(card).toBeVisible({timeout: 15000});
+  await expect(
+    card.getByText('You can unsubscribe whenever you like.'),
+  ).toBeVisible();
+  await expect(card.locator('input[type=checkbox]')).toHaveCount(0);
+
+  await card.getByRole('button', {name: 'Not now'}).click();
+  await expect(card).toBeHidden();
+
+  const band = page.locator('.letters-form');
+  await expect(
+    band.getByText(
+      'I agree to receive emails from Phulhaar. I can unsubscribe at any time.',
+    ),
+  ).toBeVisible();
+});

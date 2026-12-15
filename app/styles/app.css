@@ -3491,9 +3491,10 @@ form.facets {
   align-items: center;
 }
 
-/* The welcome card */
+/* The welcome card, as close-up C06 has it: centred, the full mark at the top, no tick box. */
 .welcome {
-  width: min(460px, calc(100vw - 2rem));
+  width: min(880px, calc(100vw - 2rem));
+  text-align: center;
   border: 1px solid var(--line-gold);
   border-radius: 4px;
   background: var(--paper-warm);
@@ -3519,13 +3520,63 @@ form.facets {
   color: var(--ink-muted);
   cursor: pointer;
 }
-.welcome-actions {
+.welcome-mark {
+  display: block;
+  width: min(260px, 60%);
+  height: auto;
+  margin: 0 auto 1.25rem;
+}
+.welcome-rule {
+  width: 56px;
+  height: 1px;
+  border: 0;
+  background: var(--gold-deep);
+  margin: 0 auto 1.75rem;
+}
+.welcome h2 {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  margin: 0.4rem 0 0.9rem;
+}
+.welcome-text {
+  max-width: 34rem;
+  margin: 0 auto 2rem;
+  color: var(--ink-body);
+}
+.welcome .eyebrow {
+  justify-content: center;
+}
+/* The field and the button sit side by side, as the design has them. */
+.welcome-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.welcome-row input {
+  flex: 1 1 280px;
+  max-width: 390px;
+  min-width: 0;
+  font: inherit;
+  padding: 0 1rem;
+  min-height: 52px;
+  border: 1px solid var(--line-warm);
+  border-radius: 2px;
+  background: var(--ground);
+  color: var(--ink);
+}
+.welcome-row input:focus {
+  outline: none;
+  border-color: var(--green);
+}
+.welcome-fine {
+  margin: 1.25rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
 }
 .welcome-dismiss {
+  display: block;
+  margin: 0 auto;
   border: 0;
   background: none;
   font: inherit;

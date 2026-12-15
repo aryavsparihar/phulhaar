@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {useFetcher} from 'react-router';
-import {CONSENT_WORDING, type SubscribeResult} from '~/routes/newsletter';
+import {WELCOME_NOTICE, type SubscribeResult} from '~/routes/newsletter';
 
 /**
  * The welcome card on Home (brief 4.2).
@@ -40,7 +40,7 @@ export const WELCOME_SEED: WelcomeCopy = {
   eyebrow: 'Welcome to Phulhaar',
   heading: 'Be the first to see new works',
   text: 'Original works by artists across India, sent to you as they arrive, with the stories of the hands that made them.',
-  emailPlaceholder: 'you@example.com',
+  emailPlaceholder: 'Email address',
   buttonLabel: 'Join the list',
   dismissLabel: 'Not now',
   thanksHeading: 'You are on the list',
@@ -76,7 +76,6 @@ export function WelcomePopup({
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fetcher = useFetcher<SubscribeResult>();
-  const [consented, setConsented] = useState(false);
   const done = fetcher.data?.ok === true;
 
   useEffect(() => {
@@ -131,12 +130,26 @@ export function WelcomePopup({
         </div>
       ) : (
         <fetcher.Form method="post" action="/newsletter">
+          {/* Tells the server which wording was on screen, since the two places differ. */}
+          <input type="hidden" name="source" value="welcome" />
+
+          <img
+            className="welcome-mark"
+            src="/brand/phulhaar-logo.png"
+            alt="Phulhaar"
+            width="260"
+            height="105"
+          />
+          <hr className="welcome-rule" />
+
           <p className="eyebrow">{copy.eyebrow}</p>
           <h2 id="welcome-heading">{copy.heading}</h2>
-          <p>{copy.text}</p>
+          <p className="welcome-text">{copy.text}</p>
 
-          <p className="field">
-            <label htmlFor="welcome-email">Email address</label>
+          <div className="welcome-row">
+            <label className="visually-hidden" htmlFor="welcome-email">
+              Email address
+            </label>
             <input
               id="welcome-email"
               name="email"
@@ -144,26 +157,6 @@ export function WelcomePopup({
               autoComplete="email"
               placeholder={copy.emailPlaceholder}
             />
-          </p>
-
-          <p className="field tick">
-            <input
-              id="welcome-consent"
-              name="consent"
-              type="checkbox"
-              checked={consented}
-              onChange={(event) => setConsented(event.target.checked)}
-            />
-            <label htmlFor="welcome-consent">{CONSENT_WORDING}</label>
-          </p>
-
-          {fetcher.data?.problem ? (
-            <p className="field-problem" role="alert">
-              {fetcher.data.problem}
-            </p>
-          ) : null}
-
-          <div className="welcome-actions">
             <button
               className="btn"
               type="submit"
@@ -171,14 +164,27 @@ export function WelcomePopup({
             >
               {copy.buttonLabel}
             </button>
-            <button
-              type="button"
-              className="welcome-dismiss"
-              onClick={() => setOpen(false)}
-            >
-              {copy.dismissLabel}
-            </button>
           </div>
+
+          {fetcher.data?.problem ? (
+            <p className="field-problem" role="alert">
+              {fetcher.data.problem}
+            </p>
+          ) : null}
+
+          <button
+            type="button"
+            className="welcome-dismiss"
+            onClick={() => setOpen(false)}
+          >
+            {copy.dismissLabel}
+          </button>
+
+          {/*
+            No tick box here, as the design has it (C06) and the brief separates the two: the band
+            before the footer asks for one, the welcome card carries this line instead.
+          */}
+          <p className="welcome-fine">{WELCOME_NOTICE}</p>
         </fetcher.Form>
       )}
     </dialog>

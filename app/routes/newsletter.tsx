@@ -14,8 +14,18 @@ import {parseEnv} from '~/lib/env.server';
  * is what was actually agreed to and it will change.
  */
 
+/**
+ * Two wordings, because the brief and the design give the two places different ones.
+ *
+ * The band before the footer asks for an explicit tick (brief 4.1). The welcome card does not
+ * (brief 4.2, and close-up C06): it carries a plain line instead, and submitting the form is the
+ * agreement. Both are recorded with the address, because what was agreed to is the words that
+ * were on screen, and these two are not the same words.
+ */
 export const CONSENT_WORDING =
   'I agree to receive emails from Phulhaar. I can unsubscribe at any time.';
+
+export const WELCOME_NOTICE = 'You can unsubscribe whenever you like.';
 
 export interface SubscribeResult {
   ok: boolean;
@@ -30,7 +40,11 @@ export async function action({
 }: Route.ActionArgs): Promise<SubscribeResult> {
   const form = await request.formData();
   const email = String(form.get('email') ?? '').trim();
-  const consented = form.get('consent') === 'on';
+  // The welcome card has no tick box; sending the form with the notice on screen is the
+  // agreement there. The band before the footer does, and will not send without it.
+  const fromWelcome = form.get('source') === 'welcome';
+  const consented = fromWelcome || form.get('consent') === 'on';
+  const wording = fromWelcome ? WELCOME_NOTICE : CONSENT_WORDING;
 
   if (!EMAIL.test(email)) {
     return {ok: false, problem: 'Please check that email address.'};
@@ -50,7 +64,7 @@ export async function action({
   // Klaviyo, brief 14), and a form that thanked somebody and dropped their address would be worse
   // than no form. The consent wording goes with the address because that is what was agreed to.
   console.warn(
-    `[newsletter] ${email} consented at ${new Date().toISOString()} to: "${CONSENT_WORDING}" ` +
+    `[newsletter] ${email} consented at ${new Date().toISOString()} to: "${wording}" ` +
       `→ ${gallery} — not added: no newsletter list is connected yet (brief 14)`,
   );
 
