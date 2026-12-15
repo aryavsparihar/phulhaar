@@ -624,9 +624,9 @@ test('the gallery offers the four kinds with a count on each', async ({
     'Sculpture',
     'Textile & craft',
   ]) {
-    await expect(
-      tabs.getByRole('link', {name: new RegExp(`^${kind.replace('&', '&')}`)}),
-    ).toBeVisible();
+    // Substring rather than a regex built from the label: each tab reads "Paintings 0", so an
+    // exact match would never hit, and a hand-built regex would need every label escaped.
+    await expect(tabs.getByRole('link', {name: kind})).toBeVisible();
   }
 });
 
