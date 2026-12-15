@@ -342,3 +342,20 @@ Settled already:
   45 cm, medium 45–90, large 90–150, oversized 150 and over. A work exactly on a boundary goes
   into the upper band. Changing a band later means recomputing it on every live work, so treat it
   as a migration rather than an edit.
+
+## Section text is editable; section order is not
+
+`Page · Section text` is wired: any section heading on a page can be rewritten
+in the admin, matched on the words already on the page rather than an invented
+id, so somebody looking at the site can find the entry to change.
+
+`Page · Section order` is defined and deliberately not wired. Reordering
+sections means every page has to render its sections from a list instead of in
+the order they are written, which turns each page from something readable into a
+dispatch table, and puts the order of a page in the hands of a dropdown that can
+silently hide a section by leaving it out.
+
+The brief asks for it, so the definition stays and this is not a refusal: it is
+worth doing once there are real pages and a real editor to try it, and not worth
+rebuilding every page speculatively beforehand. `pnpm pre-launch` names it as
+unreachable so it cannot be quietly forgotten.

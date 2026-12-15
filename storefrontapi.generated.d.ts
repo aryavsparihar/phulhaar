@@ -998,6 +998,35 @@ export type StudioNotesQuery = {
   };
 };
 
+export type PageSectionsQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type PageSectionsQuery = {
+  metaobjects: {
+    nodes: Array<{
+      page?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      section?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      eyebrow?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      heading?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      intro?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      button_label?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      button_link?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+    }>;
+  };
+};
+
 export type NewestWorksQueryVariables = StorefrontAPI.Exact<{
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
   language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
@@ -2269,6 +2298,10 @@ interface GeneratedQueryTypes {
   '#graphql\n  query StudioNotes($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_home_studio_note", first: 6) {\n      nodes {\n        id\n        order: field(key: "order") { value }\n        kicker: field(key: "kicker") { value }\n        title: field(key: "title") { value }\n        lines: field(key: "lines") { value }\n        link_label: field(key: "link_label") { value }\n        link: field(key: "link") { value }\n        photo: field(key: "photo") {\n          reference { ... on MediaImage { image { url } } }\n        }\n      }\n    }\n  }\n': {
     return: StudioNotesQuery;
     variables: StudioNotesQueryVariables;
+  };
+  '#graphql\n  query PageSections($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_page_section", first: 100) {\n      nodes {\n        page: field(key: "page") { value }\n        section: field(key: "section") { value }\n        eyebrow: field(key: "eyebrow") { value }\n        heading: field(key: "heading") { value }\n        intro: field(key: "intro") { value }\n        button_label: field(key: "button_label") { value }\n        button_link: field(key: "button_link") { value }\n      }\n    }\n  }\n': {
+    return: PageSectionsQuery;
+    variables: PageSectionsQueryVariables;
   };
   '#graphql\n  query NewestWorks($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    products(first: 12, sortKey: CREATED_AT, reverse: true) {\n      nodes {\n        handle\n        title\n        vendor\n        productType\n        availableForSale\n        featuredImage { url altText }\n        artist: metafield(namespace: "phulhaar", key: "artist") {\n          reference {\n            ... on Metaobject {\n              displayName: field(key: "display_name") { value }\n            }\n          }\n        }\n      }\n    }\n  }\n': {
     return: NewestWorksQuery;

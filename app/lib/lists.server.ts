@@ -19,6 +19,8 @@ import {WELCOME_SEED, type WelcomeCopy} from '~/components/WelcomePopup';
 
 interface RawField {
   value?: string | null;
+  /** A file or metaobject field comes back under this instead of `value`. */
+  reference?: {image?: {url?: string | null} | null} | null;
 }
 
 type RawEntry = Record<string, RawField | string | null | undefined>;
@@ -380,4 +382,73 @@ export async function studioNotes(
     .catch(() => null);
 
   return readStudioNotes((data?.metaobjects?.nodes ?? []) as RawEntry[]);
+}
+
+/**
+ * Section wording the gallery has rewritten, looked up by page and section.
+ *
+ * Returned as a plain object rather than a Map because it crosses from the loader to the
+ * browser, and a Map does not survive that.
+ */
+export interface SectionText {
+  eyebrow: string;
+  heading: string;
+  intro: string;
+  buttonLabel: string;
+  buttonLink: string;
+}
+
+const fold = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' ');
+
+/** Must match sectionKey in components/SectionHead.tsx. */
+const keyOf = (page: string, section: string) =>
+  `${fold(page)}::${fold(section)}`;
+
+export function readSectionText(raws: RawEntry[]): Record<string, SectionText> {
+  const out: Record<string, SectionText> = {};
+
+  for (const raw of raws) {
+    const page = text(raw.page);
+    const section = text(raw.section);
+    // Both are required in the admin, but an entry saved before a definition changed could
+    // still arrive without them, and a key of "::" would then collide with every other.
+    if (!page || !section) continue;
+
+    out[keyOf(page, section)] = {
+      eyebrow: text(raw.eyebrow),
+      heading: text(raw.heading),
+      intro: text(raw.intro),
+      buttonLabel: text(raw.button_label),
+      buttonLink: text(raw.button_link),
+    };
+  }
+
+  return out;
+}
+
+const SECTIONS_QUERY = `#graphql
+  query PageSections($country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    metaobjects(type: "phulhaar_page_section", first: 100) {
+      nodes {
+        page: field(key: "page") { value }
+        section: field(key: "section") { value }
+        eyebrow: field(key: "eyebrow") { value }
+        heading: field(key: "heading") { value }
+        intro: field(key: "intro") { value }
+        button_label: field(key: "button_label") { value }
+        button_link: field(key: "button_link") { value }
+      }
+    }
+  }
+` as const;
+
+export async function pageSections(
+  storefront: Storefront,
+): Promise<Record<string, SectionText>> {
+  const data = await storefront
+    .query(SECTIONS_QUERY, {cache: storefront.CacheShort()})
+    .catch(() => null);
+
+  return readSectionText((data?.metaobjects?.nodes ?? []) as RawEntry[]);
 }

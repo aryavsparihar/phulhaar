@@ -3,6 +3,7 @@ import type {Route} from './+types/_index';
 import {ArtworkGrid} from '~/components/ArtworkCard';
 import {WelcomePopup} from '~/components/WelcomePopup';
 import {BannerSlides} from '~/components/Banner';
+import {SectionHead} from '~/components/SectionHead';
 import {homeBanner} from '~/lib/banner.server';
 import {siteWelcome, studioNotes} from '~/lib/lists.server';
 import {
@@ -56,15 +57,16 @@ export default function Homepage() {
       {featured.length > 0 ? (
         <section className="section">
           <div className="wrap">
-            <div className="section-head">
-              <div>
-                <p className="eyebrow">On the wall</p>
-                <h2>Featured works</h2>
-              </div>
+            <SectionHead
+              page="Home"
+              section="On the wall"
+              eyebrow="On the wall"
+              heading="Featured works"
+            >
               <Link className="link-arrow" to="/collections/all">
                 All artworks
               </Link>
-            </div>
+            </SectionHead>
             <ArtworkGrid products={featured} />
           </div>
         </section>
@@ -108,15 +110,16 @@ export default function Homepage() {
 
       <section className="section">
         <div className="wrap">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">Just hung</p>
-              <h2>New to the gallery</h2>
-            </div>
+          <SectionHead
+            page="Home"
+            section="Just hung"
+            eyebrow="Just hung"
+            heading="New to the gallery"
+          >
             <Link className="link-arrow" to="/collections/all?sort=newest">
               See what is new
             </Link>
-          </div>
+          </SectionHead>
           <ArtworkGrid products={latest} eager={0} />
         </div>
       </section>
@@ -207,12 +210,12 @@ export default function Homepage() {
       {notes.length > 0 ? (
         <section className="section">
           <div className="wrap">
-            <div className="section-head">
-              <div>
-                <p className="eyebrow">In the studio</p>
-                <h2>What is being made</h2>
-              </div>
-            </div>
+            <SectionHead
+              page="Home"
+              section="In the studio"
+              eyebrow="In the studio"
+              heading="What is being made"
+            />
             <ul className="studio-notes">
               {notes.map((note) => (
                 <li key={note.id}>
