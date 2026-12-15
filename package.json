@@ -34,8 +34,8 @@
     "isbot": "^5.1.22",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router": "7.18.4",
-    "react-router-dom": "7.18.4",
+    "react-router": "7.18.7",
+    "react-router-dom": "7.18.7",
     "zod": "^4.1.12"
   },
   "devDependencies": {
@@ -44,8 +44,8 @@
     "@eslint/js": "^9.18.0",
     "@graphql-codegen/cli": "5.0.2",
     "@playwright/test": "^1.56.1",
-    "@react-router/dev": "7.18.4",
-    "@react-router/fs-routes": "7.18.4",
+    "@react-router/dev": "7.18.7",
+    "@react-router/fs-routes": "7.18.7",
     "@shopify/cli": "3.93.2",
     "@shopify/hydrogen-codegen": "0.3.3",
     "@shopify/mini-oxygen": "4.2.3",
