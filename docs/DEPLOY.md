@@ -61,21 +61,95 @@ They are unrelated locks on unrelated things.
 ### The password has to come off before anyone can buy
 
 Shopify's own migration guide is explicit: online store password protection
-**prevents Hydrogen checkouts**. There are also long-standing reports that the
-Storefront API refuses requests from a password-protected store with
-`Online Store channel is locked`. So the password cannot simply be left on and
-forgotten once this app is live.
+**prevents Hydrogen checkouts**. So the password cannot be left on and forgotten
+once the gallery is really selling.
 
-It does not follow that it should come off now. While the catalogue is still
-placeholder, the right order is:
+It does **not** stop this app reading the catalogue, which is the thing people
+assume. A password-protected store answers `Online Store channel is locked` to
+Storefront API requests that carry **no** access token; Hydrogen always sends
+one, and Oxygen sets it. The lock is on the Online Store channel, not on the API.
+
+So it does not follow that the password should come off now. While the catalogue
+is still placeholder, the right order is:
 
 1. Keep the storefront password on, so the old theme stays private.
-2. Keep this app on Preview, where it is staff-only, until the real works are in.
-3. When it is ready to open: point the domain at the Hydrogen storefront, lift
-   the storefront password, and check that a real checkout completes.
+2. Put this app where people can see it, gated by its own `SITE_PASSWORD` -- see
+   the next section.
+3. When it is ready to open: move the remaining domains, clear `SITE_PASSWORD`,
+   lift the storefront password, and check that a real checkout completes.
 
 Lifting the password first would make the old theme public, which is the one
 thing nobody wants.
+
+## Putting it on the real domains before launch
+
+The goal: phulhaar.com serves **this** app, and anyone who visits sees a password page, because
+the gallery is not open yet.
+
+Four steps, and the order matters.
+
+### 1. Point the domain at the Hydrogen storefront
+
+Today every custom domain is attached to the **Online Store** -- the theme. Settings > Domains
+shows this: the domains are grouped under "Online Store", and the Hydrogen storefront
+("phulhaar (Production)") has only its own `o2.myshopify.dev` address.
+
+Moving one is done on that page, by changing which target the domain points at. A domain serves
+one target at a time, so a domain moved here stops serving the theme.
+
+It is worth moving **one** domain first -- phulhaar.in, say -- and leaving phulhaar.com on the
+theme until the app has been looked at on a real domain. Nothing about the move is hard to undo,
+but doing it to the primary domain first means finding out in public.
+
+### 2. Make the Production environment public
+
+Oxygen environments are **private by default**, and private means a visitor has to be logged in
+to the Shopify store to see anything. That is fine for staff review and useless for showing the
+site to an artist or a photographer.
+
+Storefront settings > Environments and variables > Production > **URL privacy** > Public.
+
+Plans allow **one** public environment on Basic, Grow and Advanced (25 on Plus). Development and
+trial stores get **none**, so this step needs the store to be on a paid plan.
+
+### 3. Set SITE_PASSWORD
+
+This is what makes "public" safe. Storefront settings > Environments and variables > Production >
+Add variable:
+
+```
+SITE_PASSWORD = whatever-you-want-to-tell-people
+```
+
+Every request then gets a password page instead of the site -- every path, including
+`/robots.txt` and the sitemap -- served by the worker **before** Hydrogen runs. No page, no data,
+and no Storefront API call made on behalf of someone who has not given the password. It answers
+401 and carries `noindex`, so a crawler that arrives early does not index an empty shell.
+
+Someone who gives the password gets a cookie good for thirty days and lands on the page they
+originally asked for, so a deep link shared with an artist still works.
+
+**Deployments are immutable**: the variable does not reach a deployment that already exists.
+Redeploy Production after saving -- Oxygen offers to.
+
+### 4. Leave Shopify's own password on
+
+Settings > Online Store > Preferences > Restrict store access stays **on**. It is a different
+lock on a different thing: it keeps the old theme private on any domain still pointing at the
+theme. The two do not interfere.
+
+The one thing it does do is **block checkout** -- Shopify's migration guide says so plainly. That
+does not matter yet, because Release 1 sells by enquiry and the cart is off (`SHOW_CART = false`).
+It does have to come off before anyone can buy.
+
+It does **not** block the app from reading the catalogue. The "Online Store channel is locked"
+error that a password-protected store returns is for requests that carry **no** Storefront API
+token; Hydrogen always sends one, and Oxygen sets it for you.
+
+### Opening the gallery
+
+Clear `SITE_PASSWORD`, redeploy, and turn Shopify's password off so checkout works. Move any
+remaining domains across. There is nothing else to switch.
 
 ## Running a deployment by hand
 
