@@ -108,7 +108,13 @@ export async function loader({context, request}: Route.LoaderArgs) {
       publicStorefrontId: env.PUBLIC_STOREFRONT_ID,
     }),
     consent: {
-      checkoutDomain: env.PUBLIC_CHECKOUT_DOMAIN,
+      /*
+       * Falls back to the store's own domain, which is what checkout runs on unless the shop
+       * has been given a separate checkout domain. Without a fallback Hydrogen's consent API
+       * logs an error on every single page load, in dev and in production alike, and an error
+       * that appears on every page is one nobody reads -- including the real one underneath it.
+       */
+      checkoutDomain: env.PUBLIC_CHECKOUT_DOMAIN || env.PUBLIC_STORE_DOMAIN,
       storefrontAccessToken: env.PUBLIC_STOREFRONT_API_TOKEN,
       withPrivacyBanner: false,
       country: storefront.i18n.country,

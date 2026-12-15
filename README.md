@@ -81,6 +81,23 @@ store's schema, and deploying.
 Everything above runs with no credentials. The storefront builds against `mock.shop` and the
 browser tests run against that and the mock PJK, so the whole suite passes on a fresh clone.
 
+## Two console errors you will see locally, and should
+
+Running against mock.shop, every page logs these two:
+
+```
+Error initializing PerfKit: Either `themeInstanceId` or `storefrontId` must be defined
+[h2:error:ShopifyAnalytics] Unable to send Shopify analytics: Missing shop.hydrogenSubchannelId
+```
+
+Both are Shopify's own analytics saying there is no real storefront behind them,
+which is true: `PUBLIC_STOREFRONT_ID` is empty until there is a development
+store. They go when the store exists. Nothing is put in those variables to
+quieten them, because a made-up storefront id would send this shop's numbers
+somewhere, and a quiet console is not worth that.
+
+Anything else in the console is worth looking at.
+
 ## Working on this
 
 - **Every change is its own commit**, with a message explaining _why_ rather than what.
