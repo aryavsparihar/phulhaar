@@ -82,6 +82,26 @@ export const TAXONOMIES: TaxonomyDefinition[] = [
     type: 'phulhaar_category',
     name: 'Artwork category',
     description: 'What kind of work it is. Every artwork has exactly one.',
+    /*
+     * The GST rate a work inherits when it has none of its own. Paintings and sculptures sit in
+     * different slabs, and that split follows the category, so setting it once here beats typing
+     * the same number onto every painting in the catalogue. A work's own `GST rate` still wins.
+     */
+    extraFields: [
+      {
+        key: 'gst_rate',
+        name: 'GST rate',
+        description:
+          'The GST percentage for works in this category, as a number: 5, 12, 18. A work with ' +
+          'its own GST rate ignores this. Left empty, works here show no tax line until one is ' +
+          'set, rather than a guessed one.',
+        type: 'number_decimal',
+        validations: [
+          {name: 'min', value: '0'},
+          {name: 'max', value: '100'},
+        ],
+      },
+    ],
     entries: entries(
       'Painting',
       'Drawing',
@@ -851,6 +871,23 @@ export const PRODUCT_METAFIELDS: ProductMetafield[] = [
     ],
     editor: 'staff',
     filter: true,
+  },
+
+  {
+    key: 'gst_rate',
+    name: 'GST rate',
+    description:
+      'The GST percentage for this work, as a number: 5, 12, 18, or whatever the rate is. GST ' +
+      'is not one rate across the catalogue -- paintings and sculptures sit in different slabs ' +
+      '-- so it is set per work. Left empty, the work falls back to the rate on its category, ' +
+      'and if that is empty too the price shows without a tax line rather than with a guessed ' +
+      'one. Set as a percentage, so 5 means 5%, not 0.05.',
+    type: 'number_decimal',
+    validations: [
+      {name: 'min', value: '0'},
+      {name: 'max', value: '100'},
+    ],
+    editor: 'staff',
   },
 
   // --- Colour -------------------------------------------------------------
