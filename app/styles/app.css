@@ -3535,3 +3535,125 @@ form.facets {
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* ---------- The open name, the thread, and the arrival card ---------- */
+
+/*
+ * The name whose panel is open is boxed, as the design has it: an underline is not enough to say
+ * "this one is open" when a 1,180px panel has just appeared below it.
+ */
+.gn-name.is-open {
+  border: 1px solid var(--line-soft);
+  border-bottom-color: var(--paper-warm);
+  border-radius: 4px 4px 0 0;
+  background: var(--paper-warm);
+  text-decoration: none;
+  padding: 11px 4px 1px;
+  z-index: 71;
+}
+
+/* The gold thread that drops from the open name to the panel. */
+.gn-thread {
+  position: absolute;
+  left: var(--mmx, 50%);
+  top: 0;
+  width: 1.5px;
+  height: 17px;
+  margin-left: -0.75px;
+  background: linear-gradient(var(--gold-deep), var(--gold-light));
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 0.22s ease;
+  pointer-events: none;
+}
+.gn-menu.is-open .gn-thread {
+  transform: scaleY(1);
+}
+
+.gn-arrival {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gn-arrival a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+.gn-arrival img,
+.gn-arrival-blank {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--surface);
+  border-radius: 2px;
+  margin-bottom: 0.5rem;
+}
+.gn-arrival strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.gn-arrival span:not(.gn-head) {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+.gn-arrival-none {
+  margin: 0 0 0.5rem;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+/* The arrival takes a wider track of its own, beside the link columns. */
+.gn-panel {
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)) minmax(
+      190px,
+      0.95fr
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-thread {
+    transition: none;
+  }
+}
+
+/*
+ * The dropdown on a narrow screen.
+ *
+ * Five columns need about a thousand pixels. On a phone they were laid out anyway and the panel's
+ * clip-path quietly cut four of them off, so a tap opened a menu showing one column and no way to
+ * reach the rest. The brief asks for the dropdowns to work on touch (first tap opens, second
+ * follows the link), so they stack instead of being hidden, and the panel scrolls if it is taller
+ * than the screen.
+ */
+@media (max-width: 60em) {
+  .gn-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+    padding: 20px 20px 22px;
+    max-height: min(70vh, 520px);
+    overflow-y: auto;
+    /* The clip-path reveal is what was cutting the columns off; a plain fade is enough here. */
+    clip-path: none;
+  }
+  .gn-menu.is-open .gn-panel {
+    clip-path: none;
+  }
+  .gn-arrival {
+    grid-column: 1 / -1;
+  }
+  .gn-arrival img,
+  .gn-arrival-blank {
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (max-width: 34em) {
+  .gn-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

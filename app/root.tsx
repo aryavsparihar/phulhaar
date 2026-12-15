@@ -16,6 +16,7 @@ import {parseEnv} from '~/lib/env.server';
 import {gallerySettings} from '~/lib/gallery-settings.server';
 import {unitFromCookie} from '~/lib/measure';
 import {siteContent} from '~/lib/site-content.server';
+import {newestByKind} from '~/lib/newest.server';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import {PageLayout} from './components/PageLayout';
@@ -81,15 +82,17 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const {storefront, env, cart} = context;
   const config = parseEnv(env);
   // Both read metaobjects and both fall back to shipped wording, so neither can empty a page.
-  const [settings, site] = await Promise.all([
+  const [settings, site, newest] = await Promise.all([
     gallerySettings(storefront),
     siteContent(storefront),
+    newestByKind(storefront),
   ]);
 
   return {
     cart: cart.get(),
     settings,
     site,
+    newest,
     // Read here rather than in the browser so the first paint is already in the visitor's unit.
     // Measuring a wall in the wrong unit for a moment is the kind of flicker people distrust.
     unit: unitFromCookie(request.headers.get('cookie')),
@@ -150,6 +153,7 @@ export default function App() {
         announcement={data.settings.announcement}
         unit={data.unit}
         site={data.site}
+        newest={data.newest}
       >
         <Outlet />
       </PageLayout>

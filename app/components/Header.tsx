@@ -11,12 +11,15 @@ import {GarlandNav} from '~/components/GarlandNav';
 import {GALLERY} from '~/lib/gallery';
 import {NAV_NAMES} from '~/lib/navigation';
 import type {TopLine} from '~/lib/site-content.server';
+import type {NewestByKind} from '~/lib/newest.server';
 
 interface HeaderProps {
   cart: Promise<CartApiQueryFragment | null>;
   announcement?: string | null;
   /** From the `Site · Top line` metaobject, or the wording the site ships with. */
   topLine: TopLine;
+  /** The newest available work of each kind, for the card closing each dropdown. */
+  newest: NewestByKind;
 }
 
 type Viewport = 'desktop' | 'mobile';
@@ -34,7 +37,7 @@ const SHOW_CART = false;
  * a line that slides past is both harder to read and a problem for anyone who has asked their
  * device for less motion.
  */
-export function Header({cart, announcement, topLine}: HeaderProps) {
+export function Header({cart, announcement, topLine, newest}: HeaderProps) {
   return (
     <>
       <Link className="topline" to={topLine.link}>
@@ -76,7 +79,7 @@ export function Header({cart, announcement, topLine}: HeaderProps) {
         </div>
       </header>
 
-      <GarlandNav />
+      <GarlandNav newest={newest} />
     </>
   );
 }

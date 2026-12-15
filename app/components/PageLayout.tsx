@@ -10,6 +10,7 @@ import {UnitProvider} from '~/components/Units';
 import {Letters} from '~/components/Letters';
 import type {Unit} from '~/lib/measure';
 import type {SiteContent} from '~/lib/site-content.server';
+import type {NewestByKind} from '~/lib/newest.server';
 
 interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
@@ -17,6 +18,7 @@ interface PageLayoutProps {
   announcement: string | null;
   unit: Unit;
   site: SiteContent;
+  newest: NewestByKind;
   children?: React.ReactNode;
 }
 
@@ -27,6 +29,7 @@ export function PageLayout({
   announcement,
   unit,
   site,
+  newest,
 }: PageLayoutProps) {
   // The admin is a workspace, not a page of the shop: no shop header, footer or cart.
   const {pathname} = useLocation();
@@ -45,6 +48,7 @@ export function PageLayout({
           cart={cart}
           announcement={announcement}
           topLine={site.topLine}
+          newest={newest}
         />
         <main id="content">{children}</main>
         {/* The last band before the footer, on every page (brief 4.1). */}
