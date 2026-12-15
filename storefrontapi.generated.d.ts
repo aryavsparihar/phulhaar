@@ -3,6 +3,61 @@
 /* eslint-disable */
 import type * as StorefrontAPI from '@shopify/hydrogen/storefront-api-types';
 
+export type HomeBannerQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type HomeBannerQuery = {
+  metaobjects: {
+    nodes: Array<
+      Pick<StorefrontAPI.Metaobject, 'id'> & {
+        order?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        eyebrow?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        headline?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        text?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        button_1_label?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        button_1_link?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        button_2_label?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        button_2_link?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        background_colour?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        background_picture?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<{
+            image?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Image, 'url'>>;
+          }>;
+        }>;
+        picture_position?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        dimming?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        show_verified?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+      }
+    >;
+  };
+};
+
 export type ArtworkCardFragment = Pick<
   StorefrontAPI.Product,
   'id' | 'handle' | 'title' | 'vendor' | 'productType' | 'availableForSale'
@@ -22,6 +77,9 @@ export type ArtworkCardFragment = Pick<
         artistId?: StorefrontAPI.Maybe<
           Pick<StorefrontAPI.MetaobjectField, 'value'>
         >;
+        showFirstCollector?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
       }
     >;
   }>;
@@ -39,6 +97,16 @@ export type ArtworkCardFragment = Pick<
       }>;
     }>;
   }>;
+  surface?: StorefrontAPI.Maybe<{
+    reference?: StorefrontAPI.Maybe<{
+      field?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+    }>;
+  }>;
+  framed?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+  readyToHang?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+  whereItSits?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+  indoorsOutdoors?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+  materialFinish?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
 };
 
 export type MoneyFragment = Pick<
@@ -432,6 +500,560 @@ export type GallerySettingsQuery = {
   }>;
 };
 
+export type GarlandFieldsFragment = Pick<StorefrontAPI.Metaobject, 'handle'> & {
+  name?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  kicker?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  season?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  theme?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  intro?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  featured?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  order?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  strung_by?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  cover?: StorefrontAPI.Maybe<{
+    reference?: StorefrontAPI.Maybe<{
+      image?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Image, 'url'>>;
+    }>;
+  }>;
+  guest_curator?: StorefrontAPI.Maybe<{
+    reference?: StorefrontAPI.Maybe<{
+      fields: Array<Pick<StorefrontAPI.MetaobjectField, 'key' | 'value'>>;
+    }>;
+  }>;
+  works?: StorefrontAPI.Maybe<{
+    references?: StorefrontAPI.Maybe<{
+      nodes: Array<
+        Pick<
+          StorefrontAPI.Product,
+          | 'id'
+          | 'handle'
+          | 'title'
+          | 'vendor'
+          | 'productType'
+          | 'availableForSale'
+        > & {
+          featuredImage?: StorefrontAPI.Maybe<
+            Pick<
+              StorefrontAPI.Image,
+              'id' | 'altText' | 'url' | 'width' | 'height'
+            >
+          >;
+          priceRange: {
+            minVariantPrice: Pick<
+              StorefrontAPI.MoneyV2,
+              'amount' | 'currencyCode'
+            >;
+          };
+          artist?: StorefrontAPI.Maybe<{
+            reference?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.Metaobject, 'handle'> & {
+                displayName?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.MetaobjectField, 'value'>
+                >;
+                artistId?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.MetaobjectField, 'value'>
+                >;
+                showFirstCollector?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.MetaobjectField, 'value'>
+                >;
+              }
+            >;
+          }>;
+          year?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+          availability?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.Metafield, 'value'>
+          >;
+          heightCm?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.Metafield, 'value'>
+          >;
+          widthCm?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+          depthCm?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+          mediums?: StorefrontAPI.Maybe<{
+            references?: StorefrontAPI.Maybe<{
+              nodes: Array<{
+                field?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.MetaobjectField, 'value'>
+                >;
+              }>;
+            }>;
+          }>;
+          surface?: StorefrontAPI.Maybe<{
+            reference?: StorefrontAPI.Maybe<{
+              field?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
+            }>;
+          }>;
+          framed?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+          readyToHang?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.Metafield, 'value'>
+          >;
+          whereItSits?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.Metafield, 'value'>
+          >;
+          indoorsOutdoors?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.Metafield, 'value'>
+          >;
+          materialFinish?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.Metafield, 'value'>
+          >;
+        }
+      >;
+    }>;
+  }>;
+};
+
+export type GarlandsQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type GarlandsQuery = {
+  metaobjects: {
+    nodes: Array<
+      Pick<StorefrontAPI.Metaobject, 'handle'> & {
+        name?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        kicker?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        season?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        theme?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        intro?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        featured?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        order?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        strung_by?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        cover?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<{
+            image?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Image, 'url'>>;
+          }>;
+        }>;
+        guest_curator?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<{
+            fields: Array<Pick<StorefrontAPI.MetaobjectField, 'key' | 'value'>>;
+          }>;
+        }>;
+        works?: StorefrontAPI.Maybe<{
+          references?: StorefrontAPI.Maybe<{
+            nodes: Array<
+              Pick<
+                StorefrontAPI.Product,
+                | 'id'
+                | 'handle'
+                | 'title'
+                | 'vendor'
+                | 'productType'
+                | 'availableForSale'
+              > & {
+                featuredImage?: StorefrontAPI.Maybe<
+                  Pick<
+                    StorefrontAPI.Image,
+                    'id' | 'altText' | 'url' | 'width' | 'height'
+                  >
+                >;
+                priceRange: {
+                  minVariantPrice: Pick<
+                    StorefrontAPI.MoneyV2,
+                    'amount' | 'currencyCode'
+                  >;
+                };
+                artist?: StorefrontAPI.Maybe<{
+                  reference?: StorefrontAPI.Maybe<
+                    Pick<StorefrontAPI.Metaobject, 'handle'> & {
+                      displayName?: StorefrontAPI.Maybe<
+                        Pick<StorefrontAPI.MetaobjectField, 'value'>
+                      >;
+                      artistId?: StorefrontAPI.Maybe<
+                        Pick<StorefrontAPI.MetaobjectField, 'value'>
+                      >;
+                      showFirstCollector?: StorefrontAPI.Maybe<
+                        Pick<StorefrontAPI.MetaobjectField, 'value'>
+                      >;
+                    }
+                  >;
+                }>;
+                year?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                availability?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                heightCm?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                widthCm?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                depthCm?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                mediums?: StorefrontAPI.Maybe<{
+                  references?: StorefrontAPI.Maybe<{
+                    nodes: Array<{
+                      field?: StorefrontAPI.Maybe<
+                        Pick<StorefrontAPI.MetaobjectField, 'value'>
+                      >;
+                    }>;
+                  }>;
+                }>;
+                surface?: StorefrontAPI.Maybe<{
+                  reference?: StorefrontAPI.Maybe<{
+                    field?: StorefrontAPI.Maybe<
+                      Pick<StorefrontAPI.MetaobjectField, 'value'>
+                    >;
+                  }>;
+                }>;
+                framed?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                readyToHang?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                whereItSits?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                indoorsOutdoors?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+                materialFinish?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metafield, 'value'>
+                >;
+              }
+            >;
+          }>;
+        }>;
+      }
+    >;
+  };
+};
+
+export type GarlandQueryVariables = StorefrontAPI.Exact<{
+  handle: StorefrontAPI.Scalars['String']['input'];
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type GarlandQuery = {
+  metaobject?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.Metaobject, 'handle'> & {
+      name?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      kicker?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      season?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      theme?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      intro?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      featured?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      order?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      strung_by?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      cover?: StorefrontAPI.Maybe<{
+        reference?: StorefrontAPI.Maybe<{
+          image?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Image, 'url'>>;
+        }>;
+      }>;
+      guest_curator?: StorefrontAPI.Maybe<{
+        reference?: StorefrontAPI.Maybe<{
+          fields: Array<Pick<StorefrontAPI.MetaobjectField, 'key' | 'value'>>;
+        }>;
+      }>;
+      works?: StorefrontAPI.Maybe<{
+        references?: StorefrontAPI.Maybe<{
+          nodes: Array<
+            Pick<
+              StorefrontAPI.Product,
+              | 'id'
+              | 'handle'
+              | 'title'
+              | 'vendor'
+              | 'productType'
+              | 'availableForSale'
+            > & {
+              featuredImage?: StorefrontAPI.Maybe<
+                Pick<
+                  StorefrontAPI.Image,
+                  'id' | 'altText' | 'url' | 'width' | 'height'
+                >
+              >;
+              priceRange: {
+                minVariantPrice: Pick<
+                  StorefrontAPI.MoneyV2,
+                  'amount' | 'currencyCode'
+                >;
+              };
+              artist?: StorefrontAPI.Maybe<{
+                reference?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.Metaobject, 'handle'> & {
+                    displayName?: StorefrontAPI.Maybe<
+                      Pick<StorefrontAPI.MetaobjectField, 'value'>
+                    >;
+                    artistId?: StorefrontAPI.Maybe<
+                      Pick<StorefrontAPI.MetaobjectField, 'value'>
+                    >;
+                    showFirstCollector?: StorefrontAPI.Maybe<
+                      Pick<StorefrontAPI.MetaobjectField, 'value'>
+                    >;
+                  }
+                >;
+              }>;
+              year?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.Metafield, 'value'>
+              >;
+              availability?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.Metafield, 'value'>
+              >;
+              heightCm?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.Metafield, 'value'>
+              >;
+              widthCm?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.Metafield, 'value'>
+              >;
+              depthCm?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.Metafield, 'value'>
+              >;
+              mediums?: StorefrontAPI.Maybe<{
+                references?: StorefrontAPI.Maybe<{
+                  nodes: Array<{
+                    field?: StorefrontAPI.Maybe<
+                      Pick<StorefrontAPI.MetaobjectField, 'value'>
+                    >;
+                  }>;
+                }>;
+              }>;
+              surface?: StorefrontAPI.Maybe<{
+                reference?: StorefrontAPI.Maybe<{
+                  field?: StorefrontAPI.Maybe<
+                    Pick<StorefrontAPI.MetaobjectField, 'value'>
+                  >;
+                }>;
+              }>;
+              framed?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.Metafield, 'value'>
+              >;
+              readyToHang?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.Metafield, 'value'>
+              >;
+              whereItSits?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.Metafield, 'value'>
+              >;
+              indoorsOutdoors?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.Metafield, 'value'>
+              >;
+              materialFinish?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.Metafield, 'value'>
+              >;
+            }
+          >;
+        }>;
+      }>;
+    }
+  >;
+};
+
+export type HelpQuickLinksQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type HelpQuickLinksQuery = {
+  metaobjects: {
+    nodes: Array<{
+      title?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      line?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      link?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      icon?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      order?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+    }>;
+  };
+};
+
+export type TradeQuestionsQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type TradeQuestionsQuery = {
+  metaobjects: {
+    nodes: Array<{
+      question?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      answer?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      order?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+    }>;
+  };
+};
+
+export type SocialLinksQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type SocialLinksQuery = {
+  metaobjects: {
+    nodes: Array<{
+      network?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      profile_url?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      shown?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      order?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+    }>;
+  };
+};
+
+export type SiteWelcomeQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type SiteWelcomeQuery = {
+  metaobjects: {
+    nodes: Array<{
+      on?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      delay_seconds?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      eyebrow?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      heading?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      text?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      email_placeholder?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      button_label?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      dismiss_label?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      thanks_heading?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      thanks_text?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+    }>;
+  };
+};
+
+export type StudioNotesQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type StudioNotesQuery = {
+  metaobjects: {
+    nodes: Array<
+      Pick<StorefrontAPI.Metaobject, 'id'> & {
+        order?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        kicker?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        title?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        lines?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        link_label?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        link?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.MetaobjectField, 'value'>
+        >;
+        photo?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<{
+            image?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Image, 'url'>>;
+          }>;
+        }>;
+      }
+    >;
+  };
+};
+
+export type PageSectionsQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type PageSectionsQuery = {
+  metaobjects: {
+    nodes: Array<{
+      page?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      section?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      eyebrow?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      heading?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      intro?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      button_label?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      button_link?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+    }>;
+  };
+};
+
+export type NewestWorksQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type NewestWorksQuery = {
+  products: {
+    nodes: Array<
+      Pick<
+        StorefrontAPI.Product,
+        'handle' | 'title' | 'vendor' | 'productType' | 'availableForSale'
+      > & {
+        featuredImage?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Image, 'url' | 'altText'>
+        >;
+        artist?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<{
+            displayName?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MetaobjectField, 'value'>
+            >;
+          }>;
+        }>;
+      }
+    >;
+  };
+};
+
 export type SearchCorpusQueryVariables = StorefrontAPI.Exact<{
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
   language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
@@ -529,6 +1151,9 @@ export type SearchCorpusQuery = {
               artistId?: StorefrontAPI.Maybe<
                 Pick<StorefrontAPI.MetaobjectField, 'value'>
               >;
+              showFirstCollector?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
             }
           >;
         }>;
@@ -548,6 +1173,19 @@ export type SearchCorpusQuery = {
             }>;
           }>;
         }>;
+        framed?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+        readyToHang?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        whereItSits?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        indoorsOutdoors?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        materialFinish?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
       }
     >;
     pageInfo: Pick<StorefrontAPI.PageInfo, 'hasNextPage' | 'endCursor'>;
@@ -585,6 +1223,46 @@ export type SearchArtistsQuery = {
       }
     >;
   };
+};
+
+export type SiteContentQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type SiteContentQuery = {
+  topLine?: StorefrontAPI.Maybe<{
+    text?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+    short_text?: StorefrontAPI.Maybe<
+      Pick<StorefrontAPI.MetaobjectField, 'value'>
+    >;
+    link_label?: StorefrontAPI.Maybe<
+      Pick<StorefrontAPI.MetaobjectField, 'value'>
+    >;
+    link?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  }>;
+  footer?: StorefrontAPI.Maybe<{
+    tagline?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+    venture_line?: StorefrontAPI.Maybe<
+      Pick<StorefrontAPI.MetaobjectField, 'value'>
+    >;
+    chips?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+    contact_email?: StorefrontAPI.Maybe<
+      Pick<StorefrontAPI.MetaobjectField, 'value'>
+    >;
+    help_label?: StorefrontAPI.Maybe<
+      Pick<StorefrontAPI.MetaobjectField, 'value'>
+    >;
+    help_line?: StorefrontAPI.Maybe<
+      Pick<StorefrontAPI.MetaobjectField, 'value'>
+    >;
+    follow_heading?: StorefrontAPI.Maybe<
+      Pick<StorefrontAPI.MetaobjectField, 'value'>
+    >;
+    copyright?: StorefrontAPI.Maybe<
+      Pick<StorefrontAPI.MetaobjectField, 'value'>
+    >;
+  }>;
 };
 
 export type HomeArtworksQueryVariables = StorefrontAPI.Exact<{
@@ -628,6 +1306,9 @@ export type HomeArtworksQuery = {
               artistId?: StorefrontAPI.Maybe<
                 Pick<StorefrontAPI.MetaobjectField, 'value'>
               >;
+              showFirstCollector?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
             }
           >;
         }>;
@@ -647,6 +1328,26 @@ export type HomeArtworksQuery = {
             }>;
           }>;
         }>;
+        surface?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<{
+            field?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MetaobjectField, 'value'>
+            >;
+          }>;
+        }>;
+        framed?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+        readyToHang?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        whereItSits?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        indoorsOutdoors?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        materialFinish?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
       }
     >;
   };
@@ -734,6 +1435,9 @@ export type ArtistWorksQuery = {
               artistId?: StorefrontAPI.Maybe<
                 Pick<StorefrontAPI.MetaobjectField, 'value'>
               >;
+              showFirstCollector?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
             }
           >;
         }>;
@@ -753,6 +1457,26 @@ export type ArtistWorksQuery = {
             }>;
           }>;
         }>;
+        surface?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<{
+            field?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MetaobjectField, 'value'>
+            >;
+          }>;
+        }>;
+        framed?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+        readyToHang?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        whereItSits?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        indoorsOutdoors?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        materialFinish?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
       }
     >;
   };
@@ -963,6 +1687,9 @@ export type ArtworkCollectionQuery = {
                   artistId?: StorefrontAPI.Maybe<
                     Pick<StorefrontAPI.MetaobjectField, 'value'>
                   >;
+                  showFirstCollector?: StorefrontAPI.Maybe<
+                    Pick<StorefrontAPI.MetaobjectField, 'value'>
+                  >;
                 }
               >;
             }>;
@@ -988,6 +1715,28 @@ export type ArtworkCollectionQuery = {
                 }>;
               }>;
             }>;
+            surface?: StorefrontAPI.Maybe<{
+              reference?: StorefrontAPI.Maybe<{
+                field?: StorefrontAPI.Maybe<
+                  Pick<StorefrontAPI.MetaobjectField, 'value'>
+                >;
+              }>;
+            }>;
+            framed?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.Metafield, 'value'>
+            >;
+            readyToHang?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.Metafield, 'value'>
+            >;
+            whereItSits?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.Metafield, 'value'>
+            >;
+            indoorsOutdoors?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.Metafield, 'value'>
+            >;
+            materialFinish?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.Metafield, 'value'>
+            >;
           }
         >;
         pageInfo: Pick<
@@ -1119,7 +1868,7 @@ export type PoliciesQuery = {
 
 export type ArtworkVariantFragment = Pick<
   StorefrontAPI.ProductVariant,
-  'availableForSale' | 'id' | 'sku' | 'title'
+  'availableForSale' | 'id' | 'sku' | 'title' | 'weight' | 'weightUnit'
 > & {
   compareAtPrice?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
@@ -1136,6 +1885,23 @@ export type ArtworkVariantFragment = Pick<
   unitPrice?: StorefrontAPI.Maybe<
     Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
   >;
+};
+
+export type FrameFieldsFragment = Pick<StorefrontAPI.Metaobject, 'handle'> & {
+  styleName?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  material?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  swatchColour?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.MetaobjectField, 'value'>
+  >;
+  mouldingWidth?: StorefrontAPI.Maybe<
+    Pick<StorefrontAPI.MetaobjectField, 'value'>
+  >;
+  price?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+  cornerPhoto?: StorefrontAPI.Maybe<{
+    reference?: StorefrontAPI.Maybe<{
+      image?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Image, 'url' | 'altText'>>;
+    }>;
+  }>;
 };
 
 export type ArtworkQueryVariables = StorefrontAPI.Exact<{
@@ -1176,7 +1942,12 @@ export type ArtworkQuery = {
               firstSelectableVariant?: StorefrontAPI.Maybe<
                 Pick<
                   StorefrontAPI.ProductVariant,
-                  'availableForSale' | 'id' | 'sku' | 'title'
+                  | 'availableForSale'
+                  | 'id'
+                  | 'sku'
+                  | 'title'
+                  | 'weight'
+                  | 'weightUnit'
                 > & {
                   compareAtPrice?: StorefrontAPI.Maybe<
                     Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
@@ -1213,7 +1984,7 @@ export type ArtworkQuery = {
       selectedOrFirstAvailableVariant?: StorefrontAPI.Maybe<
         Pick<
           StorefrontAPI.ProductVariant,
-          'availableForSale' | 'id' | 'sku' | 'title'
+          'availableForSale' | 'id' | 'sku' | 'title' | 'weight' | 'weightUnit'
         > & {
           compareAtPrice?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
@@ -1237,7 +2008,7 @@ export type ArtworkQuery = {
       adjacentVariants: Array<
         Pick<
           StorefrontAPI.ProductVariant,
-          'availableForSale' | 'id' | 'sku' | 'title'
+          'availableForSale' | 'id' | 'sku' | 'title' | 'weight' | 'weightUnit'
         > & {
           compareAtPrice?: StorefrontAPI.Maybe<
             Pick<StorefrontAPI.MoneyV2, 'amount' | 'currencyCode'>
@@ -1310,6 +2081,100 @@ export type ArtworkQuery = {
         Pick<StorefrontAPI.Metafield, 'value'>
       >;
       shipsAs?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      readyToHang?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      hanging?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      materialFinish?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Metafield, 'value'>
+      >;
+      base?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      whereItSits?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      indoorsOutdoors?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Metafield, 'value'>
+      >;
+      care?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      packing?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      mediumLine?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      gstRate?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+      artworkCategory?: StorefrontAPI.Maybe<{
+        reference?: StorefrontAPI.Maybe<{
+          name?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.MetaobjectField, 'value'>
+          >;
+          gstRate?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.MetaobjectField, 'value'>
+          >;
+        }>;
+      }>;
+      framingAvailable?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.Metafield, 'value'>
+      >;
+      frameOverride?: StorefrontAPI.Maybe<{
+        references?: StorefrontAPI.Maybe<{
+          nodes: Array<
+            Pick<StorefrontAPI.Metaobject, 'handle'> & {
+              styleName?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
+              material?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
+              swatchColour?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
+              mouldingWidth?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
+              price?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
+              cornerPhoto?: StorefrontAPI.Maybe<{
+                reference?: StorefrontAPI.Maybe<{
+                  image?: StorefrontAPI.Maybe<
+                    Pick<StorefrontAPI.Image, 'url' | 'altText'>
+                  >;
+                }>;
+              }>;
+            }
+          >;
+        }>;
+      }>;
+      frameSet?: StorefrontAPI.Maybe<{
+        reference?: StorefrontAPI.Maybe<{
+          name?: StorefrontAPI.Maybe<
+            Pick<StorefrontAPI.MetaobjectField, 'value'>
+          >;
+          frames?: StorefrontAPI.Maybe<{
+            references?: StorefrontAPI.Maybe<{
+              nodes: Array<
+                Pick<StorefrontAPI.Metaobject, 'handle'> & {
+                  styleName?: StorefrontAPI.Maybe<
+                    Pick<StorefrontAPI.MetaobjectField, 'value'>
+                  >;
+                  material?: StorefrontAPI.Maybe<
+                    Pick<StorefrontAPI.MetaobjectField, 'value'>
+                  >;
+                  swatchColour?: StorefrontAPI.Maybe<
+                    Pick<StorefrontAPI.MetaobjectField, 'value'>
+                  >;
+                  mouldingWidth?: StorefrontAPI.Maybe<
+                    Pick<StorefrontAPI.MetaobjectField, 'value'>
+                  >;
+                  price?: StorefrontAPI.Maybe<
+                    Pick<StorefrontAPI.MetaobjectField, 'value'>
+                  >;
+                  cornerPhoto?: StorefrontAPI.Maybe<{
+                    reference?: StorefrontAPI.Maybe<{
+                      image?: StorefrontAPI.Maybe<
+                        Pick<StorefrontAPI.Image, 'url' | 'altText'>
+                      >;
+                    }>;
+                  }>;
+                }
+              >;
+            }>;
+          }>;
+        }>;
+      }>;
     }
   >;
 };
@@ -1354,6 +2219,9 @@ export type RelatedArtworksQuery = {
               artistId?: StorefrontAPI.Maybe<
                 Pick<StorefrontAPI.MetaobjectField, 'value'>
               >;
+              showFirstCollector?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
             }
           >;
         }>;
@@ -1373,6 +2241,26 @@ export type RelatedArtworksQuery = {
             }>;
           }>;
         }>;
+        surface?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<{
+            field?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MetaobjectField, 'value'>
+            >;
+          }>;
+        }>;
+        framed?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+        readyToHang?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        whereItSits?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        indoorsOutdoors?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        materialFinish?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
       }
     >;
   };
@@ -1417,6 +2305,9 @@ export type StudioWorksQuery = {
               artistId?: StorefrontAPI.Maybe<
                 Pick<StorefrontAPI.MetaobjectField, 'value'>
               >;
+              showFirstCollector?: StorefrontAPI.Maybe<
+                Pick<StorefrontAPI.MetaobjectField, 'value'>
+              >;
             }
           >;
         }>;
@@ -1436,12 +2327,36 @@ export type StudioWorksQuery = {
             }>;
           }>;
         }>;
+        surface?: StorefrontAPI.Maybe<{
+          reference?: StorefrontAPI.Maybe<{
+            field?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MetaobjectField, 'value'>
+            >;
+          }>;
+        }>;
+        framed?: StorefrontAPI.Maybe<Pick<StorefrontAPI.Metafield, 'value'>>;
+        readyToHang?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        whereItSits?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        indoorsOutdoors?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
+        materialFinish?: StorefrontAPI.Maybe<
+          Pick<StorefrontAPI.Metafield, 'value'>
+        >;
       }
     >;
   };
 };
 
 interface GeneratedQueryTypes {
+  '#graphql\n  query HomeBanner($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_home_banner", first: 10) {\n      nodes {\n        id\n        order: field(key: "order") { value }\n        eyebrow: field(key: "eyebrow") { value }\n        headline: field(key: "headline") { value }\n        text: field(key: "text") { value }\n        button_1_label: field(key: "button_1_label") { value }\n        button_1_link: field(key: "button_1_link") { value }\n        button_2_label: field(key: "button_2_label") { value }\n        button_2_link: field(key: "button_2_link") { value }\n        background_colour: field(key: "background_colour") { value }\n        background_picture: field(key: "background_picture") {\n          reference { ... on MediaImage { image { url } } }\n        }\n        picture_position: field(key: "picture_position") { value }\n        dimming: field(key: "dimming") { value }\n        show_verified: field(key: "show_verified") { value }\n      }\n    }\n  }\n': {
+    return: HomeBannerQuery;
+    variables: HomeBannerQueryVariables;
+  };
   '#graphql\n  fragment Shop on Shop {\n    id\n    name\n    description\n    primaryDomain {\n      url\n    }\n    brand {\n      logo {\n        image {\n          url\n        }\n      }\n    }\n  }\n  query Header(\n    $country: CountryCode\n    $headerMenuHandle: String!\n    $language: LanguageCode\n  ) @inContext(language: $language, country: $country) {\n    shop {\n      ...Shop\n    }\n    menu(handle: $headerMenuHandle) {\n      ...Menu\n    }\n  }\n  #graphql\n  fragment MenuItem on MenuItem {\n    id\n    resourceId\n    tags\n    title\n    type\n    url\n  }\n  fragment ChildMenuItem on MenuItem {\n    ...MenuItem\n  }\n  fragment ParentMenuItem on MenuItem {\n    ...MenuItem\n    items {\n      ...ChildMenuItem\n    }\n  }\n  fragment Menu on Menu {\n    id\n    items {\n      ...ParentMenuItem\n    }\n  }\n\n': {
     return: HeaderQuery;
     variables: HeaderQueryVariables;
@@ -1454,7 +2369,43 @@ interface GeneratedQueryTypes {
     return: GallerySettingsQuery;
     variables: GallerySettingsQueryVariables;
   };
-  '#graphql\n  query SearchCorpus($country: CountryCode, $language: LanguageCode, $after: String)\n  @inContext(country: $country, language: $language) {\n    products(first: 250, after: $after, sortKey: BEST_SELLING) {\n      nodes {\n        ...ArtworkCard\n        createdAt\n        description\n        tags\n        traditions: metafield(namespace: "phulhaar", key: "traditions") { references(first: 10) { nodes { ... on Metaobject { field(key: "name") { value } } } } }\n        styles: metafield(namespace: "phulhaar", key: "styles") { references(first: 10) { nodes { ... on Metaobject { field(key: "name") { value } } } } }\n        subjects: metafield(namespace: "phulhaar", key: "subjects") { references(first: 10) { nodes { ... on Metaobject { field(key: "name") { value } } } } }\n        colours: metafield(namespace: "phulhaar", key: "colours") { references(first: 10) { nodes { ... on Metaobject { field(key: "name") { value } swatch: field(key: "swatch") { value } } } } }\n        surface: metafield(namespace: "phulhaar", key: "surface") { reference { ... on Metaobject { field(key: "name") { value } } } }\n        category: metafield(namespace: "phulhaar", key: "category") { reference { ... on Metaobject { field(key: "name") { value } } } }\n        note: metafield(namespace: "phulhaar", key: "artist_note") { value }\n        city: metafield(namespace: "phulhaar", key: "ships_from_city") { value }\n      }\n      pageInfo { hasNextPage endCursor }\n    }\n  }\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n  }\n\n': {
+  '#graphql\n  #graphql\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n          showFirstCollector: field(key: "show_first_collector") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n    surface: metafield(namespace: "phulhaar", key: "surface") {\n      reference {\n        ... on Metaobject { field(key: "name") { value } }\n      }\n    }\n    framed: metafield(namespace: "phulhaar", key: "framed") { value }\n    readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }\n    whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }\n    indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }\n    materialFinish: metafield(namespace: "phulhaar", key: "material_finish") { value }\n  }\n\n  fragment GarlandFields on Metaobject {\n    handle\n    name: field(key: "name") { value }\n    kicker: field(key: "kicker") { value }\n    season: field(key: "season") { value }\n    theme: field(key: "theme") { value }\n    intro: field(key: "intro") { value }\n    featured: field(key: "featured") { value }\n    order: field(key: "order") { value }\n    strung_by: field(key: "strung_by") { value }\n    cover: field(key: "cover") {\n      reference { ... on MediaImage { image { url } } }\n    }\n    guest_curator: field(key: "guest_curator") {\n      reference {\n        ... on Metaobject {\n          fields { key value }\n        }\n      }\n    }\n    works: field(key: "works") {\n      references(first: 24) {\n        nodes { ...ArtworkCard }\n      }\n    }\n  }\n\n  query Garlands($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_garland", first: 24) {\n      nodes { ...GarlandFields }\n    }\n  }\n': {
+    return: GarlandsQuery;
+    variables: GarlandsQueryVariables;
+  };
+  '#graphql\n  #graphql\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n          showFirstCollector: field(key: "show_first_collector") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n    surface: metafield(namespace: "phulhaar", key: "surface") {\n      reference {\n        ... on Metaobject { field(key: "name") { value } }\n      }\n    }\n    framed: metafield(namespace: "phulhaar", key: "framed") { value }\n    readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }\n    whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }\n    indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }\n    materialFinish: metafield(namespace: "phulhaar", key: "material_finish") { value }\n  }\n\n  fragment GarlandFields on Metaobject {\n    handle\n    name: field(key: "name") { value }\n    kicker: field(key: "kicker") { value }\n    season: field(key: "season") { value }\n    theme: field(key: "theme") { value }\n    intro: field(key: "intro") { value }\n    featured: field(key: "featured") { value }\n    order: field(key: "order") { value }\n    strung_by: field(key: "strung_by") { value }\n    cover: field(key: "cover") {\n      reference { ... on MediaImage { image { url } } }\n    }\n    guest_curator: field(key: "guest_curator") {\n      reference {\n        ... on Metaobject {\n          fields { key value }\n        }\n      }\n    }\n    works: field(key: "works") {\n      references(first: 24) {\n        nodes { ...ArtworkCard }\n      }\n    }\n  }\n\n  query Garland($handle: String!, $country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobject(handle: {type: "phulhaar_garland", handle: $handle}) {\n      ...GarlandFields\n    }\n  }\n': {
+    return: GarlandQuery;
+    variables: GarlandQueryVariables;
+  };
+  '#graphql\n  query HelpQuickLinks($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_help_quick_link", first: 10) {\n      nodes {\n        title: field(key: "title") { value }\n        line: field(key: "line") { value }\n        link: field(key: "link") { value }\n        icon: field(key: "icon") { value }\n        order: field(key: "order") { value }\n      }\n    }\n  }\n': {
+    return: HelpQuickLinksQuery;
+    variables: HelpQuickLinksQueryVariables;
+  };
+  '#graphql\n  query TradeQuestions($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_trade_question", first: 25) {\n      nodes {\n        question: field(key: "question") { value }\n        answer: field(key: "answer") { value }\n        order: field(key: "order") { value }\n      }\n    }\n  }\n': {
+    return: TradeQuestionsQuery;
+    variables: TradeQuestionsQueryVariables;
+  };
+  '#graphql\n  query SocialLinks($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_social_link", first: 10) {\n      nodes {\n        network: field(key: "network") { value }\n        profile_url: field(key: "profile_url") { value }\n        shown: field(key: "shown") { value }\n        order: field(key: "order") { value }\n      }\n    }\n  }\n': {
+    return: SocialLinksQuery;
+    variables: SocialLinksQueryVariables;
+  };
+  '#graphql\n  query SiteWelcome($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_site_welcome", first: 1) {\n      nodes {\n        on: field(key: "on") { value }\n        delay_seconds: field(key: "delay_seconds") { value }\n        eyebrow: field(key: "eyebrow") { value }\n        heading: field(key: "heading") { value }\n        text: field(key: "text") { value }\n        email_placeholder: field(key: "email_placeholder") { value }\n        button_label: field(key: "button_label") { value }\n        dismiss_label: field(key: "dismiss_label") { value }\n        thanks_heading: field(key: "thanks_heading") { value }\n        thanks_text: field(key: "thanks_text") { value }\n      }\n    }\n  }\n': {
+    return: SiteWelcomeQuery;
+    variables: SiteWelcomeQueryVariables;
+  };
+  '#graphql\n  query StudioNotes($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_home_studio_note", first: 6) {\n      nodes {\n        id\n        order: field(key: "order") { value }\n        kicker: field(key: "kicker") { value }\n        title: field(key: "title") { value }\n        lines: field(key: "lines") { value }\n        link_label: field(key: "link_label") { value }\n        link: field(key: "link") { value }\n        photo: field(key: "photo") {\n          reference { ... on MediaImage { image { url } } }\n        }\n      }\n    }\n  }\n': {
+    return: StudioNotesQuery;
+    variables: StudioNotesQueryVariables;
+  };
+  '#graphql\n  query PageSections($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_page_section", first: 100) {\n      nodes {\n        page: field(key: "page") { value }\n        section: field(key: "section") { value }\n        eyebrow: field(key: "eyebrow") { value }\n        heading: field(key: "heading") { value }\n        intro: field(key: "intro") { value }\n        button_label: field(key: "button_label") { value }\n        button_link: field(key: "button_link") { value }\n      }\n    }\n  }\n': {
+    return: PageSectionsQuery;
+    variables: PageSectionsQueryVariables;
+  };
+  '#graphql\n  query NewestWorks($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    products(first: 12, sortKey: CREATED_AT, reverse: true) {\n      nodes {\n        handle\n        title\n        vendor\n        productType\n        availableForSale\n        featuredImage { url altText }\n        artist: metafield(namespace: "phulhaar", key: "artist") {\n          reference {\n            ... on Metaobject {\n              displayName: field(key: "display_name") { value }\n            }\n          }\n        }\n      }\n    }\n  }\n': {
+    return: NewestWorksQuery;
+    variables: NewestWorksQueryVariables;
+  };
+  '#graphql\n  query SearchCorpus($country: CountryCode, $language: LanguageCode, $after: String)\n  @inContext(country: $country, language: $language) {\n    products(first: 250, after: $after, sortKey: BEST_SELLING) {\n      nodes {\n        ...ArtworkCard\n        createdAt\n        description\n        tags\n        traditions: metafield(namespace: "phulhaar", key: "traditions") { references(first: 10) { nodes { ... on Metaobject { field(key: "name") { value } } } } }\n        styles: metafield(namespace: "phulhaar", key: "styles") { references(first: 10) { nodes { ... on Metaobject { field(key: "name") { value } } } } }\n        subjects: metafield(namespace: "phulhaar", key: "subjects") { references(first: 10) { nodes { ... on Metaobject { field(key: "name") { value } } } } }\n        colours: metafield(namespace: "phulhaar", key: "colours") { references(first: 10) { nodes { ... on Metaobject { field(key: "name") { value } swatch: field(key: "swatch") { value } } } } }\n        surface: metafield(namespace: "phulhaar", key: "surface") { reference { ... on Metaobject { field(key: "name") { value } } } }\n        category: metafield(namespace: "phulhaar", key: "category") { reference { ... on Metaobject { field(key: "name") { value } } } }\n        note: metafield(namespace: "phulhaar", key: "artist_note") { value }\n        city: metafield(namespace: "phulhaar", key: "ships_from_city") { value }\n      }\n      pageInfo { hasNextPage endCursor }\n    }\n  }\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n          showFirstCollector: field(key: "show_first_collector") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n    surface: metafield(namespace: "phulhaar", key: "surface") {\n      reference {\n        ... on Metaobject { field(key: "name") { value } }\n      }\n    }\n    framed: metafield(namespace: "phulhaar", key: "framed") { value }\n    readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }\n    whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }\n    indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }\n    materialFinish: metafield(namespace: "phulhaar", key: "material_finish") { value }\n  }\n\n': {
     return: SearchCorpusQuery;
     variables: SearchCorpusQueryVariables;
   };
@@ -1462,7 +2413,11 @@ interface GeneratedQueryTypes {
     return: SearchArtistsQuery;
     variables: SearchArtistsQueryVariables;
   };
-  '#graphql\n  query HomeArtworks(\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int!\n    $sortKey: ProductSortKeys!\n    $reverse: Boolean!\n  ) @inContext(country: $country, language: $language) {\n    products(first: $first, sortKey: $sortKey, reverse: $reverse) {\n      nodes {\n        ...ArtworkCard\n      }\n    }\n  }\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n  }\n\n': {
+  '#graphql\n  query SiteContent($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    topLine: metaobject(handle: {type: "phulhaar_site_topline", handle: "top-line"}) {\n      text: field(key: "text") { value }\n      short_text: field(key: "short_text") { value }\n      link_label: field(key: "link_label") { value }\n      link: field(key: "link") { value }\n    }\n    footer: metaobject(handle: {type: "phulhaar_footer", handle: "footer"}) {\n      tagline: field(key: "tagline") { value }\n      venture_line: field(key: "venture_line") { value }\n      chips: field(key: "chips") { value }\n      contact_email: field(key: "contact_email") { value }\n      help_label: field(key: "help_label") { value }\n      help_line: field(key: "help_line") { value }\n      follow_heading: field(key: "follow_heading") { value }\n      copyright: field(key: "copyright") { value }\n    }\n  }\n': {
+    return: SiteContentQuery;
+    variables: SiteContentQueryVariables;
+  };
+  '#graphql\n  query HomeArtworks(\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int!\n    $sortKey: ProductSortKeys!\n    $reverse: Boolean!\n  ) @inContext(country: $country, language: $language) {\n    products(first: $first, sortKey: $sortKey, reverse: $reverse) {\n      nodes {\n        ...ArtworkCard\n      }\n    }\n  }\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n          showFirstCollector: field(key: "show_first_collector") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n    surface: metafield(namespace: "phulhaar", key: "surface") {\n      reference {\n        ... on Metaobject { field(key: "name") { value } }\n      }\n    }\n    framed: metafield(namespace: "phulhaar", key: "framed") { value }\n    readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }\n    whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }\n    indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }\n    materialFinish: metafield(namespace: "phulhaar", key: "material_finish") { value }\n  }\n\n': {
     return: HomeArtworksQuery;
     variables: HomeArtworksQueryVariables;
   };
@@ -1470,7 +2425,7 @@ interface GeneratedQueryTypes {
     return: ArtistQuery;
     variables: ArtistQueryVariables;
   };
-  '#graphql\n  query ArtistWorks($country: CountryCode, $language: LanguageCode, $query: String)\n  @inContext(country: $country, language: $language) {\n    products(first: 50, query: $query, sortKey: CREATED_AT, reverse: true) {\n      nodes { ...ArtworkCard }\n    }\n  }\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n  }\n\n': {
+  '#graphql\n  query ArtistWorks($country: CountryCode, $language: LanguageCode, $query: String)\n  @inContext(country: $country, language: $language) {\n    products(first: 50, query: $query, sortKey: CREATED_AT, reverse: true) {\n      nodes { ...ArtworkCard }\n    }\n  }\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n          showFirstCollector: field(key: "show_first_collector") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n    surface: metafield(namespace: "phulhaar", key: "surface") {\n      reference {\n        ... on Metaobject { field(key: "name") { value } }\n      }\n    }\n    framed: metafield(namespace: "phulhaar", key: "framed") { value }\n    readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }\n    whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }\n    indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }\n    materialFinish: metafield(namespace: "phulhaar", key: "material_finish") { value }\n  }\n\n': {
     return: ArtistWorksQuery;
     variables: ArtistWorksQueryVariables;
   };
@@ -1490,7 +2445,7 @@ interface GeneratedQueryTypes {
     return: BlogsQuery;
     variables: BlogsQueryVariables;
   };
-  '#graphql\n  query ArtworkCollection(\n    $handle: String!\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int\n    $last: Int\n    $startCursor: String\n    $endCursor: String\n  ) @inContext(country: $country, language: $language) {\n    collection(handle: $handle) {\n      id\n      handle\n      title\n      description\n      products(first: $first, last: $last, before: $startCursor, after: $endCursor) {\n        nodes { ...ArtworkCard }\n        pageInfo { hasPreviousPage hasNextPage startCursor endCursor }\n      }\n    }\n  }\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n  }\n\n': {
+  '#graphql\n  query ArtworkCollection(\n    $handle: String!\n    $country: CountryCode\n    $language: LanguageCode\n    $first: Int\n    $last: Int\n    $startCursor: String\n    $endCursor: String\n  ) @inContext(country: $country, language: $language) {\n    collection(handle: $handle) {\n      id\n      handle\n      title\n      description\n      products(first: $first, last: $last, before: $startCursor, after: $endCursor) {\n        nodes { ...ArtworkCard }\n        pageInfo { hasPreviousPage hasNextPage startCursor endCursor }\n      }\n    }\n  }\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n          showFirstCollector: field(key: "show_first_collector") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n    surface: metafield(namespace: "phulhaar", key: "surface") {\n      reference {\n        ... on Metaobject { field(key: "name") { value } }\n      }\n    }\n    framed: metafield(namespace: "phulhaar", key: "framed") { value }\n    readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }\n    whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }\n    indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }\n    materialFinish: metafield(namespace: "phulhaar", key: "material_finish") { value }\n  }\n\n': {
     return: ArtworkCollectionQuery;
     variables: ArtworkCollectionQueryVariables;
   };
@@ -1510,15 +2465,15 @@ interface GeneratedQueryTypes {
     return: PoliciesQuery;
     variables: PoliciesQueryVariables;
   };
-  '#graphql\n  query Artwork(\n    $country: CountryCode\n    $handle: String!\n    $language: LanguageCode\n    $selectedOptions: [SelectedOptionInput!]!\n  ) @inContext(country: $country, language: $language) {\n    product(handle: $handle) {\n      id\n      title\n      vendor\n      handle\n      productType\n      descriptionHtml\n      description\n      encodedVariantExistence\n      encodedVariantAvailability\n      images(first: 8) {\n        nodes { id url altText width height }\n      }\n      options {\n        name\n        optionValues {\n          name\n          firstSelectableVariant { ...ArtworkVariant }\n          swatch { color image { previewImage { url } } }\n        }\n      }\n      selectedOrFirstAvailableVariant(selectedOptions: $selectedOptions, ignoreUnknownOptions: true, caseInsensitiveMatch: true) {\n        ...ArtworkVariant\n      }\n      adjacentVariants(selectedOptions: $selectedOptions) { ...ArtworkVariant }\n      seo { description title }\n      availability: metafield(namespace: "phulhaar", key: "availability") { value }\n      artist: metafield(namespace: "phulhaar", key: "artist") {\n        reference {\n          ... on Metaobject {\n            handle\n            displayName: field(key: "display_name") { value }\n          }\n        }\n      }\n      year: metafield(namespace: "phulhaar", key: "year") { value }\n      heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n      widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n      depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n      mediums: metafield(namespace: "phulhaar", key: "mediums") {\n        references(first: 5) { nodes { ... on Metaobject { field(key: "name") { value } } } }\n      }\n      traditions: metafield(namespace: "phulhaar", key: "traditions") {\n        references(first: 5) { nodes { ... on Metaobject { field(key: "name") { value } } } }\n      }\n      surface: metafield(namespace: "phulhaar", key: "surface") {\n        reference { ... on Metaobject { field(key: "name") { value } } }\n      }\n      artistNote: metafield(namespace: "phulhaar", key: "artist_note") { value }\n      signed: metafield(namespace: "phulhaar", key: "signed") { value }\n      framed: metafield(namespace: "phulhaar", key: "framed") { value }\n      frameDetails: metafield(namespace: "phulhaar", key: "frame_details") { value }\n      hasCertificate: metafield(namespace: "phulhaar", key: "has_certificate") { value }\n      shipsAs: metafield(namespace: "phulhaar", key: "ships_as") { value }\n    }\n  }\n  #graphql\n  fragment ArtworkVariant on ProductVariant {\n    availableForSale\n    compareAtPrice { amount currencyCode }\n    id\n    image { __typename id url altText width height }\n    price { amount currencyCode }\n    product { title handle }\n    selectedOptions { name value }\n    sku\n    title\n    unitPrice { amount currencyCode }\n  }\n\n': {
+  '#graphql\n  query Artwork(\n    $country: CountryCode\n    $handle: String!\n    $language: LanguageCode\n    $selectedOptions: [SelectedOptionInput!]!\n  ) @inContext(country: $country, language: $language) {\n    product(handle: $handle) {\n      id\n      title\n      vendor\n      handle\n      productType\n      descriptionHtml\n      description\n      encodedVariantExistence\n      encodedVariantAvailability\n      images(first: 8) {\n        nodes { id url altText width height }\n      }\n      options {\n        name\n        optionValues {\n          name\n          firstSelectableVariant { ...ArtworkVariant }\n          swatch { color image { previewImage { url } } }\n        }\n      }\n      selectedOrFirstAvailableVariant(selectedOptions: $selectedOptions, ignoreUnknownOptions: true, caseInsensitiveMatch: true) {\n        ...ArtworkVariant\n      }\n      adjacentVariants(selectedOptions: $selectedOptions) { ...ArtworkVariant }\n      seo { description title }\n      availability: metafield(namespace: "phulhaar", key: "availability") { value }\n      artist: metafield(namespace: "phulhaar", key: "artist") {\n        reference {\n          ... on Metaobject {\n            handle\n            displayName: field(key: "display_name") { value }\n          }\n        }\n      }\n      year: metafield(namespace: "phulhaar", key: "year") { value }\n      heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n      widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n      depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n      mediums: metafield(namespace: "phulhaar", key: "mediums") {\n        references(first: 5) { nodes { ... on Metaobject { field(key: "name") { value } } } }\n      }\n      traditions: metafield(namespace: "phulhaar", key: "traditions") {\n        references(first: 5) { nodes { ... on Metaobject { field(key: "name") { value } } } }\n      }\n      surface: metafield(namespace: "phulhaar", key: "surface") {\n        reference { ... on Metaobject { field(key: "name") { value } } }\n      }\n      artistNote: metafield(namespace: "phulhaar", key: "artist_note") { value }\n      signed: metafield(namespace: "phulhaar", key: "signed") { value }\n      framed: metafield(namespace: "phulhaar", key: "framed") { value }\n      frameDetails: metafield(namespace: "phulhaar", key: "frame_details") { value }\n      hasCertificate: metafield(namespace: "phulhaar", key: "has_certificate") { value }\n      shipsAs: metafield(namespace: "phulhaar", key: "ships_as") { value }\n      readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }\n      hanging: metafield(namespace: "phulhaar", key: "hanging") { value }\n      materialFinish: metafield(namespace: "phulhaar", key: "material_finish") { value }\n      base: metafield(namespace: "phulhaar", key: "base") { value }\n      whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }\n      indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }\n      care: metafield(namespace: "phulhaar", key: "care") { value }\n      packing: metafield(namespace: "phulhaar", key: "packing") { value }\n      mediumLine: metafield(namespace: "phulhaar", key: "medium_line") { value }\n      gstRate: metafield(namespace: "phulhaar", key: "gst_rate") { value }\n      artworkCategory: metafield(namespace: "phulhaar", key: "category") {\n        reference {\n          ... on Metaobject {\n            name: field(key: "name") { value }\n            gstRate: field(key: "gst_rate") { value }\n          }\n        }\n      }\n      framingAvailable: metafield(namespace: "phulhaar", key: "framing_available") { value }\n      frameOverride: metafield(namespace: "phulhaar", key: "frame_override") {\n        references(first: 10) { nodes { ...FrameFields } }\n      }\n      frameSet: metafield(namespace: "phulhaar", key: "frame_set") {\n        reference {\n          ... on Metaobject {\n            name: field(key: "name") { value }\n            frames: field(key: "frames") {\n              references(first: 10) { nodes { ...FrameFields } }\n            }\n          }\n        }\n      }\n    }\n  }\n  #graphql\n  fragment ArtworkVariant on ProductVariant {\n    availableForSale\n    compareAtPrice { amount currencyCode }\n    id\n    image { __typename id url altText width height }\n    price { amount currencyCode }\n    product { title handle }\n    selectedOptions { name value }\n    sku\n    title\n    weight\n    weightUnit\n    unitPrice { amount currencyCode }\n  }\n\n  #graphql\n  fragment FrameFields on Metaobject {\n    handle\n    styleName: field(key: "style_name") { value }\n    material: field(key: "material") { value }\n    swatchColour: field(key: "swatch_colour") { value }\n    mouldingWidth: field(key: "moulding_width") { value }\n    price: field(key: "price") { value }\n    cornerPhoto: field(key: "corner_photo") {\n      reference {\n        ... on MediaImage { image { url altText } }\n      }\n    }\n  }\n\n': {
     return: ArtworkQuery;
     variables: ArtworkQueryVariables;
   };
-  '#graphql\n  query RelatedArtworks($country: CountryCode, $language: LanguageCode, $query: String, $first: Int!)\n  @inContext(country: $country, language: $language) {\n    products(first: $first, query: $query, sortKey: BEST_SELLING) {\n      nodes { ...ArtworkCard }\n    }\n  }\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n  }\n\n': {
+  '#graphql\n  query RelatedArtworks($country: CountryCode, $language: LanguageCode, $query: String, $first: Int!)\n  @inContext(country: $country, language: $language) {\n    products(first: $first, query: $query, sortKey: BEST_SELLING) {\n      nodes { ...ArtworkCard }\n    }\n  }\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n          showFirstCollector: field(key: "show_first_collector") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n    surface: metafield(namespace: "phulhaar", key: "surface") {\n      reference {\n        ... on Metaobject { field(key: "name") { value } }\n      }\n    }\n    framed: metafield(namespace: "phulhaar", key: "framed") { value }\n    readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }\n    whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }\n    indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }\n    materialFinish: metafield(namespace: "phulhaar", key: "material_finish") { value }\n  }\n\n': {
     return: RelatedArtworksQuery;
     variables: RelatedArtworksQueryVariables;
   };
-  '#graphql\n  query StudioWorks($country: CountryCode, $language: LanguageCode, $query: String)\n  @inContext(country: $country, language: $language) {\n    products(first: 100, query: $query, sortKey: CREATED_AT, reverse: true) {\n      nodes { ...ArtworkCard }\n    }\n  }\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n  }\n\n': {
+  '#graphql\n  query StudioWorks($country: CountryCode, $language: LanguageCode, $query: String)\n  @inContext(country: $country, language: $language) {\n    products(first: 100, query: $query, sortKey: CREATED_AT, reverse: true) {\n      nodes { ...ArtworkCard }\n    }\n  }\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n          showFirstCollector: field(key: "show_first_collector") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n    surface: metafield(namespace: "phulhaar", key: "surface") {\n      reference {\n        ... on Metaobject { field(key: "name") { value } }\n      }\n    }\n    framed: metafield(namespace: "phulhaar", key: "framed") { value }\n    readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }\n    whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }\n    indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }\n    materialFinish: metafield(namespace: "phulhaar", key: "material_finish") { value }\n  }\n\n': {
     return: StudioWorksQuery;
     variables: StudioWorksQueryVariables;
   };

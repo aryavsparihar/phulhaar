@@ -15,6 +15,8 @@ import {ArtworkGrid} from '~/components/ArtworkCard';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {
   isArtwork,
+  listOf,
+  WEIGHT_UNITS,
   ARTWORK_CARD_FRAGMENT,
   artistOf,
   belongsTo,
@@ -25,9 +27,14 @@ import {
   numberOf,
   type ArtworkCardData,
 } from '~/lib/catalogue';
+import {FrameChooser, PriceBreakdown} from '~/components/PriceBreakdown';
+import {chosenFrame, framesFor} from '~/lib/frames';
+import {resolveGstRate} from '~/lib/pricing';
 import {parseEnv} from '~/lib/env.server';
 import {
   artworkJsonLd,
+  detailRows,
+  viewLabels,
   enquiryMailto,
   jsonForScript,
   type ArtworkFacts,
@@ -130,9 +137,26 @@ export default function Artwork() {
   const closeLightbox = useCallback(() => setLightbox(null), []);
   const closeRoom = useCallback(() => setRoom(false), []);
   const image = images[current] ?? selectedVariant?.image;
+  const viewNames = viewLabels(product.productType, images);
 
   const artist = artistOf(product);
   const dimensions = dimensionsOf(product);
+
+  /*
+   * Framing and GST (founder's ticket). The frames come from the work's own list or from the set
+   * it points at; the rate comes from the work, or from its category when the work has none, so
+   * "paintings are 5%" is typed once rather than onto every painting.
+   */
+  const frames = framesFor(product);
+  const [frameId, setFrameId] = useState('none');
+  const frame = chosenFrame(frames, frameId);
+  const gstRate = resolveGstRate(
+    product.gstRate?.value,
+    product.artworkCategory?.reference &&
+      'gstRate' in product.artworkCategory.reference
+      ? product.artworkCategory.reference.gstRate?.value
+      : null,
+  );
   const mediums = namesOf(product.mediums);
   const traditions = namesOf(product.traditions);
   const surface =
@@ -164,6 +188,8 @@ export default function Artwork() {
     images: images.map((img) => img.url),
     price: selectedVariant?.price ?? null,
     state,
+    sku: selectedVariant?.sku ?? null,
+    kind: product.productType || null,
   };
   const enquiry = enquiryMailto(enquiryEmail, facts);
   const recent = useMemo(
@@ -176,26 +202,44 @@ export default function Artwork() {
     [product.handle, product.title, artist.name, images],
   );
 
-  const details: Array<[string, string | null | undefined]> = [
-    ['Artist', artist.name],
-    ['Year', product.year?.value],
-    ['Medium', mediums.join(', ') || product.productType],
-    ['Surface', surface],
-    ['Tradition', traditions.join(', ')],
-    ['Size', dimensions],
-    ['Signed', boolean(product.signed?.value, 'Signed by the artist')],
-    [
-      'Framed',
+  /*
+   * The details switch on the kind of work. A sculpture has no surface it was painted on, no
+   * framing and nothing to hang, and it does have a weight, a base and somewhere it sits
+   * (brief 4.7). Listing a blank "Framed" row against a brass vessel is not neutral: it suggests
+   * the gallery does not know what it is selling.
+   */
+  const weightLabel =
+    selectedVariant?.weight && selectedVariant.weight > 0
+      ? `${selectedVariant.weight} ${WEIGHT_UNITS[selectedVariant.weightUnit ?? 'KILOGRAMS'] ?? ''}`.trim()
+      : null;
+
+  const details = detailRows(product.productType, {
+    artist: artist.name,
+    year: product.year?.value,
+    medium: mediums.join(', ') || product.productType,
+    mediumLine: product.mediumLine?.value,
+    surface,
+    tradition: traditions.join(', '),
+    size: dimensions,
+    weight: weightLabel,
+    signed: boolean(product.signed?.value, 'Signed by the artist'),
+    hanging: product.hanging?.value,
+    framed:
       product.framed?.value === 'true'
         ? product.frameDetails?.value || 'Framed'
         : boolean(product.framed?.value, null, 'Unframed'),
-    ],
-    [
-      'Certificate',
-      boolean(product.hasCertificate?.value, 'Certificate of authenticity'),
-    ],
-    ['Ships as', product.shipsAs?.value],
-  ];
+    certificate: boolean(
+      product.hasCertificate?.value,
+      'Certificate of authenticity',
+    ),
+    shipsAs: product.shipsAs?.value,
+    materialFinish: product.materialFinish?.value,
+    base: product.base?.value,
+    whereItSits: listOf(product.whereItSits).join(', '),
+    indoorsOutdoors: listOf(product.indoorsOutdoors).join(', '),
+    care: product.care?.value,
+    packing: product.packing?.value,
+  });
 
   return (
     <div className="wrap">
@@ -244,7 +288,11 @@ export default function Artwork() {
                   key={thumb.id}
                   type="button"
                   aria-current={index === current}
-                  aria-label={`View image ${index + 1}`}
+                  /*
+                   * Named, not numbered. "View image 3" tells somebody who cannot see the
+                   * thumbnails nothing; "The back" tells them what they would be looking at.
+                   */
+                  aria-label={viewNames[index]}
                   onClick={() => setCurrent(index)}
                 >
                   <Image
@@ -254,6 +302,7 @@ export default function Artwork() {
                     height={72}
                     crop="center"
                   />
+                  <span>{viewNames[index]}</span>
                 </button>
               ))}
             </div>
@@ -293,9 +342,25 @@ export default function Artwork() {
           </p>
           <hr className="gold-rule" />
 
+          {/*
+           * A frame is only worth choosing on a work that can still be bought. On a sold work
+           * the chooser would be a question about something nobody can have.
+           */}
+          {buyable ? (
+            <FrameChooser
+              chosen={frameId}
+              frames={frames}
+              onChoose={setFrameId}
+            />
+          ) : null}
+
           <div className="artwork-price">
             {buyable ? (
-              <Money data={selectedVariant.price} withoutTrailingZeros />
+              <PriceBreakdown
+                frame={frame}
+                gstRate={gstRate}
+                price={selectedVariant.price}
+              />
             ) : (
               <span className={`art-card-state art-card-${state}`}>
                 {state === 'available'
@@ -318,14 +383,13 @@ export default function Artwork() {
           </div>
 
           <dl className="details">
-            {details
-              .filter(([, value]) => !!value)
-              .map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
+            {/* detailRows has already dropped anything empty. */}
+            {details.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
           </dl>
 
           {product.artistNote?.value ? (
@@ -445,7 +509,31 @@ const VARIANT_FRAGMENT = `#graphql
     selectedOptions { name value }
     sku
     title
+    weight
+    weightUnit
     unitPrice { amount currencyCode }
+  }
+` as const;
+
+/*
+ * The frame GraphQL lives here rather than beside `framesFor` in app/lib/frames.ts, because the
+ * Shopify codegen only resolves a `${...}` interpolation that is declared in the same file as the
+ * query. Imported, it fails with "Variable FRAME_FIELDS not found". The logic stays in frames.ts;
+ * only the query text had to move.
+ */
+const FRAME_FIELDS = `#graphql
+  fragment FrameFields on Metaobject {
+    handle
+    styleName: field(key: "style_name") { value }
+    material: field(key: "material") { value }
+    swatchColour: field(key: "swatch_colour") { value }
+    mouldingWidth: field(key: "moulding_width") { value }
+    price: field(key: "price") { value }
+    cornerPhoto: field(key: "corner_photo") {
+      reference {
+        ... on MediaImage { image { url altText } }
+      }
+    }
   }
 ` as const;
 
@@ -510,9 +598,42 @@ const ARTWORK_QUERY = `#graphql
       frameDetails: metafield(namespace: "phulhaar", key: "frame_details") { value }
       hasCertificate: metafield(namespace: "phulhaar", key: "has_certificate") { value }
       shipsAs: metafield(namespace: "phulhaar", key: "ships_as") { value }
+      readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }
+      hanging: metafield(namespace: "phulhaar", key: "hanging") { value }
+      materialFinish: metafield(namespace: "phulhaar", key: "material_finish") { value }
+      base: metafield(namespace: "phulhaar", key: "base") { value }
+      whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }
+      indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }
+      care: metafield(namespace: "phulhaar", key: "care") { value }
+      packing: metafield(namespace: "phulhaar", key: "packing") { value }
+      mediumLine: metafield(namespace: "phulhaar", key: "medium_line") { value }
+      gstRate: metafield(namespace: "phulhaar", key: "gst_rate") { value }
+      artworkCategory: metafield(namespace: "phulhaar", key: "category") {
+        reference {
+          ... on Metaobject {
+            name: field(key: "name") { value }
+            gstRate: field(key: "gst_rate") { value }
+          }
+        }
+      }
+      framingAvailable: metafield(namespace: "phulhaar", key: "framing_available") { value }
+      frameOverride: metafield(namespace: "phulhaar", key: "frame_override") {
+        references(first: 10) { nodes { ...FrameFields } }
+      }
+      frameSet: metafield(namespace: "phulhaar", key: "frame_set") {
+        reference {
+          ... on Metaobject {
+            name: field(key: "name") { value }
+            frames: field(key: "frames") {
+              references(first: 10) { nodes { ...FrameFields } }
+            }
+          }
+        }
+      }
     }
   }
   ${VARIANT_FRAGMENT}
+  ${FRAME_FIELDS}
 ` as const;
 
 const RELATED_QUERY = `#graphql

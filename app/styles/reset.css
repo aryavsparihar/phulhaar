@@ -96,11 +96,14 @@ fieldset {
   padding: 1rem;
 }
 
+/*
+ * No width here. Hydrogen's skeleton capped every form at 400px above 768px, which suits a login
+ * box and nothing else: the Help centre's request, the commission card and the admin's editors
+ * are all wider than that, and each was silently squeezed into a column a third of its grid area.
+ * A form is as wide as the layout that holds it, so the layout decides.
+ */
 form {
   max-width: 100%;
-  @media (min-width: 768px) {
-    max-width: 400px;
-  }
 }
 
 input {

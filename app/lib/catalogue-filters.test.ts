@@ -1,6 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {
   activeFilters,
+  kindHandle,
+  firstCollectorArtists,
   saleStateOf,
   stockFor,
   catalogueEntry,
@@ -13,6 +15,7 @@ import {
   sortCatalogue,
   type ArtworkCardData,
 } from '~/lib/catalogue';
+import {KINDS} from '~/lib/navigation';
 
 let rank = 0;
 function work(
@@ -92,17 +95,24 @@ describe('parseCatalogueFilters', () => {
   it('reads every filter and ignores what it does not recognise', () => {
     const filters = parseCatalogueFilters(
       new URLSearchParams(
-        'available=1&size=large&orientation=square&medium=Acrylic&tradition=Gond&tag=Peacock',
+        'available=1&kind=paintings&size=large&orientation=square&medium=Acrylic&tradition=Gond&tag=Peacock',
       ),
     );
     expect(filters).toEqual({
       tag: 'Peacock',
       available: true,
+      kind: 'paintings',
+      firstCollector: false,
       size: 'large',
       orientation: 'square',
       medium: 'Acrylic',
+      surface: '',
       tradition: 'Gond',
       colour: '',
+      framed: null,
+      readyToHang: null,
+      whereItSits: '',
+      indoorsOutdoors: '',
     });
     expect(
       parseCatalogueFilters(
@@ -358,5 +368,72 @@ describe('stockFor', () => {
     expect(
       stockFor({rarity: 'limited_edition', availability: 'sold'}),
     ).toBeNull();
+  });
+});
+
+describe('kindHandle', () => {
+  it('reduces a product type and a URL slug to the same thing', () => {
+    // The header links to /collections/textile-craft while the product type reads
+    // "Textile & craft". If these two ever stop meeting, that whole kind shows nothing.
+    expect(kindHandle('Textile & craft')).toBe('textile-craft');
+    expect(kindHandle('textile-craft')).toBe('textile-craft');
+    expect(kindHandle('Painting')).toBe('painting');
+  });
+
+  it('matches every kind in the header against its product type', () => {
+    for (const kind of KINDS) {
+      expect(kindHandle(kind.productType), kind.label).toBe(
+        kindHandle(kind.slug.replace(/s$/, '')),
+      );
+    }
+  });
+});
+
+describe('firstCollectorArtists', () => {
+  const entry = (
+    artistHandle: string | null,
+    artistConsented: boolean,
+    available: boolean,
+  ) => ({artistHandle, artistConsented, available}) as never;
+
+  it('includes an artist all of whose works are still here', () => {
+    const artists = firstCollectorArtists([
+      entry('sita-devi', true, true),
+      entry('sita-devi', true, true),
+    ]);
+    expect([...artists]).toEqual(['sita-devi']);
+  });
+
+  it('drops an artist the moment one work has gone', () => {
+    const artists = firstCollectorArtists([
+      entry('sita-devi', true, true),
+      entry('sita-devi', true, false),
+    ]);
+    expect(artists.size).toBe(0);
+  });
+
+  it('never includes an artist who has not agreed to it', () => {
+    // The band says something about an artist's sales, so consent gates it absolutely.
+    const artists = firstCollectorArtists([
+      entry('ramesh', false, true),
+      entry('ramesh', false, true),
+    ]);
+    expect(artists.size).toBe(0);
+  });
+
+  it('keeps artists apart, so one seller does not clear the rest', () => {
+    const artists = firstCollectorArtists([
+      entry('sita-devi', true, false),
+      entry('ramesh', true, true),
+    ]);
+    expect([...artists]).toEqual(['ramesh']);
+  });
+
+  it('ignores works with no artist rather than grouping them together', () => {
+    const artists = firstCollectorArtists([
+      entry(null, true, true),
+      entry(null, true, false),
+    ]);
+    expect(artists.size).toBe(0);
   });
 });

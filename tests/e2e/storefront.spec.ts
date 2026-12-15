@@ -287,3 +287,364 @@ test('Release 1 sells by enquiry: no cart in the header or footer', async ({
   await expect(page.locator('header a[href="/cart"]')).toHaveCount(0);
   await expect(page.locator('footer a[href="/cart"]')).toHaveCount(0);
 });
+
+/* ---------------------------------------------------------------------------
+ * The garland, the pages it points at, and the map (ticket #18)
+ * ------------------------------------------------------------------------ */
+
+for (const path of [
+  '/traditions',
+  '/garlands',
+  '/garland',
+  '/verify',
+  '/trade',
+  '/guides',
+  '/help',
+  '/commissions',
+  '/find',
+  '/cookies',
+]) {
+  test(`${path} is served`, async ({page}) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('h1')).toBeVisible();
+  });
+}
+
+test('every name in the garland leads somewhere real', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/');
+  const links = page.locator('.gn-row a.gn-name');
+  await expect(links).toHaveCount(8);
+
+  // A dead link in the header is the most visible kind there is, so each is actually fetched.
+  for (const href of await links.evaluateAll((all) =>
+    all.map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? ''),
+  )) {
+    const response = await request.get(href);
+    expect(response.status(), `${href} should not be a dead link`).toBeLessThan(
+      400,
+    );
+  }
+});
+
+test('the four kinds open a dropdown, and the other four do not', async ({
+  page,
+}) => {
+  await page.goto('/');
+  // The panel opens from a React handler, so wait until the page is interactive.
+  await page.waitForLoadState('networkidle');
+  const names = page.locator('.gn-row a.gn-name');
+
+  // Focus opens the panel, which is also how the keyboard reaches it.
+  await names.first().focus();
+  await expect(names.first()).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.gn-menu.is-open')).toBeVisible();
+
+  // Traditions is the fifth name and is a plain link.
+  await expect(names.nth(4)).not.toHaveAttribute('aria-expanded', 'true');
+});
+
+test('the Paintings dropdown carries the columns the brief lists', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.locator('.gn-row a.gn-name').first().focus();
+
+  const panel = page.locator('.gn-menu.is-open');
+  for (const heading of ['Traditions', 'Medium', 'Mood', 'Ways in']) {
+    await expect(panel.getByText(heading, {exact: true})).toBeVisible();
+  }
+  await expect(panel.getByRole('link', {name: 'Madhubani'})).toHaveAttribute(
+    'href',
+    '/collections/paintings?tradition=madhubani',
+  );
+});
+
+test('the map draws every tradition as a labelled button', async ({page}) => {
+  await page.goto('/traditions');
+  const flowers = page.locator('.map-flower');
+  await expect(flowers).toHaveCount(27);
+
+  // Each must say what it is and how many works come from there, for a screen reader.
+  await expect(flowers.first()).toHaveAttribute('aria-label', /, \d+ works?$/);
+});
+
+test('choosing two places strings a garland between them', async ({page}) => {
+  await page.goto('/traditions');
+  await expect(page.locator('.map-garland')).toHaveCount(0);
+
+  await page.locator('.map-flower').nth(1).click();
+  await page.locator('.map-flower').nth(10).click();
+
+  await expect(page.locator('.map-garland')).toBeVisible();
+  // One bead per chosen place.
+  await expect(page.locator('.map-garland circle')).toHaveCount(2);
+  await expect(page.getByText('2 places chosen')).toBeVisible();
+});
+
+test('the map keeps the credit its licences require', async ({page}) => {
+  await page.goto('/traditions');
+  const credit = page.locator('.map-credit');
+  await expect(credit).toContainText('Survey of India');
+  await expect(credit).toContainText('CC BY-SA 2.5');
+  await expect(credit).not.toContainText('MIT');
+});
+
+test('the Help centre refuses an empty request, in its own words', async ({
+  page,
+}) => {
+  await page.goto('/help');
+  await page.getByRole('button', {name: 'Send request'}).click();
+
+  const alert = page.getByRole('alert');
+  await expect(alert).toContainText('Please add your full name.');
+  await expect(alert).toContainText(
+    'Please add an email address we can write back to.',
+  );
+});
+
+test('a Help request comes back with a ticket number that reads cleanly', async ({
+  page,
+}) => {
+  await page.goto('/help');
+  // Scoped to the request form: "Letters from the gallery" sits on every page and has an email
+  // field of its own, so an unscoped label matches two things.
+  const form = page.locator('.help-form');
+  await form.getByLabel('Full name').fill('Ananya Sharma');
+  await form.getByLabel('Email address').fill('ananya@example.com');
+  await form
+    .getByLabel('Your request')
+    .fill('The frame arrived chipped at one corner.');
+  await form.getByRole('button', {name: 'Send request'}).click();
+
+  await expect(page.getByText('Thank you, Ananya')).toBeVisible();
+
+  const ticket = await page.locator('.help-ticket').textContent();
+  expect(ticket).toMatch(/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/);
+  // The characters people confuse are never issued.
+  expect(ticket).not.toMatch(/[OIL01]/);
+});
+
+test('Verify reads a SKU and says plainly what it cannot answer yet', async ({
+  page,
+}) => {
+  await page.goto('/verify');
+  await page.getByLabel('Look up any work by its SKU').fill('phu-ac-sr-4k7px');
+  await page.getByRole('button', {name: 'Check this work'}).click();
+
+  await expect(
+    page.getByRole('heading', {name: 'PHU-AC-SR-4K7PX'}),
+  ).toBeVisible();
+  await expect(page.getByText('Acrylic on canvas')).toBeVisible();
+  await expect(
+    page.getByText('The record itself is not available yet.'),
+  ).toBeVisible();
+});
+
+test('Verify refuses something that is not a SKU', async ({page}) => {
+  await page.goto('/verify');
+  await page.getByLabel('Look up any work by its SKU').fill('hello');
+  await page.getByRole('button', {name: 'Check this work'}).click();
+
+  await expect(page.getByRole('alert')).toContainText('not a Phulhaar SKU');
+});
+
+test('the cm and in switch changes measurements across the page', async ({
+  page,
+}) => {
+  await page.goto('/find?mode=wall');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('tab', {name: 'Fits a wall'}).click();
+  await page.getByLabel(/How wide is the/).fill('180');
+
+  await expect(page.getByText('119 cm')).toBeVisible();
+
+  // The switch lives in the footer and must reach the whole page. The wall is still 180 cm
+  // wide after it is flipped: only how the number reads changes.
+  await page
+    .getByRole('group', {name: 'Measurements'})
+    .getByRole('button', {name: 'in'})
+    .click();
+  await expect(page.getByText('46.9 in')).toBeVisible();
+  await expect(page.getByLabel(/How wide is the/)).toHaveValue('70.9');
+});
+
+test('llms.txt describes the gallery for the tools that read it', async ({
+  request,
+}) => {
+  const response = await request.get('/llms.txt');
+  expect(response.status()).toBe(200);
+
+  const body = await response.text();
+  expect(body).toContain('# Phulhaar Gallery');
+  expect(body).toContain('/verify');
+  // It must never promise prints or editions, which Phulhaar does not sell.
+  expect(body).toContain('one-of-a-kind');
+});
+
+/* ---------------------------------------------------------------------------
+ * The sculpture view (ticket #18, section 4.3)
+ * ------------------------------------------------------------------------ */
+
+test('the sculpture view swaps Medium for Material and offers its own two groups', async ({
+  page,
+}) => {
+  await page.goto('/collections/all?kind=sculpture');
+
+  await expect(page.getByLabel('Material')).toBeVisible();
+  await expect(page.getByLabel('Where it sits')).toBeVisible();
+  await expect(page.getByLabel('Indoors or out')).toBeVisible();
+
+  // A terracotta pot has no orientation on a wall.
+  await expect(page.getByLabel('Orientation')).toHaveCount(0);
+});
+
+test('every other kind keeps Medium and Orientation, and never sees the sculpture groups', async ({
+  page,
+}) => {
+  await page.goto('/collections/all?kind=paintings');
+
+  await expect(page.getByLabel('Medium')).toBeVisible();
+  await expect(page.getByLabel('Orientation')).toBeVisible();
+  await expect(page.getByLabel('Where it sits')).toHaveCount(0);
+});
+
+test('a filter the kind cannot describe is dropped rather than emptying the gallery', async ({
+  page,
+}) => {
+  // Arriving at sculpture while still holding an orientation would otherwise show nothing, with
+  // no sign of why: the sidebar does not even offer the filter that is emptying it.
+  const response = await page.goto(
+    '/collections/all?kind=sculpture&orientation=portrait&sits=Floor',
+  );
+  expect(response?.status()).toBe(200);
+
+  const pills = page.getByRole('list', {name: 'Filters in use'});
+  await expect(pills.getByText('Portrait')).toHaveCount(0);
+});
+
+test('the top line and footer render their shipped wording when the admin is empty', async ({
+  page,
+}) => {
+  // mock.shop has none of the metaobjects, which is the state of any new store. Every line must
+  // still be there: a footer of blanks is worse than one nobody has edited yet.
+  await page.goto('/');
+
+  // The long sentence is swapped for a shorter one on a phone, so it is present rather than
+  // visible at every width; the short one is what shows there.
+  await expect(page.locator('.topline-long')).toHaveText(
+    'Every work is an original, with a record you can verify',
+  );
+  await expect(page.locator('.topline-short')).toHaveText(
+    'Every work is a verifiable original',
+  );
+  await expect(page.locator('a.topline')).toHaveAttribute('href', '/verify');
+  await expect(
+    page.getByText('Every artist, a flower. The gallery, the thread.'),
+  ).toBeVisible();
+  await expect(page.getByText('A venture of PAT & J.K. Co.')).toBeVisible();
+  await expect(page.getByText('Kathua, Jammu & Kashmir')).toBeVisible();
+  await expect(page.getByText('Originals only')).toBeVisible();
+});
+
+test('the welcome card asks for no tick box, but the letters band does', async ({
+  page,
+}) => {
+  // The brief gives the two places different wordings (4.1 and 4.2), and the close-up confirms
+  // it: the card carries a plain unsubscribe line where the band carries an explicit agreement.
+  await page.goto('/');
+  await page.evaluate(() => {
+    try {
+      localStorage.removeItem('phWelcomeSeen');
+    } catch {
+      /* private browsing: the card simply will not show, and the band is still checked below */
+    }
+  });
+  await page.reload();
+
+  const card = page.locator('dialog.welcome');
+  await expect(card).toBeVisible({timeout: 15000});
+  await expect(
+    card.getByText('You can unsubscribe whenever you like.'),
+  ).toBeVisible();
+  await expect(card.locator('input[type=checkbox]')).toHaveCount(0);
+
+  await card.getByRole('button', {name: 'Not now'}).click();
+  await expect(card).toBeHidden();
+
+  const band = page.locator('.letters-form');
+  await expect(
+    band.getByText(
+      'I agree to receive emails from Phulhaar. I can unsubscribe at any time.',
+    ),
+  ).toBeVisible();
+});
+
+test('Find a work says what it read, and what it did not', async ({page}) => {
+  await page.goto('/find');
+  // The reading is worked out in the browser, so wait until the page is interactive.
+  await page.waitForLoadState('networkidle');
+  await page
+    .getByRole('button', {name: 'The blue one with the peacock'})
+    .click();
+
+  const chips = page.locator('.find-read-chips li');
+  await expect(chips.filter({hasText: 'Indigo'})).toBeVisible();
+  await expect(chips.filter({hasText: 'Birds and creatures'})).toBeVisible();
+
+  // The blanks are the useful part: they tell the visitor what else they could say.
+  await expect(chips.filter({hasText: 'Room'})).toContainText('not given');
+});
+
+test('Find a work reads Hinglish, which half the buyers will type', async ({
+  page,
+}) => {
+  await page.goto('/find');
+  await page.waitForLoadState('networkidle');
+  await page.getByLabel(/What should it feel like/).fill('barsaat ki shaam');
+
+  await expect(page.locator('.find-read-chips')).toContainText('Varsha');
+});
+
+test('the gallery offers the four kinds with a count on each', async ({
+  page,
+}) => {
+  await page.goto('/collections/all');
+
+  const tabs = page.getByRole('navigation', {name: 'Kinds of work'});
+  await expect(tabs.getByRole('link', {name: /^All works/})).toBeVisible();
+
+  for (const kind of [
+    'Paintings',
+    'Drawings',
+    'Sculpture',
+    'Textile & craft',
+  ]) {
+    // Substring rather than a regex built from the label: each tab reads "Paintings 0", so an
+    // exact match would never hit, and a hand-built regex would need every label escaped.
+    await expect(tabs.getByRole('link', {name: kind})).toBeVisible();
+  }
+});
+
+test('choosing a kind marks it, and keeps the filters that still apply', async ({
+  page,
+}) => {
+  await page.goto('/collections/all?kind=sculpture&sits=Floor');
+
+  const tabs = page.getByRole('navigation', {name: 'Kinds of work'});
+  await expect(tabs.getByRole('link', {name: /^Sculpture/})).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+
+  // Moving to Paintings must drop the sculpture-only filter from the link itself.
+  const toPaintings = await tabs
+    .getByRole('link', {name: /^Paintings/})
+    .getAttribute('href');
+  expect(toPaintings).not.toContain('sits=');
+  expect(toPaintings).toContain('kind=paintings');
+});

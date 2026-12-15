@@ -53,6 +53,9 @@ store's schema, and deploying.
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | [docs/DECISIONS.md](docs/DECISIONS.md)                     | What we build on, what it costs, what the alternatives were — with everything checked against Shopify's own documentation |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)               | How it fits together                                                                                                      |
+| [docs/DEPLOY.md](docs/DEPLOY.md)                           | How the site reaches Shopify, and why the password page is not the thing to remove                                        |
+| [docs/GST.md](docs/GST.md)                                 | Setting the GST rate and the frame options for a work, and the one tax setting to check                                   |
+| [docs/ADMIN-GUIDE.md](docs/ADMIN-GUIDE.md)                 | Where each part of the site is edited in Shopify, field by field                                                          |
 | [docs/DATA-MODEL.md](docs/DATA-MODEL.md)                   | Every field, its type, who may change it, where it shows                                                                  |
 | [docs/PJK-INTEGRATION.md](docs/PJK-INTEGRATION.md)         | The contract with PJK for artist sign-in and payouts                                                                      |
 | [docs/SETUP.md](docs/SETUP.md)                             | Local development, step by step                                                                                           |
@@ -63,20 +66,39 @@ store's schema, and deploying.
 
 ## Commands
 
-|                                                |                                               |
-| ---------------------------------------------- | --------------------------------------------- |
-| `pnpm dev`                                     | The site, on port 3000                        |
-| `pnpm build`                                   | A production build                            |
-| `pnpm lint` · `pnpm typecheck` · `pnpm format` | The usual                                     |
-| `pnpm test`                                    | Unit tests                                    |
-| `pnpm test:e2e`                                | Browser tests (needs `pnpm mock:pjk`)         |
-| `pnpm check:env`                               | That every environment variable is documented |
-| `pnpm mock:pjk`                                | The stand-in for PJK's sign-in endpoints      |
-| `pnpm shopify:setup --dry-run`                 | What the store schema script would do         |
-| `pnpm shopify:setup`                           | Apply the store schema                        |
+|                                                |                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------- |
+| `pnpm dev`                                     | The site, on port 3000                                                    |
+| `pnpm build`                                   | A production build                                                        |
+| `pnpm lint` · `pnpm typecheck` · `pnpm format` | The usual                                                                 |
+| `pnpm test`                                    | Unit tests                                                                |
+| `pnpm test:e2e`                                | Browser tests (needs `pnpm mock:pjk`)                                     |
+| `pnpm check:env`                               | That every environment variable is documented                             |
+| `pnpm mock:pjk`                                | The stand-in for PJK's sign-in endpoints                                  |
+| `pnpm check`                                   | Everything CI runs, in one command. Run this before every commit          |
+| `pnpm pre-launch`                              | The hand-over checks a machine can make, and a list of the ones it cannot |
+| `pnpm shopify:setup --dry-run`                 | What the store schema script would do                                     |
+| `pnpm shopify:setup`                           | Apply the store schema                                                    |
 
 Everything above runs with no credentials. The storefront builds against `mock.shop` and the
 browser tests run against that and the mock PJK, so the whole suite passes on a fresh clone.
+
+## Two console errors you will see locally, and should
+
+Running against mock.shop, every page logs these two:
+
+```
+Error initializing PerfKit: Either `themeInstanceId` or `storefrontId` must be defined
+[h2:error:ShopifyAnalytics] Unable to send Shopify analytics: Missing shop.hydrogenSubchannelId
+```
+
+Both are Shopify's own analytics saying there is no real storefront behind them,
+which is true: `PUBLIC_STOREFRONT_ID` is empty until there is a development
+store. They go when the store exists. Nothing is put in those variables to
+quieten them, because a made-up storefront id would send this shop's numbers
+somewhere, and a quiet console is not worth that.
+
+Anything else in the console is worth looking at.
 
 ## Working on this
 

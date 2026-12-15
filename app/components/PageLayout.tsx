@@ -6,11 +6,21 @@ import {Footer} from '~/components/Footer';
 import {Header, HeaderMenu} from '~/components/Header';
 import {CartMain} from '~/components/CartMain';
 import {SearchPanel} from '~/components/SearchPanel';
+import {UnitProvider} from '~/components/Units';
+import {Letters} from '~/components/Letters';
+import type {Unit} from '~/lib/measure';
+import type {SiteContent} from '~/lib/site-content.server';
+import type {SocialLink} from '~/lib/lists.server';
+import type {NewestByKind} from '~/lib/newest.server';
 
 interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
   enquiryEmail: string;
   announcement: string | null;
+  unit: Unit;
+  site: SiteContent;
+  social: SocialLink[];
+  newest: NewestByKind;
   children?: React.ReactNode;
 }
 
@@ -19,6 +29,10 @@ export function PageLayout({
   children = null,
   enquiryEmail,
   announcement,
+  unit,
+  site,
+  social,
+  newest,
 }: PageLayoutProps) {
   // The admin is a workspace, not a page of the shop: no shop header, footer or cart.
   const {pathname} = useLocation();
@@ -26,16 +40,29 @@ export function PageLayout({
     return <main className="admin-shell">{children}</main>;
   }
   return (
-    <Aside.Provider>
-      <CartAside cart={cart} />
-      <SearchAside />
-      <Aside type="mobile" heading="Menu">
-        <HeaderMenu viewport="mobile" />
-      </Aside>
-      <Header cart={cart} announcement={announcement} />
-      <main>{children}</main>
-      <Footer enquiryEmail={enquiryEmail} />
-    </Aside.Provider>
+    <UnitProvider initial={unit}>
+      <Aside.Provider>
+        <CartAside cart={cart} />
+        <SearchAside />
+        <Aside type="mobile" heading="Menu">
+          <HeaderMenu viewport="mobile" />
+        </Aside>
+        <Header
+          cart={cart}
+          announcement={announcement}
+          topLine={site.topLine}
+          newest={newest}
+        />
+        <main id="content">{children}</main>
+        {/* The last band before the footer, on every page (brief 4.1). */}
+        <Letters />
+        <Footer
+          enquiryEmail={enquiryEmail}
+          settings={site.footer}
+          social={social}
+        />
+      </Aside.Provider>
+    </UnitProvider>
   );
 }
 

@@ -1,0 +1,220 @@
+# Putting the site on Shopify
+
+## The short version: it is already deploying
+
+Nothing needs setting up. The Hydrogen storefront exists in the admin, the
+GitHub workflow is wired to it, and **every push to any branch is already built
+and published to Oxygen**.
+
+That is the check called "Storefront 1000184816" on each pull request. It is not
+a test. It is the deployment.
+
+The workflow is `.github/workflows/oxygen-deployment-1000184816.yml`, and the
+whole of it is:
+
+```
+pnpm exec shopify hydrogen deploy
+```
+
+with `SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN` coming from the repository secret
+`OXYGEN_DEPLOYMENT_TOKEN_1000184816`. That secret is already set, which is why
+it has been working.
+
+The deployment's address is printed on the run's summary page in GitHub, under
+"Deployed to Oxygen".
+
+## Which address a push lands on
+
+Oxygen has environments, and a branch decides which one a push goes to.
+
+| Branch        | Environment | Who can see it                          |
+| ------------- | ----------- | --------------------------------------- |
+| `main`        | Production  | Whoever the environment is set to allow |
+| anything else | Preview     | Staff only, signed in to Shopify        |
+
+So the work on `design-pack-build` is going to Preview, not to anything a
+visitor could reach. **Merging into `main` is what publishes it.** There is no
+separate "release" step and nothing else to run.
+
+Environments are private by default, meaning a Shopify staff login is needed to
+open them. A public environment is a setting in the admin, under Storefront
+settings. Plans allow one public environment on Basic and above, and **none at
+all on a development or trial store**.
+
+## phulhaar.in today, and why the password page is not the thing to remove
+
+phulhaar.in currently serves the **Online Store** — a Shopify theme, with its
+own header, its own footer and "Powered by Shopify" at the bottom. That is a
+different piece of software from this repository. Nothing in here changes it,
+and none of the design work in here is visible there.
+
+Two separate things are therefore true:
+
+- The theme is behind the **storefront password** (Online Store → Preferences →
+  Restrict store access). That is what visitors hit, and what the backend entry
+  gets past.
+- This app is behind **Oxygen's own privacy**, which is a staff login on the
+  environment, not that password.
+
+They are unrelated locks on unrelated things.
+
+### The password has to come off before anyone can buy
+
+Shopify's own migration guide is explicit: online store password protection
+**prevents Hydrogen checkouts**. So the password cannot be left on and forgotten
+once the gallery is really selling.
+
+It does **not** stop this app reading the catalogue, which is the thing people
+assume. A password-protected store answers `Online Store channel is locked` to
+Storefront API requests that carry **no** access token; Hydrogen always sends
+one, and Oxygen sets it. The lock is on the Online Store channel, not on the API.
+
+So it does not follow that the password should come off now. While the catalogue
+is still placeholder, the right order is:
+
+1. Keep the storefront password on, so the old theme stays private.
+2. Put this app where people can see it, gated by its own `SITE_PASSWORD` -- see
+   the next section.
+3. When it is ready to open: move the remaining domains, clear `SITE_PASSWORD`,
+   lift the storefront password, and check that a real checkout completes.
+
+Lifting the password first would make the old theme public, which is the one
+thing nobody wants.
+
+## Putting it on the real domains before launch
+
+The goal: phulhaar.com serves **this** app, and anyone who visits sees a password page, because
+the gallery is not open yet.
+
+Five steps, and the order matters.
+
+### 1. Merge the work into `main` first
+
+A domain attached to the Hydrogen storefront serves **Production**, and Production is whatever is
+on `main`. That is the step it is easy to skip, because nothing on the Domains page mentions it.
+
+`main` is a long way behind. It has the routes but none of the design pack, and -- the part that
+matters here -- **no password gate**. The gate is one of the commits sitting on
+`design-pack-build`. Point a domain at Production before merging and the result is a half-built
+site with nothing in front of it, on a real address.
+
+So the design-pack pull request gets merged first. Merging rebuilds Production by itself; there is
+no separate step. Everything below assumes that has happened.
+
+### 2. Point the domain at the Hydrogen storefront
+
+Today every custom domain is attached to the **Online Store** -- the theme. Settings > Domains
+shows this: the domains are grouped under "Online Store", and the Hydrogen storefront
+("phulhaar (Production)") has only its own `o2.myshopify.dev` address.
+
+Moving one is done on that page, by changing which target the domain points at. A domain serves
+one target at a time, so a domain moved here stops serving the theme.
+
+It is worth moving **one** domain first -- phulhaar.in, say -- and leaving phulhaar.com on the
+theme until the app has been looked at on a real domain. Nothing about the move is hard to undo,
+but doing it to the primary domain first means finding out in public.
+
+### 3. Make the Production environment public
+
+Oxygen environments are **private by default**, and private means a visitor has to be logged in
+to the Shopify store to see anything. That is fine for staff review and useless for showing the
+site to an artist or a photographer.
+
+Storefront settings > Environments and variables > Production > **URL privacy** > Public.
+
+Plans allow **one** public environment on Basic, Grow and Advanced (25 on Plus). Development and
+trial stores get **none**, so this step needs the store to be on a paid plan.
+
+### 4. Set SITE_PASSWORD
+
+This is what makes "public" safe. Storefront settings > Environments and variables > Production >
+Add variable:
+
+```
+SITE_PASSWORD = whatever-you-want-to-tell-people
+```
+
+Every request then gets a password page instead of the site -- every path, including
+`/robots.txt` and the sitemap -- served by the worker **before** Hydrogen runs. No page, no data,
+and no Storefront API call made on behalf of someone who has not given the password. It answers
+401 and carries `noindex`, so a crawler that arrives early does not index an empty shell.
+
+Someone who gives the password gets a cookie good for thirty days and lands on the page they
+originally asked for, so a deep link shared with an artist still works.
+
+Type the value straight into the admin. It does not belong in this repository, in a chat window,
+or in a commit message -- the only places it needs to exist are the Oxygen variable and whatever
+you say to the people you are showing the site to.
+
+**Deployments are immutable**: the variable does not reach a deployment that already exists.
+Redeploy Production after saving -- Oxygen offers to.
+
+### 5. Leave Shopify's own password on
+
+Settings > Online Store > Preferences > Restrict store access stays **on**. It is a different
+lock on a different thing: it keeps the old theme private on any domain still pointing at the
+theme. The two do not interfere.
+
+The one thing it does do is **block checkout** -- Shopify's migration guide says so plainly. That
+does not matter yet, because Release 1 sells by enquiry and the cart is off (`SHOW_CART = false`).
+It does have to come off before anyone can buy.
+
+It does **not** block the app from reading the catalogue. The "Online Store channel is locked"
+error that a password-protected store returns is for requests that carry **no** Storefront API
+token; Hydrogen always sends one, and Oxygen sets it for you.
+
+### Opening the gallery
+
+Clear `SITE_PASSWORD`, redeploy, and turn Shopify's password off so checkout works. Move any
+remaining domains across. There is nothing else to switch.
+
+## Running a deployment by hand
+
+Rarely needed, since every push deploys. If you want to:
+
+```bash
+pnpm exec shopify hydrogen link
+```
+
+```bash
+pnpm exec shopify hydrogen env pull
+```
+
+```bash
+pnpm build && pnpm exec shopify hydrogen deploy
+```
+
+`env pull` writes the store's variables into a local `.env`. It only touches
+this machine; it does not change anything on Oxygen.
+
+## Environment variables live in the admin, not in this repository
+
+Set them under **Storefront settings → Environments and variables**, per
+environment. They are read by the worker at run time, and a value can differ
+between Production and Preview.
+
+Shopify manages some of them itself and they cannot be edited:
+`PUBLIC_STORE_DOMAIN`, `PRIVATE_STOREFRONT_API_TOKEN`, `PUBLIC_STOREFRONT_ID`,
+`PUBLIC_CUSTOMER_ACCOUNT_API_CLIENT_ID`, `SHOP_ID`.
+
+**Deployments are immutable.** Changing a variable does not change a deployment
+that already exists — the environment has to be redeployed for the new value to
+take effect. Oxygen offers to do that when you save.
+
+`.env.example` in this repository lists every variable the app reads and what it
+is for. It is documentation; it is not what runs in production.
+
+## What is still owed before launch
+
+`pnpm pre-launch` prints this list, and it is the one to go by rather than this
+document, because it is worked out from the code. The headlines are a real
+catalogue in place of the placeholders, the policies written in the admin, the
+GST rates confirmed, and the gallery's own email address and social profiles.
+
+## Sources
+
+- [Deploy to Oxygen](https://shopify.dev/docs/storefronts/hydrogen/deploy/oxygen)
+- [Oxygen environments](https://shopify.dev/docs/storefronts/hydrogen/deploy/oxygen/environments)
+- [Managing deployments](https://shopify.dev/docs/storefronts/hydrogen/deploy/oxygen/manage-deployments)
+- [Deploy from any CI/CD system with deployment tokens](https://shopify.dev/docs/storefronts/headless/hydrogen/deployments/custom-ci-cd)
+- [Migrate from the online store to Hydrogen](https://shopify.dev/docs/storefronts/headless/hydrogen/migrate)

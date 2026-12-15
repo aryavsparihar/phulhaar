@@ -27,3 +27,27 @@ jobs:
         run: pnpm exec shopify hydrogen deploy
         env:
           SHOPIFY_HYDROGEN_DEPLOYMENT_TOKEN: ${{ secrets.OXYGEN_DEPLOYMENT_TOKEN_1000184816 }}
+
+      # The deploy writes its address into h2_deploy_log.json and says nothing else, so a
+      # successful deployment left no way to find out where it had gone without opening the
+      # Shopify admin. This puts the URL on the run's summary page.
+      - name: Say where it went
+        if: always()
+        run: |
+          if [ ! -f h2_deploy_log.json ]; then
+            echo "No deploy log: nothing was published." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          url=$(jq -r '.url // empty' h2_deploy_log.json)
+          {
+            echo "### Deployed to Oxygen"
+            if [ -n "$url" ]; then
+              echo ""
+              echo "<$url>"
+            else
+              echo ""
+              echo '```json'
+              cat h2_deploy_log.json
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

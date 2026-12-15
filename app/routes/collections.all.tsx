@@ -16,6 +16,14 @@ import {
   type FacetOption,
 } from '~/lib/catalogue';
 import {catalogueEntries, popularTags} from '~/lib/search-index.server';
+import {KINDS} from '~/lib/navigation';
+import {
+  clearFiltersForKind,
+  facetsForKind,
+  INDOORS_OUTDOORS,
+  mediumHeadingFor,
+  WHERE_IT_SITS,
+} from '~/lib/gallery-view';
 
 const PER_PAGE = 24;
 
@@ -37,7 +45,14 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const text = url.searchParams.get('q')?.trim();
   if (text) throw redirect(`/search?q=${encodeURIComponent(text)}`);
 
-  const filters = parseCatalogueFilters(url.searchParams);
+  /*
+   * Filters the current kind cannot be described by are dropped rather than applied. Someone who
+   * narrows sculpture to "Floor" and then switches to paintings would otherwise carry a filter no
+   * painting can satisfy, and land on an empty gallery with no sign of why — the sidebar does not
+   * even show the filter that is emptying it.
+   */
+  const asked = parseCatalogueFilters(url.searchParams);
+  const filters = clearFiltersForKind(asked, asked.kind);
   const sort = sortFrom(url);
   const [entries, tags] = await Promise.all([
     catalogueEntries(context.storefront).catch(() => []),
@@ -62,6 +77,22 @@ export async function loader({context, request}: Route.LoaderArgs) {
     pages,
     total,
     everything: entries.length,
+    /*
+     * One count per kind, worked out against the other filters but ignoring the kind itself, so
+     * the tabs say how many works each kind would show if you switched to it rather than how many
+     * it has in total. A tab reading "Sculpture 12" that lands on an empty page because of a
+     * colour filter is worse than no number.
+     */
+    kindCounts: Object.fromEntries(
+      KINDS.map((kind) => [
+        kind.slug,
+        filterCatalogue(entries, {...filters, kind: kind.slug}).length,
+      ]),
+    ) as Record<string, number>,
+    allCount: filterCatalogue(entries, {...filters, kind: ''}).length,
+    /* How many works the band would show, so it can say so before it is switched on. */
+    firstCount: filterCatalogue(entries, {...filters, firstCollector: true})
+      .length,
   };
 }
 
@@ -77,10 +108,17 @@ export default function Catalogue() {
     pages,
     total,
     everything,
+    kindCounts,
+    allCount,
+    firstCount,
   } = useLoaderData<typeof loader>();
   const submit = useSubmit();
   const withFilter = (change: Partial<CatalogueFilters>) =>
     catalogueHref({...filters, ...change}, sort);
+
+  // Which facet groups this kind can be described by (app/lib/gallery-view.ts).
+  const shown = new Set(facetsForKind(filters.kind));
+  const shows = (group: string) => shown.has(group as never);
 
   return (
     <div className="wrap">
@@ -92,6 +130,53 @@ export default function Catalogue() {
           Prices are in rupees.
         </p>
       </header>
+
+      {/* The kinds, with what each would show (brief 4.3). */}
+      <nav className="kind-tabs" aria-label="Kinds of work">
+        <Link
+          className={`kind-tab${filters.kind ? '' : ' is-on'}`}
+          aria-current={filters.kind ? undefined : 'page'}
+          to={catalogueHref(clearFiltersForKind(filters, ''), sort)}
+        >
+          All works <span>{allCount}</span>
+        </Link>
+        {KINDS.map((kind) => (
+          <Link
+            key={kind.slug}
+            className={`kind-tab${filters.kind === kind.slug ? ' is-on' : ''}${
+              kindCounts[kind.slug] === 0 ? ' is-empty' : ''
+            }`}
+            aria-current={filters.kind === kind.slug ? 'page' : undefined}
+            to={catalogueHref(clearFiltersForKind(filters, kind.slug), sort)}
+          >
+            {kind.label} <span>{kindCounts[kind.slug] ?? 0}</span>
+          </Link>
+        ))}
+      </nav>
+
+      {/*
+        Shown only when there is somebody to show. An empty green band inviting you to be the
+        first collector of nobody is worse than no band.
+      */}
+      {firstCount > 0 || filters.firstCollector ? (
+        <Link
+          className={`first-band${filters.firstCollector ? ' is-on' : ''}`}
+          to={withFilter({firstCollector: !filters.firstCollector})}
+        >
+          <span className="first-band-words">
+            <strong>Be their first collector</strong>
+            <span>
+              Works by artists nobody has bought from on Phulhaar yet.
+            </span>
+          </span>
+          <span className="first-band-count">
+            {firstCount} {firstCount === 1 ? 'work' : 'works'}
+          </span>
+          <span className="first-band-switch" aria-hidden="true">
+            <span />
+          </span>
+        </Link>
+      ) : null}
 
       {tags.length ? (
         <div className="chips" role="list" style={{marginBottom: '1rem'}}>
@@ -130,6 +215,9 @@ export default function Catalogue() {
         {filters.colour ? (
           <input type="hidden" name="colour" value={filters.colour} />
         ) : null}
+        {filters.kind ? (
+          <input type="hidden" name="kind" value={filters.kind} />
+        ) : null}
         <label className="facet-check">
           <input
             type="checkbox"
@@ -146,18 +234,49 @@ export default function Catalogue() {
           value={filters.size ?? ''}
           options={facets.size}
         />
-        <FacetSelect
-          name="orientation"
-          label="Orientation"
-          value={filters.orientation ?? ''}
-          options={facets.orientation}
-        />
+        {shows('orientation') ? (
+          <FacetSelect
+            name="orientation"
+            label="Orientation"
+            value={filters.orientation ?? ''}
+            options={facets.orientation}
+          />
+        ) : null}
+        {/*
+          Headed "Material" for sculpture, where "medium" means something else to the people who
+          make it. The options narrow with the works themselves, so a kind only ever offers what
+          it actually has.
+        */}
         <FacetSelect
           name="medium"
-          label="Medium"
+          label={mediumHeadingFor(filters.kind)}
           value={filters.medium}
           options={facets.medium}
         />
+        {shows('wheresits') ? (
+          <FacetSelect
+            name="sits"
+            label="Where it sits"
+            value={filters.whereItSits}
+            options={WHERE_IT_SITS.map((value) => ({
+              value,
+              label: value,
+              count: 0,
+            }))}
+          />
+        ) : null}
+        {shows('indoors') ? (
+          <FacetSelect
+            name="indoors"
+            label="Indoors or out"
+            value={filters.indoorsOutdoors}
+            options={INDOORS_OUTDOORS.map((value) => ({
+              value,
+              label: value,
+              count: 0,
+            }))}
+          />
+        ) : null}
         <FacetSelect
           name="tradition"
           label="Tradition"

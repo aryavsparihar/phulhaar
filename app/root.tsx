@@ -14,6 +14,10 @@ import {
 import type {Route} from './+types/root';
 import {parseEnv} from '~/lib/env.server';
 import {gallerySettings} from '~/lib/gallery-settings.server';
+import {unitFromCookie} from '~/lib/measure';
+import {siteContent} from '~/lib/site-content.server';
+import {pageSections, socialLinks} from '~/lib/lists.server';
+import {newestByKind} from '~/lib/newest.server';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import {PageLayout} from './components/PageLayout';
@@ -40,7 +44,12 @@ const PRELOADED_FONTS = [
 export function links() {
   return [
     {rel: 'preconnect', href: 'https://cdn.shopify.com'},
-    // The Phulhaar P, from the garland mark: the whole garland is too fine to read at tab size.
+    /*
+     * The SVG first, so a browser that can use it does and stays sharp at any density; the PNGs
+     * are the fallback. The mark is a single marigold from the garland rather than the whole
+     * garland or the P: neither survives being shrunk to 16 px.
+     */
+    {rel: 'icon', type: 'image/svg+xml', href: '/brand/favicon.svg'},
     {rel: 'icon', href: '/favicon.ico', sizes: '32x32'},
     {
       rel: 'icon',
@@ -49,6 +58,7 @@ export function links() {
       href: '/brand/favicon-192.png',
     },
     {rel: 'apple-touch-icon', href: '/brand/apple-touch-icon.png'},
+    {rel: 'manifest', href: '/manifest.webmanifest'},
     ...PRELOADED_FONTS.map((font) => ({
       rel: 'preload',
       as: 'font',
@@ -66,17 +76,31 @@ export const meta: Route.MetaFunction = () => [
     content:
       'Original work by Indian artists — Madhubani, Pichwai, Gond, Warli, Pattachitra, painting, sculpture and textile. Phulhaar Gallery by PAT and J.K. Co.',
   },
-  {name: 'theme-color', content: '#FBF4E5'},
+  {name: 'theme-color', content: '#FBF8F1'},
 ];
 
-export async function loader({context}: Route.LoaderArgs) {
+export async function loader({context, request}: Route.LoaderArgs) {
   const {storefront, env, cart} = context;
   const config = parseEnv(env);
-  const settings = await gallerySettings(storefront);
+  // Both read metaobjects and both fall back to shipped wording, so neither can empty a page.
+  const [settings, site, newest, social, sections] = await Promise.all([
+    gallerySettings(storefront),
+    siteContent(storefront),
+    newestByKind(storefront),
+    socialLinks(storefront),
+    pageSections(storefront),
+  ]);
 
   return {
     cart: cart.get(),
     settings,
+    site,
+    newest,
+    social,
+    sections,
+    // Read here rather than in the browser so the first paint is already in the visitor's unit.
+    // Measuring a wall in the wrong unit for a moment is the kind of flicker people distrust.
+    unit: unitFromCookie(request.headers.get('cookie')),
     enquiryEmail: config.PHULHAAR_ENQUIRY_EMAIL ?? 'hello@pjk.co.in',
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
     shop: getShopAnalytics({
@@ -84,7 +108,13 @@ export async function loader({context}: Route.LoaderArgs) {
       publicStorefrontId: env.PUBLIC_STOREFRONT_ID,
     }),
     consent: {
-      checkoutDomain: env.PUBLIC_CHECKOUT_DOMAIN,
+      /*
+       * Falls back to the store's own domain, which is what checkout runs on unless the shop
+       * has been given a separate checkout domain. Without a fallback Hydrogen's consent API
+       * logs an error on every single page load, in dev and in production alike, and an error
+       * that appears on every page is one nobody reads -- including the real one underneath it.
+       */
+      checkoutDomain: env.PUBLIC_CHECKOUT_DOMAIN || env.PUBLIC_STORE_DOMAIN,
       storefrontAccessToken: env.PUBLIC_STOREFRONT_API_TOKEN,
       withPrivacyBanner: false,
       country: storefront.i18n.country,
@@ -132,6 +162,10 @@ export default function App() {
         cart={data.cart}
         enquiryEmail={data.enquiryEmail}
         announcement={data.settings.announcement}
+        unit={data.unit}
+        site={data.site}
+        social={data.social}
+        newest={data.newest}
       >
         <Outlet />
       </PageLayout>

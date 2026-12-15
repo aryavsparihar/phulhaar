@@ -50,37 +50,90 @@
   font-weight: 500;
   font-display: swap;
 }
+/*
+ * Mulish carries the body text, as the design pack does (ticket #18). One variable file covers
+ * 400 to 700, so the three weights the design uses cost one 30 kB download rather than three.
+ */
+@font-face {
+  font-family: 'Mulish';
+  src: url('/fonts/mulish-latin-variable.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  font-display: swap;
+}
 
 /* ---------- Tokens ---------- */
+/*
+ * Measured from the design pack's own stylesheet (ticket #18), not from the older brand note:
+ * the ink green settled a shade deeper, the single "magenta accent" became a gold range, and the
+ * body face changed from EB Garamond to Mulish. Where the two disagreed, the design pack won,
+ * because it is what the previews show.
+ */
 :root {
-  --cream: #fbf4e5;
-  /* The page itself is white; the cream stays for the footer, frames and panels. */
+  /* Grounds. The page is white; paper and cream carry panels, the footer and quiet bands. */
   --ground: #ffffff;
-  --surface: #f5ead3;
-  --surface-deep: #eddcbb;
-  --ink: #023118;
-  --ink-soft: #2f4a3a;
-  --ink-muted: #5b6b5f;
+  --paper: #fdfaf4;
+  --paper-warm: #fffdf8;
+  --cream: #fbf8f1;
+  --surface: #efebe3;
+  --surface-deep: #eadfcb;
+
+  /* Ink. The near-black carries most text; the green is the brand's own and marks emphasis. */
+  --ink: #26161f;
+  --ink-body: #4b3a43;
+  --ink-muted: #6e5f66;
+  --ink-faint: #7d6e75;
+  --green: #03311a;
+  --green-deep: #022313;
+
+  /* Gold. A range, not one colour: thread, swags, rules and the text-safe dark gold. */
+  --gold: #d9b44a;
+  --gold-deep: #c99a2e;
+  --gold-light: #e6c66e;
+  --gold-pale: #e8ce85;
+  --gold-wash: #fbebb5;
+  --gold-text: #7a5c14;
+  --marigold: #e39a2d;
+  --rule: linear-gradient(90deg, #c99a2e, #e6c66e 55%, #d9b44a);
+
+  /* Lines. Warm, never grey. */
+  --line: #e1e1db;
+  --line-warm: #dccfb8;
+  --line-gold: #e6d3a6;
+  --line-soft: #efe4cf;
+
+  --font-heading: 'Marcellus', Georgia, serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-text: 'Mulish', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Kept so older pages that still ask for the serif body face render as they did. */
+  --font-serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
+
+  /*
+   * Carried over from the first build so the pages written against it still render while they
+   * are moved across one at a time. The magenta is still the monogram's own colour and still
+   * belongs on the mark; it is no longer the interface's accent, which is now gold on green.
+   */
   --magenta: #c6014b;
   --magenta-deep: #9e003c;
   --leaf: #017448;
-  --gold: #d3901e;
-  --gold-text: #8a6a1f;
-  --rule: linear-gradient(90deg, #ed9f13, #d68f0b 55%, #f2a81f);
-  --line: rgba(2, 49, 24, 0.14);
+  --ink-soft: var(--ink-body);
 
-  --font-heading: 'Marcellus', 'Cormorant Garamond', Georgia, serif;
-  --font-display: 'Cormorant Garamond', Georgia, serif;
-  --font-text: 'EB Garamond', Georgia, 'Times New Roman', serif;
-
-  --gutter: clamp(1rem, 4vw, 3rem);
-  --max: 88rem;
+  /* The design's own measure: 1840px of content inside a 40px gutter, 20px on small screens. */
+  --gutter: 40px;
+  /* 40px of margin either side leaves too little for the words on a phone; see the media
+   * query below, which narrows the token rather than one class. */
+  --max: 1840px;
   --header-height: 5rem;
   --radius: 2px;
 
   --aside-width: min(420px, 100vw);
   --grid-item-width: 355px;
   color-scheme: light;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: 20px;
+  }
 }
 
 /* ---------- Base ---------- */
@@ -91,9 +144,11 @@ html {
 body {
   margin: 0;
   background: var(--ground);
-  color: var(--ink);
+  /* The design sets body text in the softer plum, keeping the near-black for headings. */
+  color: var(--ink-body);
   font-family: var(--font-text);
-  font-size: 1.125rem;
+  /* 16px, as the design pack measures. A serif body wanted 18px; a sans does not. */
+  font-size: 1rem;
   line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -155,10 +210,24 @@ hr,
   background: rgba(198, 1, 75, 0.15);
 }
 
+/*
+ * One .wrap rule, not two.
+ *
+ * There was a second copy of this further down the file. Same selector, same specificity, later
+ * in the sheet -- so it won, and its `padding: 0 var(--gutter)` flattened the vertical padding
+ * of every component that combines .wrap with a class of its own. The footer lost all 5.5rem of
+ * its top and bottom padding and sat straight against the band above it; the banner, the letters
+ * band, the record band and the studio page lost theirs the same way.
+ *
+ * The narrower gutter it set on phones was worth keeping, but it belongs on the token rather
+ * than on this one class, so that everything measuring from --gutter narrows together instead of
+ * only the handful of elements that happen to carry .wrap.
+ */
 .wrap {
   max-width: var(--max);
   margin: 0 auto;
   padding: 0 var(--gutter);
+  box-sizing: border-box;
 }
 .eyebrow {
   font-family: var(--font-text);
@@ -312,22 +381,95 @@ textarea:focus {
 }
 
 /* ---------- Header ---------- */
+/*
+ * Not sticky, as the design pack has it. A sticky bar would also strand the garland below it:
+ * the thread, the knots and the dropdowns belong with the names, and pinning the names alone
+ * would cut the garland in half on every scroll.
+ */
 .header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: saturate(1.2) blur(6px);
+  background: var(--ground);
   border-bottom: 1px solid var(--line);
 }
 .header-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.5rem;
-  height: var(--header-height);
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: 0 var(--gutter);
+  gap: 14px 32px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+/* The search takes the middle, so the brand and the three links sit at the two ends. */
+.hdrsearch {
+  flex: 1 1 360px;
+  min-width: 0;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line-warm);
+  border-radius: 999px;
+  padding: 0 18px;
+  min-height: 46px;
+  background: var(--paper);
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.hdrsearch:focus-within {
+  border-color: var(--green);
+  background: var(--ground);
+}
+.hdrsearch input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  min-width: 0;
+}
+.hdrsearch input::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+/* Safari draws its own clear button and magnifier inside a search input. */
+.hdrsearch input::-webkit-search-decoration,
+.hdrsearch input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.ic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  box-sizing: border-box;
+  transition: color 0.2s ease;
+}
+.ic:hover,
+.ic:focus-visible {
+  color: var(--green);
+}
+.ic:hover span,
+.ic:focus-visible span {
+  text-decoration: underline;
+  text-decoration-color: var(--gold-deep);
+  text-underline-offset: 5px;
 }
 .brand {
   display: flex;
@@ -349,27 +491,43 @@ textarea:focus {
   gap: 1.75rem;
   margin-left: 1rem;
 }
-.header-menu-item,
-.header-ctas a,
-.header-ctas button {
+.header-menu-item {
   text-decoration: none;
   font-size: 1.05rem;
   letter-spacing: 0.03em;
   color: var(--ink);
 }
 .header-menu-item.active {
-  color: var(--magenta);
+  color: var(--green);
 }
 .header-ctas {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
-  margin-left: auto;
+  gap: 2px;
 }
-.header-ctas .hide-small {
+/*
+ * The three links keep their words on a wide screen and shrink to their marks on a narrow one,
+ * where the row has to hold the brand and the search box as well.
+ */
+.hide-small {
   display: none;
 }
+@media (min-width: 1100px) {
+  .hide-small {
+    display: inline;
+  }
+}
+/*
+ * A real target, not just a glyph. WCAG 2.2 asks for 24 x 24 CSS pixels and the brief asks for
+ * the same; the button was the size of the character inside it, which is smaller than either.
+ * 44px is the comfortable size for a thumb, and this is the button a thumb uses.
+ */
 .header-menu-mobile-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   font-size: 1.6rem;
   line-height: 1;
 }
@@ -380,8 +538,23 @@ textarea:focus {
   font-size: 1.35rem;
   font-family: var(--font-heading);
 }
+/*
+ * On a phone this drawer is how the whole site is navigated, and each link was 27px tall. That
+ * clears WCAG 2.2's 24px minimum, which is why the automated check passed it, but 27px is a
+ * fiddly thing to hit with a thumb on a moving bus, and ten of them stacked is ten chances to
+ * open the wrong one. 44px is the size a finger actually wants.
+ *
+ * The gap between them comes down to match, so the drawer does not simply get taller: the
+ * spacing moves inside the target, where it does some work.
+ */
 .header-menu-mobile a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   text-decoration: none;
+}
+.header-menu-mobile {
+  gap: 0.2rem;
 }
 .cart-count {
   display: inline-grid;
@@ -403,9 +576,6 @@ textarea:focus {
   .header-menu-desktop {
     display: flex;
   }
-  .header-ctas .hide-small {
-    display: inline;
-  }
   .brand-garland {
     width: 48px;
   }
@@ -415,7 +585,7 @@ textarea:focus {
 }
 
 /* ---------- Aside (cart, search, mobile menu) ---------- */
-aside {
+.overlay aside {
   background: var(--ground);
   box-shadow: 0 0 50px rgba(2, 49, 24, 0.2);
   height: 100vh;
@@ -427,7 +597,7 @@ aside {
   display: flex;
   flex-direction: column;
 }
-aside header {
+.overlay aside header {
   align-items: center;
   border-bottom: 1px solid var(--line);
   display: flex;
@@ -435,26 +605,32 @@ aside header {
   justify-content: space-between;
   padding: 0 1.25rem;
 }
-aside header h3 {
+.overlay aside header h3 {
   margin: 0;
 }
-aside header .close {
+.overlay aside header .close {
+  /* The glyph is small; the thing you tap should not be. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -0.6rem;
   font-weight: bold;
   opacity: 0.8;
   text-decoration: none;
   transition: all 200ms;
-  width: 20px;
   font-size: 1.4rem;
 }
-aside main {
+.overlay aside main {
   margin: 1.25rem;
   overflow-y: auto;
   min-height: 0;
 }
-aside p {
+.overlay aside p {
   margin: 0 0 0.25rem;
 }
-aside li {
+.overlay aside li {
   margin-bottom: 0.125rem;
 }
 .overlay {
@@ -1301,9 +1477,36 @@ aside li {
   margin: 0 auto;
   padding: 3.5rem var(--gutter) 2rem;
 }
+/*
+ * The footer has five children, not four: the brand block and four columns of links. It was
+ * laid out in four, so the last column wrapped underneath the brand and left three empty
+ * columns beside it -- a hole the width of half the footer.
+ *
+ * Two steps up. On a tablet the brand runs the full width with the links in a block beneath it,
+ * because five things across a tablet are five things too narrow to read. Only once there is
+ * room for all five does the brand move back beside them, which is the design's own layout.
+ */
 @media (min-width: 48em) {
   .footer-inner {
-    grid-template-columns: 1.4fr repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 64em) {
+  .footer-inner {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 80em) {
+  .footer-inner {
+    /* 1.7, not 1.4: at 1.4 the brand column came to 311px and the two chips to 317, so they
+     * wrapped onto two lines for the sake of six pixels. */
+    grid-template-columns: 1.7fr repeat(4, minmax(0, 1fr));
+  }
+  .footer-brand {
+    grid-column: auto;
   }
 }
 .footer h4 {
@@ -1320,6 +1523,21 @@ aside li {
 }
 .footer li {
   margin-bottom: 0.4rem;
+}
+/*
+ * On a phone the footer is a long single column of links, so the same 44px rule applies here as
+ * in the menu drawer. On a wider screen they sit in columns the eye reads as a block and the
+ * tighter rhythm is the right one, so this stays below the breakpoint.
+ */
+@media (max-width: 47.99em) {
+  .footer-col li {
+    margin-bottom: 0;
+  }
+  .footer-col li > a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 .footer a {
   text-decoration: none;
@@ -2124,4 +2342,2072 @@ form.facets {
   background: var(--surface);
   border: 1px dashed var(--line);
   color: var(--ink-muted);
+}
+
+/* ===========================================================================
+ * The top line, the header and the garland of eight names
+ *
+ * Measurements are the design pack's own (ticket #18): a 34 px top line, a 1840 px measure inside
+ * a 40 px gutter, nav names in Marcellus at 15 px, and the dropdown revealed by clip-path rather
+ * than height, so the panel does not reflow as it opens.
+ * ======================================================================== */
+
+.topline {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  background: var(--cream);
+  border-bottom: 1px solid #ece5d6;
+  color: var(--green-deep);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 20px;
+  box-sizing: border-box;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.topline .topline-verify {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(2, 35, 19, 0.35);
+}
+.topline:hover .topline-verify {
+  text-decoration-color: var(--green-deep);
+}
+.topline-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--green-deep);
+  opacity: 0.45;
+  flex: 0 0 4px;
+}
+/* The short wording is for phones, where the full sentence would wrap to three lines. */
+.topline-short {
+  display: none;
+}
+@media (max-width: 680px) {
+  .topline-long,
+  .topline-dot,
+  .topline-verify {
+    display: none;
+  }
+  .topline-short {
+    display: inline;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+  }
+}
+
+/* ---------- The garland ---------- */
+
+.gn {
+  position: relative;
+  border-top: 1px solid var(--surface);
+  background: var(--ground);
+}
+.gn-scroll {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  box-sizing: border-box;
+  overflow-x: auto;
+  /* The thread and knots hang below the names, so the row needs room under it. */
+  padding-bottom: 22px;
+}
+.gn-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  min-width: 1040px;
+}
+.gn-cell {
+  position: relative;
+}
+.gn-name {
+  position: relative;
+  display: block;
+  text-align: center;
+  padding: 12px 4px 0;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.gn-name:hover,
+.gn-name:focus-visible,
+.gn-name.is-open {
+  color: var(--green);
+  text-decoration: underline;
+  text-decoration-color: var(--gold-deep);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.gn-chev {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 9px;
+  border-right: 1.4px solid currentColor;
+  border-bottom: 1.4px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+  opacity: 0.5;
+  transition:
+    transform 0.3s ease,
+    opacity 0.2s ease;
+}
+.gn-name.is-open .gn-chev {
+  transform: translateY(1px) rotate(225deg);
+  opacity: 0.9;
+}
+.gn-swag {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 1px);
+  width: 100%;
+  height: 12px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(240, 200, 90, 0.5));
+}
+.gn-knot {
+  position: absolute;
+  left: 100%;
+  top: calc(100% + 2px);
+  width: 20px;
+  height: 16px;
+  margin-left: -10px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(240, 200, 90, 0.55));
+}
+/* The garland is a closed thread, so the last cell's knot would hang off the end. */
+.gn-cell:last-child .gn-knot {
+  display: none;
+}
+
+/* ---------- The dropdown ---------- */
+
+.gn-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 70;
+  /*
+   * The bridge: the panel's own box starts at the row's bottom edge, so the pointer never
+   * crosses dead space on its way down into it. Only the panel inside takes the pointer.
+   */
+  pointer-events: none;
+}
+.gn-panel {
+  position: relative;
+  display: grid;
+  margin: 17px auto 0;
+  width: min(1180px, calc(100% - 48px));
+  box-sizing: border-box;
+  background: var(--paper-warm);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  box-shadow: 0 34px 70px -34px rgba(70, 45, 25, 0.38);
+  padding: 28px 32px 30px;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 20px 30px;
+  pointer-events: auto;
+  clip-path: inset(0 0 100% 0);
+  opacity: 0;
+  transition:
+    clip-path 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s,
+    opacity 0.25s ease 0.08s;
+}
+.gn-menu.is-open .gn-panel {
+  clip-path: inset(-40px -80px -120px -80px);
+  opacity: 1;
+}
+.gn-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gn-head {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.gn-col a {
+  display: flex;
+  align-items: center;
+  padding: 5px 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.25;
+  color: var(--ink);
+  text-decoration: none;
+}
+.gn-col a:hover,
+.gn-col a:focus-visible {
+  color: var(--green);
+  text-decoration: underline;
+  text-decoration-color: var(--gold-deep);
+  text-underline-offset: 4px;
+}
+.gn-col a.gn-all {
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-panel,
+  .gn-chev {
+    transition: none;
+  }
+}
+
+/* ===========================================================================
+ * The footer and the cm | in switch
+ * ======================================================================== */
+
+.footer-tagline {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--green);
+  margin: 0.75rem 0 0.35rem;
+}
+.footer-venture {
+  margin: 0 0 0.9rem;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+.footer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.fchip {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold-text);
+  border: 1px solid var(--line-gold);
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: var(--ground);
+}
+.footer-col h4 {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  margin: 0 0 0.75rem;
+  color: var(--ink);
+}
+.footer-col h4.footer-follow {
+  margin-top: 1.5rem;
+}
+.footer-note {
+  display: block;
+  margin: 0.1rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+.footer-social {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: var(--green);
+  border: 1px solid var(--line-warm);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+.footer-social a:hover,
+.footer-social a:focus-visible {
+  background: var(--paper);
+  border-color: var(--gold-deep);
+}
+.footer-base-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* The switch: two buttons, so a screen reader hears which unit is in use. */
+.unitsw {
+  display: inline-flex;
+  border: 1px solid var(--line-warm);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--ground);
+}
+.unitsw button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  padding: 5px 12px;
+  min-height: 28px;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.unitsw button:hover {
+  color: var(--green);
+}
+.unitsw button.is-on {
+  background: var(--green);
+  color: var(--paper);
+}
+
+/* ===========================================================================
+ * The Help centre
+ * ======================================================================== */
+
+.help-head {
+  max-width: 44rem;
+}
+.help-quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  list-style: none;
+  margin: 0 0 3rem;
+  padding: 0;
+}
+.help-quick a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 1.1rem 1.2rem;
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--ink);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.help-quick a:hover,
+.help-quick a:focus-visible {
+  border-color: var(--gold-deep);
+  background: var(--ground);
+}
+.help-quick strong {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: var(--green);
+}
+.help-quick span {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.help-body {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+  margin-bottom: 4rem;
+}
+@media (min-width: 60em) {
+  .help-body {
+    grid-template-columns: minmax(0, 1.6fr) minmax(260px, 0.9fr);
+    gap: 3.5rem;
+  }
+}
+.help-aside {
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  padding: 1.5rem;
+}
+.help-aside ol {
+  padding-left: 1.1rem;
+  margin: 0 0 1rem;
+}
+.help-aside li {
+  margin-bottom: 0.75rem;
+}
+
+/* ---------- Forms ---------- */
+
+.field {
+  display: block;
+  margin: 0 0 1.1rem;
+}
+.field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--ink);
+  background: var(--ground);
+  border: 1px solid var(--line-warm);
+  border-radius: 2px;
+  padding: 0.7rem 0.8rem;
+  min-height: 46px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.field textarea {
+  min-height: auto;
+  resize: vertical;
+}
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(3, 49, 26, 0.12);
+}
+.field input[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
+  border-color: var(--magenta);
+}
+.field.tick {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.field.tick input {
+  width: auto;
+  min-height: auto;
+  margin-top: 0.2rem;
+  flex: 0 0 auto;
+}
+.field.tick label {
+  margin: 0;
+  font-weight: 400;
+}
+.field-pair {
+  display: grid;
+  gap: 0 1rem;
+}
+@media (min-width: 40em) {
+  .field-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.field-problem {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--magenta-deep);
+}
+.fine {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+.help-alert {
+  border: 1px solid var(--magenta);
+  background: #fff6f8;
+  border-radius: 3px;
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 1.5rem;
+}
+.help-alert p {
+  margin: 0 0 0.4rem;
+  font-weight: 700;
+}
+.help-alert ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.help-sent {
+  max-width: 40rem;
+}
+.help-ticket {
+  font-family: var(--font-heading);
+  font-size: clamp(2.6rem, 9vw, 4.5rem);
+  letter-spacing: 0.14em;
+  color: var(--green);
+  margin: 0.5rem 0 1rem;
+}
+
+.crumbs {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  padding: 1.25rem 0 0;
+}
+.crumbs a {
+  color: var(--ink-muted);
+}
+
+/* ===========================================================================
+ * The map of India
+ * ======================================================================== */
+
+.map {
+  margin: 0 auto 3rem;
+  max-width: 760px;
+}
+.map-figure {
+  position: relative;
+  width: 100%;
+  background: var(--paper);
+  border-radius: 4px;
+}
+.map-land {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.map-garland {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.map-flowers {
+  position: absolute;
+  inset: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.map-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.map-flower {
+  display: block;
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 999px;
+  transition:
+    transform 0.2s ease,
+    filter 0.2s ease;
+}
+.map-flower svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1px 2px rgba(60, 40, 20, 0.35));
+}
+.map-flower:hover,
+.map-flower:focus-visible {
+  transform: scale(1.25);
+}
+.map-flower.is-picked {
+  /* A picked flower keeps a gold ring, so the chosen places read at a glance. */
+  box-shadow: 0 0 0 2px var(--gold-deep);
+  background: rgba(255, 255, 255, 0.75);
+}
+/* A tradition with nothing to show is drawn faded rather than hidden: it is still part of the map. */
+.map-flower.is-empty {
+  opacity: 0.4;
+}
+
+/* The flowers bloom one after another the first time the map opens, then never again. */
+.map-figure:not(.is-bloomed) .map-flower {
+  animation: bloom 0.45s ease both;
+  animation-delay: calc(900ms + var(--bloom-delay, 0ms));
+}
+@keyframes bloom {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.map-figure:not(.is-bloomed) .map-land {
+  animation: settle 0.9s ease both;
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-figure:not(.is-bloomed) .map-flower,
+  .map-figure:not(.is-bloomed) .map-land {
+    animation: none;
+  }
+}
+
+.map-card {
+  position: absolute;
+  left: 50%;
+  z-index: 5;
+  width: 230px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  background: var(--paper-warm);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  box-shadow: 0 16px 34px -18px rgba(70, 45, 25, 0.45);
+  padding: 0.7rem 0.85rem;
+  pointer-events: none;
+}
+.map-card.above {
+  bottom: calc(100% + 12px);
+}
+.map-card.below {
+  top: calc(100% + 12px);
+}
+.map-card.align-left {
+  left: 0;
+  transform: none;
+}
+.map-card.align-right {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.map-card strong {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 1rem;
+  color: var(--green);
+}
+.map-card-where {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--gold-text);
+}
+.map-card-line {
+  font-size: 0.85rem;
+  color: var(--ink-body);
+}
+.map-card-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.map-credit {
+  margin: 0.9rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+/* The Traditions page */
+.trad-head {
+  max-width: 46rem;
+}
+.trad-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
+  margin: 0 0 3rem;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+}
+.trad-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 2rem;
+  list-style: none;
+  margin: 0 0 4rem;
+  padding: 0;
+}
+.trad-list h2 {
+  font-size: 1.3rem;
+  margin: 0 0 0.2rem;
+}
+.trad-where {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.trad-see {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+/* ===========================================================================
+ * Verify, Trade, Guides, Garlands, Your garland, Commissions
+ * ======================================================================== */
+
+.prose {
+  max-width: 44rem;
+}
+.prose h2 {
+  margin-top: 2rem;
+}
+
+.verify-head {
+  max-width: 44rem;
+}
+.verify-body {
+  display: grid;
+  gap: 2.5rem;
+  align-items: start;
+  margin-bottom: 2.5rem;
+}
+@media (min-width: 60em) {
+  .verify-body {
+    grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
+    gap: 3.5rem;
+  }
+}
+.verify-aside {
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  padding: 1.5rem;
+}
+.verify-list {
+  margin: 0 0 1rem;
+  padding-left: 1.1rem;
+}
+.verify-list li {
+  margin-bottom: 0.4rem;
+}
+.verify-problem {
+  border: 1px solid var(--magenta);
+  background: #fff6f8;
+  border-radius: 3px;
+  padding: 0.9rem 1.1rem;
+  max-width: 44rem;
+}
+.verify-result {
+  background: var(--paper);
+  border: 1px solid var(--line-gold);
+  border-radius: 4px;
+  padding: 1.75rem;
+  margin-bottom: 4rem;
+  max-width: 48rem;
+}
+.verify-result h2 {
+  font-family: var(--font-heading);
+  letter-spacing: 0.1em;
+  margin: 0.3rem 0 1.25rem;
+}
+.verify-rows {
+  margin: 0 0 1.25rem;
+}
+.verify-rows > div {
+  display: grid;
+  gap: 0.2rem 1.5rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line-soft);
+}
+@media (min-width: 40em) {
+  .verify-rows > div {
+    grid-template-columns: minmax(140px, 0.4fr) minmax(0, 1fr);
+  }
+}
+.verify-rows dt {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--gold-text);
+}
+.verify-rows dd {
+  margin: 0;
+}
+.verify-pending {
+  background: var(--ground);
+  border-left: 3px solid var(--gold-deep);
+  padding: 0.9rem 1.1rem;
+  margin: 0 0 0.75rem;
+}
+
+.season-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.season-list li {
+  position: relative;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: var(--paper);
+}
+.season-list li.is-now {
+  border-color: var(--gold-deep);
+  background: var(--ground);
+}
+.season-list h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1.15rem;
+}
+.season-tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green);
+  background: var(--gold-wash);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+.season-tag.next {
+  color: var(--gold-text);
+  background: var(--surface);
+}
+
+.garland-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0 0 3rem;
+  padding: 0;
+}
+.garland-list a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+.garland-list img,
+.garland-noimage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--surface);
+  border-radius: 2px;
+}
+.garland-list strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+.garland-remove,
+.garland-confirm button {
+  background: none;
+  border: 0;
+  padding: 0.3rem 0;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.garland-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  margin: 0.4rem 0 0;
+}
+.garland-confirm button {
+  min-height: 34px;
+  padding: 0 0.8rem;
+  text-decoration: none;
+}
+
+.commission-form {
+  max-width: 44rem;
+  margin-bottom: 4rem;
+}
+.commission-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 2rem;
+}
+/* The step that is not in hand is hidden but still submitted, so going back keeps what was typed. */
+.commission-form fieldset.is-folded {
+  display: none;
+}
+.commission-form legend {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  color: var(--ink);
+  margin-bottom: 1rem;
+  padding: 0;
+}
+.commission-choices {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.commission-choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.75rem;
+  align-items: start;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line-warm);
+  border-radius: 4px;
+  cursor: pointer;
+  background: var(--ground);
+  transition: border-color 0.2s ease;
+}
+.commission-choice.is-on {
+  border-color: var(--green);
+  background: var(--paper);
+}
+.commission-choice input {
+  grid-row: span 2;
+  margin-top: 0.25rem;
+}
+.commission-choice strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+.commission-choice span {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+.commission-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Find a work */
+.find-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 2rem;
+}
+.chip.is-on {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--paper);
+}
+.find-panel {
+  max-width: 44rem;
+  margin-bottom: 4rem;
+}
+.find-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 1.25rem 0;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-style: italic;
+}
+.find-against {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+.find-answer {
+  background: var(--paper);
+  border: 1px solid var(--line-gold);
+  border-radius: 4px;
+  padding: 1.25rem 1.4rem;
+}
+.find-answer strong {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  color: var(--green);
+}
+.find-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0 0 1.75rem;
+  padding: 0;
+}
+.find-chips a {
+  text-decoration: none;
+}
+
+/* ===========================================================================
+ * The light switch, the lamp and the lit stage
+ * ======================================================================== */
+
+/* The filter definitions take no space; they exist only to be referenced by id. */
+.light-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.lightsw {
+  display: inline-flex;
+  border: 1px solid var(--line-warm);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--ground);
+}
+.lightsw button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  padding: 6px 14px;
+  min-height: 34px;
+  white-space: nowrap;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.lightsw button:hover {
+  color: var(--green);
+}
+.lightsw button.is-on {
+  background: var(--green);
+  color: var(--paper);
+}
+
+/*
+ * The change of light fades rather than snapping, as a still copy of the scene on the
+ * compositor. Nothing inside the lit scene animates while it changes: an earlier version that
+ * animated the filter itself showed rainbow banding on some graphics hardware.
+ */
+.room {
+  transition: filter 0.7s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .room {
+    transition: none;
+  }
+}
+
+.room-lamp {
+  cursor: grab;
+}
+.room-lamp:focus-visible {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 3px;
+}
+
+.lamp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.9rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+.lamp-controls input[type='range'] {
+  flex: 1 1 180px;
+  max-width: 280px;
+  accent-color: var(--gold-deep);
+}
+
+.light-caption {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+/* ===========================================================================
+ * Letters from the gallery, the band before the footer on every page
+ * ======================================================================== */
+
+.letters {
+  background: var(--paper);
+  border-top: 1px solid var(--line-soft);
+  padding: 3rem 0;
+  margin-top: 4rem;
+}
+.letters-inner {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+@media (min-width: 60em) {
+  .letters-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 0.8fr);
+    gap: 4rem;
+  }
+}
+.letters-words h2 {
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  margin: 0.3rem 0 0.6rem;
+}
+.letters-words p {
+  margin: 0;
+  color: var(--ink-muted);
+  max-width: 34rem;
+}
+.letters-form {
+  max-width: 34rem;
+}
+.letters-thanks {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--green);
+  margin: 0;
+}
+
+/* ===========================================================================
+ * Home: the record band, "Before you go", and the welcome card
+ * ======================================================================== */
+
+.record-band {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+@media (min-width: 60em) {
+  .record-band {
+    grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr);
+    gap: 4rem;
+  }
+}
+.record-lookup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+.record-lookup input {
+  flex: 1 1 220px;
+  min-width: 0;
+  font: inherit;
+  padding: 0.7rem 0.9rem;
+  min-height: 52px;
+  border: 1px solid var(--line-warm);
+  border-radius: 2px;
+  background: var(--ground);
+}
+.record-lookup input:focus {
+  outline: none;
+  border-color: var(--green);
+}
+.record-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line-soft);
+}
+.record-list li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--ink-body);
+}
+
+.before-you-go {
+  text-align: center;
+}
+.before-you-go .lede {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 34rem;
+}
+.before-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  align-items: center;
+}
+
+/* The welcome card, as close-up C06 has it: centred, the full mark at the top, no tick box. */
+.welcome {
+  width: min(880px, calc(100vw - 2rem));
+  text-align: center;
+  border: 1px solid var(--line-gold);
+  border-radius: 4px;
+  background: var(--paper-warm);
+  color: var(--ink-body);
+  padding: 2rem;
+  box-shadow: 0 40px 80px -40px rgba(70, 45, 25, 0.5);
+}
+.welcome::backdrop {
+  background: rgba(3, 49, 26, 0.35);
+}
+.welcome h2 {
+  font-size: 1.6rem;
+  margin: 0.3rem 0 0.6rem;
+}
+.welcome-close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.8rem;
+  border: 0;
+  background: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.welcome-mark {
+  display: block;
+  width: min(260px, 60%);
+  height: auto;
+  margin: 0 auto 1.25rem;
+}
+.welcome-rule {
+  width: 56px;
+  height: 1px;
+  border: 0;
+  background: var(--gold-deep);
+  margin: 0 auto 1.75rem;
+}
+.welcome h2 {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  margin: 0.4rem 0 0.9rem;
+}
+.welcome-text {
+  max-width: 34rem;
+  margin: 0 auto 2rem;
+  color: var(--ink-body);
+}
+.welcome .eyebrow {
+  justify-content: center;
+}
+/* The field and the button sit side by side, as the design has them. */
+.welcome-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.welcome-row input {
+  flex: 1 1 280px;
+  max-width: 390px;
+  min-width: 0;
+  font: inherit;
+  padding: 0 1rem;
+  min-height: 52px;
+  border: 1px solid var(--line-warm);
+  border-radius: 2px;
+  background: var(--ground);
+  color: var(--ink);
+}
+.welcome-row input:focus {
+  outline: none;
+  border-color: var(--green);
+}
+.welcome-fine {
+  margin: 1.25rem 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+.welcome-dismiss {
+  display: block;
+  margin: 0 auto;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ---------- The open name, the thread, and the arrival card ---------- */
+
+/*
+ * The name whose panel is open is boxed, as the design has it: an underline is not enough to say
+ * "this one is open" when a 1,180px panel has just appeared below it.
+ */
+.gn-name.is-open {
+  border: 1px solid var(--line-soft);
+  border-bottom-color: var(--paper-warm);
+  border-radius: 4px 4px 0 0;
+  background: var(--paper-warm);
+  text-decoration: none;
+  padding: 11px 4px 1px;
+  z-index: 71;
+}
+
+/* The gold thread that drops from the open name to the panel. */
+.gn-thread {
+  position: absolute;
+  left: var(--mmx, 50%);
+  top: 0;
+  width: 1.5px;
+  height: 17px;
+  margin-left: -0.75px;
+  background: linear-gradient(var(--gold-deep), var(--gold-light));
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 0.22s ease;
+  pointer-events: none;
+}
+.gn-menu.is-open .gn-thread {
+  transform: scaleY(1);
+}
+
+.gn-arrival {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gn-arrival a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+.gn-arrival img,
+.gn-arrival-blank {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--surface);
+  border-radius: 2px;
+  margin-bottom: 0.5rem;
+}
+.gn-arrival strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.gn-arrival span:not(.gn-head) {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+.gn-arrival-none {
+  margin: 0 0 0.5rem;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+/* The arrival takes a wider track of its own, beside the link columns. */
+.gn-panel {
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)) minmax(
+      190px,
+      0.95fr
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-thread {
+    transition: none;
+  }
+}
+
+/*
+ * The dropdown on a narrow screen.
+ *
+ * Five columns need about a thousand pixels. On a phone they were laid out anyway and the panel's
+ * clip-path quietly cut four of them off, so a tap opened a menu showing one column and no way to
+ * reach the rest. The brief asks for the dropdowns to work on touch (first tap opens, second
+ * follows the link), so they stack instead of being hidden, and the panel scrolls if it is taller
+ * than the screen.
+ */
+@media (max-width: 60em) {
+  .gn-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+    padding: 20px 20px 22px;
+    max-height: min(70vh, 520px);
+    overflow-y: auto;
+    /* The clip-path reveal is what was cutting the columns off; a plain fade is enough here. */
+    clip-path: none;
+  }
+  .gn-menu.is-open .gn-panel {
+    clip-path: none;
+  }
+  .gn-arrival {
+    grid-column: 1 / -1;
+  }
+  .gn-arrival img,
+  .gn-arrival-blank {
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (max-width: 34em) {
+  .gn-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Find a work: the design's tabs, examples and reading ---------- */
+
+.find-modes {
+  justify-content: center;
+  gap: 1.75rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 2.5rem;
+}
+.find-tab {
+  appearance: none;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 0.6rem 0.2rem;
+  /* The underline is the tab, so it has to sit on the group's own rule. */
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.find-tab:hover {
+  color: var(--green);
+}
+.find-tab.is-on {
+  color: var(--ink);
+  border-bottom-color: var(--green);
+}
+
+.find-describe {
+  max-width: 56rem;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+.find-ask {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.find-ask input {
+  flex: 1 1 380px;
+  min-width: 0;
+  max-width: 520px;
+  font: inherit;
+  padding: 0 1rem;
+  min-height: 52px;
+  border: 1px solid var(--line-warm);
+  border-radius: 2px;
+  background: var(--ground);
+  color: var(--ink);
+}
+.find-ask input:focus {
+  outline: none;
+  border-color: var(--green);
+}
+.find-try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+.find-try-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.find-try ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.find-read {
+  border-top: 1px solid var(--line);
+  padding-top: 1.75rem;
+  margin-bottom: 2rem;
+  text-align: left;
+}
+.find-read-head {
+  margin: 0 0 0.9rem;
+}
+.find-read-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+.find-read-chips li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  border: 1px solid var(--line-warm);
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+  /* Not-given reads quietly: it is a prompt, not a result. */
+  color: var(--ink-faint);
+  background: var(--ground);
+}
+.find-read-chips li.is-given {
+  color: var(--ink);
+  border-color: var(--line-gold);
+  background: var(--paper);
+}
+.find-read-chips span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+
+/* The question is the page's whole invitation, so it is centred and given room. */
+.find-head {
+  max-width: 44rem;
+  margin: 0 auto;
+  text-align: center;
+}
+.find-head .eyebrow {
+  justify-content: center;
+}
+
+/* ---------- The gallery's kind tabs ---------- */
+
+.kind-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.5rem;
+}
+.kind-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.65rem 0.2rem;
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+.kind-tab span {
+  font-family: var(--font-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.kind-tab:hover {
+  color: var(--green);
+  border-bottom-color: var(--gold-deep);
+}
+.kind-tab.is-on {
+  color: var(--green);
+  border-bottom-color: var(--green);
+}
+/*
+ * A kind with nothing to show is dimmed rather than hidden. Taking it away would make the four
+ * kinds appear and disappear as filters change, and a visitor cannot choose what is not there.
+ */
+.kind-tab.is-empty {
+  color: var(--ink-faint);
+}
+.kind-tab.is-empty span {
+  color: var(--ink-faint);
+}
+
+/* ---------- Be their first collector ---------- */
+
+.first-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding: 1.1rem 1.4rem;
+  margin-bottom: 1.5rem;
+  background: var(--green);
+  color: var(--paper);
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+.first-band:hover {
+  background: var(--green-deep);
+}
+.first-band-words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.first-band-words strong {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+.first-band-words span {
+  font-size: 0.88rem;
+  opacity: 0.85;
+}
+.first-band-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+/* A switch rather than a button, because it is something you leave on. */
+.first-band-switch {
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(253, 250, 244, 0.25);
+  padding: 3px;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  transition: background 0.2s ease;
+}
+.first-band-switch span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--paper);
+  transition: transform 0.2s ease;
+}
+.first-band.is-on .first-band-switch {
+  background: var(--gold-deep);
+}
+.first-band.is-on .first-band-switch span {
+  transform: translateX(20px);
+}
+
+/* Named views under the stage, so a thumbnail says what it shows. */
+.artwork-thumbs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  width: auto;
+}
+.artwork-thumbs button > span {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  max-width: 80px;
+  text-align: center;
+  line-height: 1.25;
+  /* A long alt text must not stretch the row; one line, then an ellipsis. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.artwork-thumbs button[aria-current='true'] > span {
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* ===========================================================================
+ * The Home banner
+ * ======================================================================== */
+
+.banner {
+  position: relative;
+  background: var(--ground);
+}
+.banner-slide {
+  display: none;
+  position: relative;
+  align-items: center;
+  min-height: min(72vh, 620px);
+  padding: 3rem 0;
+  background-size: cover;
+  background-position: center;
+}
+.banner-slide.is-shown {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 60em) {
+  .banner-slide.is-shown {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+/* The dimming layer sits under the words and over the picture. */
+.banner-dim {
+  position: absolute;
+  inset: 0;
+  background: #1a1206;
+  pointer-events: none;
+}
+.banner-words {
+  position: relative;
+  z-index: 1;
+  max-width: 44rem;
+}
+.banner-words h1 {
+  font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+  margin: 0.4rem 0 1rem;
+}
+.banner-verified {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+  border: 1px solid var(--line-gold);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  margin: 0 0 1.25rem;
+}
+
+.banner-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 var(--gutter) 2rem;
+  max-width: var(--max);
+  margin: 0 auto;
+}
+.banner-arrow {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-warm);
+  border-radius: 999px;
+  background: var(--ground);
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+.banner-arrow:hover {
+  border-color: var(--gold-deep);
+  color: var(--green);
+}
+.banner-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+.banner-lines {
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.banner-lines button {
+  /* 44px of target around a 2px line: the line is the mark, not the button. */
+  display: block;
+  width: 44px;
+  height: 44px;
+  padding: 21px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.banner-lines button::before {
+  content: '';
+  display: block;
+  height: 2px;
+  background: var(--line-warm);
+  transition: background 0.2s ease;
+}
+.banner-lines button.is-on::before,
+.banner-lines button:hover::before {
+  background: var(--green);
+}
+
+/* ===========================================================================
+ * Garlands
+ * ======================================================================== */
+
+.garland-grid {
+  display: grid;
+  gap: 1.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+.garland-grid > li {
+  border: 1px solid var(--line-warm);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--ground);
+  transition: border-color 0.2s ease;
+}
+.garland-grid > li:hover {
+  border-color: var(--gold-deep);
+}
+.garland-grid a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.garland-grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 10 / 7;
+  object-fit: cover;
+}
+.garland-card-words {
+  padding: 1.25rem 1.35rem 1.5rem;
+}
+.garland-card-words h3 {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 1.3rem;
+}
+.garland-card-words p {
+  margin: 0 0 0.6rem;
+  color: var(--ink-body);
+}
+.garland-meta {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+/* In the studio: notes about work being made, not about stock. */
+.studio-notes {
+  display: grid;
+  gap: 1.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+.studio-notes img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+}
+.studio-note-words {
+  padding-top: 0.9rem;
+}
+.studio-note-words h3 {
+  margin: 0.15rem 0 0.45rem;
+  font-size: 1.15rem;
+}
+.studio-note-words p {
+  margin: 0 0 0.6rem;
+  color: var(--ink-body);
+}
+
+/* The close-up: a hand to say it can be moved, and no text selection while moving it. */
+.lightbox-stage.is-zoomed .lightbox-image {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.lightbox-stage.is-zoomed .lightbox-image:active {
+  cursor: grabbing;
+}
+.lightbox-image img {
+  /* No transition on the transform: panning must track the pointer, not lag behind it. */
+  transition: none;
+}
+
+/* -------------------------------------------------------------------------
+ * Price breakdown and frame chooser (founder's ticket)
+ * ---------------------------------------------------------------------- */
+
+/*
+ * The breakdown is a table of figures against what each figure is for, so it is marked up as
+ * one. The display font is kept for the numbers and the labels set smaller, so the total still
+ * reads as the price of the work rather than as a row in a spreadsheet.
+ */
+.price-breakdown {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  font-family: var(--font-body);
+  margin: 0;
+}
+.price-breakdown th,
+.price-breakdown td {
+  padding: 0.4rem 0;
+  text-align: left;
+  font-weight: 400;
+  color: var(--ink-body);
+  vertical-align: baseline;
+}
+.price-breakdown td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.price-breakdown tfoot th,
+.price-breakdown tfoot td {
+  border-top: 1px solid var(--line-gold);
+  padding-top: 0.7rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+.price-breakdown tfoot th {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-family: var(--font-body);
+  color: var(--ink-muted);
+}
+
+.frame-chooser {
+  border: 0;
+  padding: 0;
+  margin: 1.25rem 0 0;
+}
+.frame-chooser legend {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding: 0;
+  margin-bottom: 0.6rem;
+}
+.frame-options {
+  display: grid;
+  gap: 0.4rem;
+}
+
+/*
+ * Each option is the label, so the whole row is the target rather than the radio alone. It is
+ * 44px tall for the same reason the menu links are: a frame is chosen with a thumb as often as
+ * with a mouse, and picking the wrong one here changes the price.
+ */
+.frame-option {
+  display: flex;
+  align-items: center;
+  /*
+   * Wrapping matters on a phone. Without it the note is a fourth thing competing for 375px and
+   * the style name breaks mid-phrase ("Black wood, / narrow"). Wrapped, the name and its price
+   * get the full width and the note drops to its own line underneath.
+   */
+  flex-wrap: wrap;
+  gap: 0.15rem 0.6rem;
+  min-height: 44px;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  background: var(--paper-warm);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+.frame-option:hover {
+  border-color: var(--line-warm);
+}
+.frame-option.is-chosen {
+  border-color: var(--gold-deep);
+  background: var(--paper);
+}
+/* The radio stays in the accessibility tree and keeps its focus ring; it is just not drawn twice. */
+.frame-option input {
+  accent-color: var(--gold-deep);
+  margin: 0;
+  flex: none;
+}
+.frame-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--line-warm);
+  flex: none;
+}
+.frame-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--ink);
+}
+/* inline-flex, because `<Money>` is its own element and the line would otherwise break
+ * between the "+" and the amount. */
+.frame-price {
+  display: inline-flex;
+  gap: 0.1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-body);
+  white-space: nowrap;
+}
+.frame-note {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  padding-left: 1.9rem;
 }
