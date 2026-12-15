@@ -500,6 +500,42 @@ export type GallerySettingsQuery = {
   }>;
 };
 
+export type HelpQuickLinksQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type HelpQuickLinksQuery = {
+  metaobjects: {
+    nodes: Array<{
+      title?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      line?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      link?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      icon?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      order?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+    }>;
+  };
+};
+
+export type TradeQuestionsQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type TradeQuestionsQuery = {
+  metaobjects: {
+    nodes: Array<{
+      question?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      answer?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      order?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+    }>;
+  };
+};
+
 export type NewestWorksQueryVariables = StorefrontAPI.Exact<{
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
   language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
@@ -1743,6 +1779,14 @@ interface GeneratedQueryTypes {
   '#graphql\n  query GallerySettings($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobject(handle: {type: "phulhaar_gallery", handle: "settings"}) {\n      address: field(key: "address") { value }\n      hours: field(key: "hours") { value }\n      mapUrl: field(key: "map_url") { value }\n      phone: field(key: "phone") { value }\n      announcement: field(key: "announcement") { value }\n    }\n  }\n': {
     return: GallerySettingsQuery;
     variables: GallerySettingsQueryVariables;
+  };
+  '#graphql\n  query HelpQuickLinks($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_help_quick_link", first: 10) {\n      nodes {\n        title: field(key: "title") { value }\n        line: field(key: "line") { value }\n        link: field(key: "link") { value }\n        icon: field(key: "icon") { value }\n        order: field(key: "order") { value }\n      }\n    }\n  }\n': {
+    return: HelpQuickLinksQuery;
+    variables: HelpQuickLinksQueryVariables;
+  };
+  '#graphql\n  query TradeQuestions($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_trade_question", first: 25) {\n      nodes {\n        question: field(key: "question") { value }\n        answer: field(key: "answer") { value }\n        order: field(key: "order") { value }\n      }\n    }\n  }\n': {
+    return: TradeQuestionsQuery;
+    variables: TradeQuestionsQueryVariables;
   };
   '#graphql\n  query NewestWorks($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    products(first: 12, sortKey: CREATED_AT, reverse: true) {\n      nodes {\n        handle\n        title\n        vendor\n        productType\n        availableForSale\n        featuredImage { url altText }\n        artist: metafield(namespace: "phulhaar", key: "artist") {\n          reference {\n            ... on Metaobject {\n              displayName: field(key: "display_name") { value }\n            }\n          }\n        }\n      }\n    }\n  }\n': {
     return: NewestWorksQuery;

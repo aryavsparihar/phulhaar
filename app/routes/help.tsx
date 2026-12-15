@@ -3,6 +3,7 @@ import {
   Form,
   Link,
   useActionData,
+  useLoaderData,
   useNavigation,
   useRouteLoaderData,
 } from 'react-router';
@@ -18,6 +19,7 @@ import {
   type HelpRequestInput,
   type HelpRequestProblem,
 } from '~/lib/help-ticket';
+import {helpQuickLinks} from '~/lib/lists.server';
 
 export const meta: Route.MetaFunction = () => [
   {title: 'Help centre — Phulhaar Gallery'},
@@ -51,11 +53,11 @@ interface ActionResult {
   values?: Partial<HelpRequestInput>;
 }
 
-export function loader({context, request}: Route.LoaderArgs) {
+export async function loader({context, request}: Route.LoaderArgs) {
   const origin = (
     parseEnv(context.env).PHULHAAR_SITE_URL ?? new URL(request.url).origin
   ).replace(/\/$/, '');
-  return {origin};
+  return {origin, links: await helpQuickLinks(context.storefront)};
 }
 
 export async function action({
@@ -128,31 +130,9 @@ async function deliver(
   );
 }
 
-const QUICK_LINKS = [
-  {
-    title: 'Your orders',
-    line: 'Track a work, find a certificate, change an address.',
-    to: '/account',
-  },
-  {
-    title: 'Shipping and returns',
-    line: 'How a work travels from the studio, and what happens if it arrives wrong.',
-    to: '/policies/shipping-policy',
-  },
-  {
-    title: 'Verify a work',
-    line: 'Check any work by its SKU, and read the full record with your owner’s key.',
-    to: '/verify',
-  },
-  {
-    title: 'Buying for a project',
-    line: 'Trade pricing, catalogues and curatorial advice for professionals.',
-    to: '/trade',
-  },
-];
-
 export default function HelpCentre() {
   const result = useActionData<typeof action>();
+  const {links} = useLoaderData<typeof loader>();
   const navigation = useNavigation();
   const sending = navigation.state === 'submitting';
   const root = useRouteLoaderData<RootLoader>('root');
@@ -196,7 +176,7 @@ export default function HelpCentre() {
       </header>
 
       <ul className="help-quick">
-        {QUICK_LINKS.map((link) => (
+        {links.map((link) => (
           <li key={link.to}>
             <Link to={link.to}>
               <strong>{link.title}</strong>

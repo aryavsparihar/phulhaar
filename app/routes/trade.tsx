@@ -1,6 +1,7 @@
-import {Link} from 'react-router';
+import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/trade';
 import {GALLERY} from '~/lib/gallery';
+import {tradeQuestions} from '~/lib/lists.server';
 
 export const meta: Route.MetaFunction = () => [
   {title: 'Trade programme — Phulhaar Gallery'},
@@ -18,38 +19,17 @@ export const meta: Route.MetaFunction = () => [
  * identities, and identities live in PJK. This page explains the programme and sends people
  * there; it carries no application form of its own.
  *
- * The questions will come from the `Trade · Question` metaobjects once the admin is filled in.
- * These are the seed for those entries, and they promise nothing that is not yet decided.
+ * The questions come from the `Trade · Question` metaobjects, so the gallery can answer a new
+ * one without a deploy. The wording the site ships with is the fallback in lists.server.ts, and
+ * is the seed for the first admin entries.
  */
-const QUESTIONS = [
-  {
-    question: 'How much is trade pricing?',
-    answer:
-      'Ten per cent off the full price, on works bought through an approved trade account. Retail prices are the same for every buyer: the discount is for the account, not a negotiation on the work.',
-  },
-  {
-    question: 'Who can apply?',
-    answer:
-      'Interior designers, architects, hotels and anyone else specifying art for a project. Approval happens on pjk.co.in, where the business details are checked.',
-  },
-  {
-    question: 'How do I use it?',
-    answer:
-      'Sign in on phulhaar.com with the same email address your trade account was approved with. The pricing applies in the cart by itself. There is no code to type and nothing is shown publicly.',
-  },
-  {
-    question: 'Can you help choose the work?',
-    answer:
-      'Yes. Curatorial advice is charged separately from the works, so you always know what you are paying for. Write to us and say what the project is.',
-  },
-  {
-    question: 'Can I get a catalogue for a client?',
-    answer:
-      'Yes, a designer catalogue of works chosen for a particular room or brief. Ask and we will put one together.',
-  },
-];
+
+export async function loader({context}: Route.LoaderArgs) {
+  return {questions: await tradeQuestions(context.storefront)};
+}
 
 export default function Trade() {
+  const {questions} = useLoaderData<typeof loader>();
   return (
     <div className="wrap">
       <header className="section trad-head">
@@ -103,7 +83,7 @@ export default function Trade() {
       <section className="section">
         <h2>Questions</h2>
         <dl className="verify-rows">
-          {QUESTIONS.map((item) => (
+          {questions.map((item) => (
             <div key={item.question}>
               <dt>{item.question}</dt>
               <dd>{item.answer}</dd>
