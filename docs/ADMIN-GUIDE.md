@@ -14,28 +14,44 @@ lines already written.
 
 ## Where each part of the site is edited
 
-| What you want to change                         | Where                                                  |
-| ----------------------------------------------- | ------------------------------------------------------ |
-| The line above the header                       | Content → Metaobjects → **Site · Top line**            |
-| The welcome card on Home                        | Content → Metaobjects → **Site · Welcome pop-up**      |
-| The Home banner, slide by slide                 | Content → Metaobjects → **Home · Banner slide**        |
-| The three studio notes on Home                  | Content → Metaobjects → **Home · In the studio note**  |
-| Any section's eyebrow, heading, intro or button | Content → Metaobjects → **Page · Section text**        |
-| The order of a page's sections, or hiding one   | Content → Metaobjects → **Page · Section order**       |
-| The garlands, and whose they are                | Content → Metaobjects → **Garland**, **Guest curator** |
-| Frames offered on a work                        | Content → Metaobjects → **Frame set**, **Frame**       |
-| The footer's tagline, chips and contact line    | Content → Metaobjects → **Footer · Settings**          |
-| Which social networks show                      | Content → Metaobjects → **Social link**                |
-| The Help centre's four cards                    | Content → Metaobjects → **Help · Quick link**          |
-| The Trade page's questions                      | Content → Metaobjects → **Trade · Question**           |
-| A tradition, and its flower on the map          | Content → Metaobjects → **Indian tradition**           |
-| An artist's profile                             | Arrives from PJK. Not edited here (see below)          |
-| A work: photos, sizes, tags, framing, care      | Products → the work → **Metafields**                   |
-| The header menu and its dropdowns               | Content → Menus → `main-menu`                          |
-| The footer's link columns                       | Content → Menus → `footer-gallery`, `footer-buying`, … |
-| Journal stories                                 | Content → Blog posts                                   |
-| Shipping, returns, terms, privacy               | Settings → Policies                                    |
-| The gallery's address, hours and notice         | Content → Metaobjects → **Phulhaar gallery**           |
+| What you want to change                         | Where                                                                       |
+| ----------------------------------------------- | --------------------------------------------------------------------------- |
+| The line above the header                       | Content → Metaobjects → **Site · Top line**                                 |
+| The welcome card on Home                        | Content → Metaobjects → **Site · Welcome pop-up**                           |
+| The Home banner, slide by slide                 | Content → Metaobjects → **Home · Banner slide**                             |
+| The three studio notes on Home                  | Content → Metaobjects → **Home · In the studio note**                       |
+| Any section's eyebrow, heading, intro or button | Content → Metaobjects → **Page · Section text**                             |
+| The order of a page's sections, or hiding one   | Content → Metaobjects → **Page · Section order**                            |
+| The garlands, and whose they are                | Content → Metaobjects → **Garland**, **Guest curator**                      |
+| Frames offered on a work                        | Content → Metaobjects → **Frame set**, **Frame**                            |
+| The footer's tagline, chips and contact line    | Content → Metaobjects → **Footer · Settings**                               |
+| Which social networks show                      | Content → Metaobjects → **Social link**                                     |
+| The Help centre's four cards                    | Content → Metaobjects → **Help · Quick link**                               |
+| The Trade page's questions                      | Content → Metaobjects → **Trade · Question**                                |
+| A tradition, and its flower on the map          | Content → Metaobjects → **Indian tradition**                                |
+| An artist's profile                             | Arrives from PJK. Not edited here (see below)                               |
+| A work: photos, sizes, tags, framing, care      | Products → the work → **Metafields**                                        |
+| The footer's link columns                       | Content → Menus → `footer-gallery`, `footer-buying`, `footer-professionals` |
+| Journal stories                                 | Content → Blog posts                                                        |
+| Shipping, returns, terms, privacy               | Settings → Policies                                                         |
+| The gallery's address, hours and notice         | Content → Metaobjects → **Phulhaar gallery**                                |
+
+## The header's garland of names is still in code
+
+The footer's three link columns come from the Shopify menus named above: change
+one and the footer changes. The header's eight names and the dropdowns under
+the four kinds do not yet — they are in `app/lib/navigation.ts`, and a
+`main-menu` in Shopify is not read. Ask for a change there and it is a small
+code change, not an edit you can make yourself. This is the one place the site
+still falls short of "everything I can see, I can edit", and it is written down
+here rather than left for you to discover by editing a menu that does nothing.
+
+What the header _does_ do by itself: a kind of work (Paintings, Drawings,
+Sculpture, Textile & craft) appears in the garland, in its dropdown and in the
+gallery tabs only while it has at least one work that is available to buy. List
+the first sculpture and Sculpture appears; sell the last one and it goes again.
+A work counts only if its **product type** is exactly `Painting`, `Drawing`,
+`Sculpture` or `Textile & craft`.
 
 ## Some kinds of entry do not change the site yet
 

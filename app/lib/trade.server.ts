@@ -1,5 +1,6 @@
 import {parseEnv} from '~/lib/env.server';
 import {isTradeCustomer, tradeAction, tradeCodes} from '~/lib/trade';
+import {CUSTOMER_TAGS_QUERY} from '~/graphql/customer-account/CustomerTagsQuery';
 
 /**
  * Putting the trade discount on a signed-in trade customer's cart (brief 11.2).
@@ -12,14 +13,6 @@ import {isTradeCustomer, tradeAction, tradeCodes} from '~/lib/trade';
  * customer account API is unreachable: in each of those cases it does nothing at all, and the
  * cart is returned exactly as it came.
  */
-
-const CUSTOMER_TAGS_QUERY = `#graphql
-  query CustomerTags {
-    customer {
-      tags
-    }
-  }
-` as const;
 
 interface CartLike {
   discountCodes?: Array<{code: string; applicable?: boolean}> | null;

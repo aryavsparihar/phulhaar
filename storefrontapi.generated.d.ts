@@ -867,6 +867,18 @@ export type GarlandQuery = {
   >;
 };
 
+export type KindsWithWorkQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type KindsWithWorkQuery = {
+  paintings: {nodes: Array<Pick<StorefrontAPI.Product, 'id'>>};
+  drawings: {nodes: Array<Pick<StorefrontAPI.Product, 'id'>>};
+  sculpture: {nodes: Array<Pick<StorefrontAPI.Product, 'id'>>};
+  textile: {nodes: Array<Pick<StorefrontAPI.Product, 'id'>>};
+};
+
 export type HelpQuickLinksQueryVariables = StorefrontAPI.Exact<{
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
   language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
@@ -2457,6 +2469,10 @@ interface GeneratedQueryTypes {
   '#graphql\n  #graphql\n  #graphql\n  fragment ArtworkCard on Product {\n    id\n    handle\n    title\n    vendor\n    productType\n    availableForSale\n    featuredImage {\n      id\n      altText\n      url\n      width\n      height\n    }\n    priceRange {\n      minVariantPrice {\n        amount\n        currencyCode\n      }\n    }\n    artist: metafield(namespace: "phulhaar", key: "artist") {\n      reference {\n        ... on Metaobject {\n          handle\n          displayName: field(key: "display_name") { value }\n          artistId: field(key: "artist_id") { value }\n          showFirstCollector: field(key: "show_first_collector") { value }\n        }\n      }\n    }\n    year: metafield(namespace: "phulhaar", key: "year") { value }\n    availability: metafield(namespace: "phulhaar", key: "availability") { value }\n    heightCm: metafield(namespace: "phulhaar", key: "height_cm") { value }\n    widthCm: metafield(namespace: "phulhaar", key: "width_cm") { value }\n    depthCm: metafield(namespace: "phulhaar", key: "depth_cm") { value }\n    mediums: metafield(namespace: "phulhaar", key: "mediums") {\n      references(first: 3) {\n        nodes {\n          ... on Metaobject { field(key: "name") { value } }\n        }\n      }\n    }\n    surface: metafield(namespace: "phulhaar", key: "surface") {\n      reference {\n        ... on Metaobject { field(key: "name") { value } }\n      }\n    }\n    framed: metafield(namespace: "phulhaar", key: "framed") { value }\n    readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }\n    whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }\n    indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }\n    materialFinish: metafield(namespace: "phulhaar", key: "material_finish") { value }\n  }\n\n  fragment GarlandFields on Metaobject {\n    handle\n    name: field(key: "name") { value }\n    kicker: field(key: "kicker") { value }\n    season: field(key: "season") { value }\n    theme: field(key: "theme") { value }\n    intro: field(key: "intro") { value }\n    featured: field(key: "featured") { value }\n    order: field(key: "order") { value }\n    strung_by: field(key: "strung_by") { value }\n    cover: field(key: "cover") {\n      reference { ... on MediaImage { image { url } } }\n    }\n    guest_curator: field(key: "guest_curator") {\n      reference {\n        ... on Metaobject {\n          fields { key value }\n        }\n      }\n    }\n    works: field(key: "works") {\n      references(first: 24) {\n        nodes { ...ArtworkCard }\n      }\n    }\n  }\n\n  query Garland($handle: String!, $country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobject(handle: {type: "phulhaar_garland", handle: $handle}) {\n      ...GarlandFields\n    }\n  }\n': {
     return: GarlandQuery;
     variables: GarlandQueryVariables;
+  };
+  '#graphql\n  query KindsWithWork($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    paintings: products(first: 1, query: "product_type:\'Painting\' AND available_for_sale:true") {\n      nodes { id }\n    }\n    drawings: products(first: 1, query: "product_type:\'Drawing\' AND available_for_sale:true") {\n      nodes { id }\n    }\n    sculpture: products(first: 1, query: "product_type:\'Sculpture\' AND available_for_sale:true") {\n      nodes { id }\n    }\n    textile: products(first: 1, query: "product_type:\'Textile & craft\' AND available_for_sale:true") {\n      nodes { id }\n    }\n  }\n': {
+    return: KindsWithWorkQuery;
+    variables: KindsWithWorkQueryVariables;
   };
   '#graphql\n  query HelpQuickLinks($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_help_quick_link", first: 10) {\n      nodes {\n        title: field(key: "title") { value }\n        line: field(key: "line") { value }\n        link: field(key: "link") { value }\n        icon: field(key: "icon") { value }\n        order: field(key: "order") { value }\n      }\n    }\n  }\n': {
     return: HelpQuickLinksQuery;

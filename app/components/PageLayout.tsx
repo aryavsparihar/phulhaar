@@ -12,6 +12,7 @@ import type {Unit} from '~/lib/measure';
 import type {SiteContent} from '~/lib/site-content.server';
 import type {SocialLink} from '~/lib/lists.server';
 import type {NewestByKind} from '~/lib/newest.server';
+import type {MenuColumn} from '~/lib/menus';
 
 interface PageLayoutProps {
   cart: Promise<CartApiQueryFragment | null>;
@@ -21,6 +22,8 @@ interface PageLayoutProps {
   site: SiteContent;
   social: SocialLink[];
   newest: NewestByKind;
+  /** The footer's link columns, from Shopify menus, already fallen back to the shipped ones. */
+  footer: MenuColumn[];
   children?: React.ReactNode;
 }
 
@@ -33,6 +36,7 @@ export function PageLayout({
   site,
   social,
   newest,
+  footer,
 }: PageLayoutProps) {
   // The admin is a workspace, not a page of the shop: no shop header, footer or cart.
   const {pathname} = useLocation();
@@ -60,6 +64,7 @@ export function PageLayout({
           enquiryEmail={enquiryEmail}
           settings={site.footer}
           social={social}
+          columns={footer}
         />
       </Aside.Provider>
     </UnitProvider>

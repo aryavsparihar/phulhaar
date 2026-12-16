@@ -66,10 +66,13 @@ export async function kindsWithWork(
    */
   if (!data) return KINDS.map((kind) => kind.slug);
 
-  return KINDS.map((kind) => kind.slug).filter((slug) => {
-    const bucket = (data as Record<string, {nodes: unknown[]} | undefined>)[
-      ALIASES[slug]
-    ];
-    return (bucket?.nodes?.length ?? 0) > 0;
-  });
+  const buckets = {
+    paintings: data.paintings,
+    drawings: data.drawings,
+    sculpture: data.sculpture,
+    textile: data.textile,
+  };
+  return KINDS.map((kind) => kind.slug).filter(
+    (slug) => (buckets[ALIASES[slug]]?.nodes?.length ?? 0) > 0,
+  );
 }

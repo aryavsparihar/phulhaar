@@ -20,6 +20,7 @@ import {pageSections, socialLinks} from '~/lib/lists.server';
 import {newestByKind} from '~/lib/newest.server';
 import {kindsWithWork} from '~/lib/kinds.server';
 import {shareMeta} from '~/lib/share-meta';
+import {footerColumns} from '~/lib/menus.server';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import {PageLayout} from './components/PageLayout';
@@ -99,14 +100,16 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const {storefront, env, cart} = context;
   const config = parseEnv(env);
   // Both read metaobjects and both fall back to shipped wording, so neither can empty a page.
-  const [settings, site, newest, social, sections, kinds] = await Promise.all([
-    gallerySettings(storefront),
-    siteContent(storefront),
-    newestByKind(storefront),
-    socialLinks(storefront),
-    pageSections(storefront),
-    kindsWithWork(storefront),
-  ]);
+  const [settings, site, newest, social, sections, kinds, footer] =
+    await Promise.all([
+      gallerySettings(storefront),
+      siteContent(storefront),
+      newestByKind(storefront),
+      socialLinks(storefront),
+      pageSections(storefront),
+      kindsWithWork(storefront),
+      footerColumns(storefront, env.PUBLIC_STORE_DOMAIN),
+    ]);
 
   return {
     cart: cart.get(),
@@ -118,6 +121,9 @@ export async function loader({context, request}: Route.LoaderArgs) {
     // Which of the four kinds have an available work, so a kind with nothing in it stays out of
     // the header and the gallery tabs until the day it has something (brief 2.10).
     kinds,
+    // The footer's link columns, from one Shopify menu each, so the gallery can change them
+    // without code (brief 3.1). Falls back to the shipped wording.
+    footer,
     // Read here rather than in the browser so the first paint is already in the visitor's unit.
     // Measuring a wall in the wrong unit for a moment is the kind of flicker people distrust.
     unit: unitFromCookie(request.headers.get('cookie')),
@@ -199,6 +205,7 @@ export default function App() {
         site={data.site}
         social={data.social}
         newest={data.newest}
+        footer={data.footer}
       >
         <Outlet />
       </PageLayout>
