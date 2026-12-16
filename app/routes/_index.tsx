@@ -15,10 +15,16 @@ import {popularTags} from '~/lib/search-index.server';
 import {curatedGarlands} from '~/lib/garlands.server';
 import {currentSeasonIndex} from '~/lib/seasons';
 import {RASAS, SEASONS} from '~/lib/navigation';
+import {pageMeta} from '~/lib/share-meta';
 
-export const meta: Route.MetaFunction = () => [
-  {title: 'Phulhaar Gallery — original work by Indian artists'},
-];
+export const meta: Route.MetaFunction = ({matches}) =>
+  pageMeta({
+    title: 'Phulhaar Gallery — original work by Indian artists',
+    description:
+      'An online gallery of original work by Indian artists. Every work is one of a kind, sent by the artist who made it.',
+    path: '/',
+    matches,
+  });
 
 export async function loader({context}: Route.LoaderArgs) {
   const {storefront} = context;

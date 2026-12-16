@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200">
+  <rect width="1200" height="1200" fill="#03311a"/>
+  <g transform="translate(0,285)">
+    <rect x="0" y="0" width="1200" height="630" fill="#03311a"/>
+    <rect x="28" y="28" width="1144" height="574" fill="none" stroke="#c99a2e" stroke-width="2"/>
+    <g text-anchor="middle" font-family="Georgia, 'Times New Roman', serif">
+      <text x="600" y="258" font-size="124" fill="#fdfaf4">Phulhaar</text>
+      <text x="600" y="312" font-size="28" fill="#e6c66e" letter-spacing="11">GALLERY</text>
+    </g>
+    <line x1="370" y1="368" x2="830" y2="368" stroke="#c99a2e" stroke-width="1.5"/>
+    <g fill="#d9b44a">
+      <circle cx="600" cy="368" r="7"/>
+      <circle cx="542" cy="368" r="4"/>
+      <circle cx="658" cy="368" r="4"/>
+    </g>
+    <g text-anchor="middle" font-family="Georgia, 'Times New Roman', serif">
+      <text x="600" y="438" font-size="38" fill="#fffdf8">Original work by Indian artists</text>
+      <text x="600" y="492" font-size="26" fill="#e8ce85">Every work is one of a kind, sent by the artist who made it</text>
+    </g>
+  </g>
+</svg>

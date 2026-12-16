@@ -30,6 +30,7 @@ import {
 import {FrameChooser, PriceBreakdown} from '~/components/PriceBreakdown';
 import {chosenFrame, framesFor} from '~/lib/frames';
 import {MakeAnOffer} from '~/components/MakeAnOffer';
+import {shareMeta, shareText} from '~/lib/share-meta';
 import {resolveGstRate} from '~/lib/pricing';
 import {parseEnv} from '~/lib/env.server';
 import {
@@ -51,15 +52,29 @@ export const meta: Route.MetaFunction = ({data}) => {
   if (!data) return [{title: 'Phulhaar Gallery'}];
   const {product} = data;
   const artist = artistOf(product).name;
+  const title = `${product.title}${artist ? ` by ${artist}` : ''} — Phulhaar Gallery`;
+  const description = shareText(
+    product.seo?.description || product.description,
+  );
   return [
-    {
-      title: `${product.title}${artist ? ` by ${artist}` : ''} — Phulhaar Gallery`,
-    },
-    {
-      name: 'description',
-      content: product.seo?.description || product.description.slice(0, 160),
-    },
+    {title},
+    {name: 'description', content: description},
     {tagName: 'link', rel: 'canonical', href: data.canonicalUrl},
+    /*
+     * A work shares its own photograph rather than the gallery's card. This is the one page where
+     * the picture is the point, and it is what a buyer means to send when they message a work to
+     * someone.
+     */
+    ...shareMeta({
+      title,
+      description,
+      url: data.canonicalUrl,
+      image: product.images?.nodes?.[0]?.url ?? null,
+      imageAlt:
+        product.images?.nodes?.[0]?.altText ||
+        `${product.title}${artist ? ` by ${artist}` : ''}`,
+      type: 'product',
+    }),
   ];
 };
 

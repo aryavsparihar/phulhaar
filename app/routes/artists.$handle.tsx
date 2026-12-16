@@ -15,18 +15,26 @@ import {
   artistJsonLd,
   jsonForScript,
 } from '~/lib/artwork-page';
+import {pageMeta, shareText} from '~/lib/share-meta';
 
-export const meta: Route.MetaFunction = ({data}) => [
-  {
-    title: data
-      ? `${data.artist.name} — Phulhaar Gallery`
-      : 'Artist — Phulhaar Gallery',
-  },
-  ...(data?.artist.biography
-    ? [{name: 'description', content: data.artist.biography.slice(0, 160)}]
-    : []),
-  ...(data ? [{tagName: 'link', rel: 'canonical', href: data.url}] : []),
-];
+export const meta: Route.MetaFunction = ({data, matches, location}) => {
+  if (!data) return [{title: 'Artist — Phulhaar Gallery'}];
+  return [
+    ...pageMeta({
+      title: `${data.artist.name} — Phulhaar Gallery`,
+      description:
+        shareText(data.artist.biography) ||
+        `${data.artist.name} on Phulhaar Gallery: original work, sent by the artist who made it.`,
+      path: location.pathname,
+      matches,
+      // The artist's own portrait, so a shared profile arrives as a face and not as a card.
+      image: data.artist.portrait?.url ?? null,
+      imageAlt: data.artist.portrait?.altText || data.artist.name,
+      type: 'article',
+    }),
+    {tagName: 'link', rel: 'canonical', href: data.url},
+  ];
+};
 
 export async function loader({context, params, request}: Route.LoaderArgs) {
   const handle = params.handle ?? '';

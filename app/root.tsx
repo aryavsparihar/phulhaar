@@ -19,6 +19,7 @@ import {siteContent} from '~/lib/site-content.server';
 import {pageSections, socialLinks} from '~/lib/lists.server';
 import {newestByKind} from '~/lib/newest.server';
 import {kindsWithWork} from '~/lib/kinds.server';
+import {shareMeta} from '~/lib/share-meta';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import {PageLayout} from './components/PageLayout';
@@ -70,15 +71,29 @@ export function links() {
   ];
 }
 
-export const meta: Route.MetaFunction = () => [
-  {title: 'Phulhaar Gallery by PAT and J.K. Co.'},
-  {
-    name: 'description',
-    content:
-      'Original work by Indian artists — Madhubani, Pichwai, Gond, Warli, Pattachitra, painting, sculpture and textile. Phulhaar Gallery by PAT and J.K. Co.',
-  },
-  {name: 'theme-color', content: '#FBF8F1'},
-];
+const SITE_TITLE = 'Phulhaar Gallery by PAT and J.K. Co.';
+const SITE_DESCRIPTION =
+  'Original work by Indian artists — Madhubani, Pichwai, Gond, Warli, Pattachitra, painting, sculpture and textile. Phulhaar Gallery by PAT and J.K. Co.';
+
+/*
+ * The site-wide tags, including the ones a network reads when a link is shared. A page that sets
+ * its own title and description overrides these by name; the share card and the rest stay unless
+ * that page replaces them too, so no page can be shared with nothing at all.
+ */
+export const meta: Route.MetaFunction = ({data, location}) => {
+  const site = data?.siteUrl ?? '';
+  return [
+    {title: SITE_TITLE},
+    {name: 'description', content: SITE_DESCRIPTION},
+    {name: 'theme-color', content: '#FBF8F1'},
+    ...shareMeta({
+      title: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      url: `${site}${location.pathname}`,
+      imageAlt: 'Phulhaar Gallery — original work by Indian artists',
+    }),
+  ];
+};
 
 export async function loader({context, request}: Route.LoaderArgs) {
   const {storefront, env, cart} = context;
@@ -107,6 +122,13 @@ export async function loader({context, request}: Route.LoaderArgs) {
     // Measuring a wall in the wrong unit for a moment is the kind of flicker people distrust.
     unit: unitFromCookie(request.headers.get('cookie')),
     enquiryEmail: config.PHULHAAR_ENQUIRY_EMAIL ?? 'hello@pjk.co.in',
+    // The address this site is known by, for canonical links and for the tags a network reads
+    // when someone shares a page. The configured one wins; the request's own stands in until it
+    // is set, which is the same rule the work page follows.
+    siteUrl: (config.PHULHAAR_SITE_URL ?? new URL(request.url).origin).replace(
+      /\/$/,
+      '',
+    ),
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
     shop: getShopAnalytics({
       storefront,

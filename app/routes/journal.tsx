@@ -2,6 +2,7 @@ import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/journal';
 import {SectionHead} from '~/components/SectionHead';
 import {RASAS} from '~/lib/navigation';
+import {pageMeta} from '~/lib/share-meta';
 
 /**
  * The Journal: the gallery's stories, filed by rasa (brief 4.8).
@@ -17,14 +18,14 @@ import {RASAS} from '~/lib/navigation';
  * straight for no gain.
  */
 
-export const meta: Route.MetaFunction = () => [
-  {title: 'The Journal — Phulhaar Gallery'},
-  {
-    name: 'description',
-    content:
+export const meta: Route.MetaFunction = ({matches}) =>
+  pageMeta({
+    title: 'The Journal — Phulhaar Gallery',
+    description:
       'Stories from the studios: how the work is made, what to look for, and the people who make it.',
-  },
-];
+    path: '/journal',
+    matches,
+  });
 
 /** Tags that are rasas, lower-cased, so a tag can be matched whatever case it was typed in. */
 const RASA_SLUGS = new Set(RASAS.map((rasa) => rasa.name.toLowerCase()));

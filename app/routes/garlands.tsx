@@ -7,15 +7,16 @@ import {currentSeasonIndex} from '~/lib/seasons';
 // here because this route is where it was, and the tests say so.
 export {currentSeasonIndex};
 import {SEASONS} from '~/lib/navigation';
+import {pageMeta} from '~/lib/share-meta';
 
-export const meta: Route.MetaFunction = () => [
-  {title: 'Garlands — Phulhaar Gallery'},
-  {
-    name: 'description',
-    content:
+export const meta: Route.MetaFunction = ({matches}) =>
+  pageMeta({
+    title: 'Garlands — Phulhaar Gallery',
+    description:
       'Sets of works chosen to hang together: one garland for each of the six Indian seasons, and garlands around a colour, a room or a mood.',
-  },
-];
+    path: '/garlands',
+    matches,
+  });
 
 /**
  * Garlands (brief 4.8): works chosen to hang together.
