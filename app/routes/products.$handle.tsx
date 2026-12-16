@@ -32,6 +32,7 @@ import {chosenFrame, framesFor} from '~/lib/frames';
 import {MakeAnOffer} from '~/components/MakeAnOffer';
 import {shareMeta, shareText} from '~/lib/share-meta';
 import {FollowArtist} from '~/components/FollowArtist';
+import {SeeItOnYourWall} from '~/components/SeeItOnYourWall';
 import {resolveGstRate} from '~/lib/pricing';
 import {parseEnv} from '~/lib/env.server';
 import {
@@ -155,6 +156,19 @@ export default function Artwork() {
   const closeRoom = useCallback(() => setRoom(false), []);
   const image = images[current] ?? selectedVariant?.image;
   const viewNames = viewLabels(product.productType, images);
+  // A sculpture is placed on the floor in AR and everything else on a wall (brief 6.4).
+  const isSculpture =
+    (product.productType ?? '').trim().toLowerCase() === 'sculpture';
+  /*
+   * The first 3D model on the work. One model per frame style is generated at upload, and the
+   * first is the unframed work, which is what AR should open with: somebody checking the size on
+   * their wall has not chosen a frame yet.
+   */
+  const firstModel =
+    product.media?.nodes?.find(
+      (node): node is Extract<typeof node, {__typename: 'Model3d'}> =>
+        node?.__typename === 'Model3d' && Boolean(node.sources?.length),
+    ) ?? null;
 
   const artist = artistOf(product);
   const dimensions = dimensionsOf(product);
@@ -478,6 +492,18 @@ export default function Artwork() {
         }}
         onClose={closeLightbox}
       />
+      {/*
+       * AR, where the gallery has uploaded a 3D model of this work (brief 10). Renders nothing
+       * when there is none, which today is every work, and the room view above stays as the
+       * fallback the brief names for a device that cannot do AR.
+       */}
+      <SeeItOnYourWall
+        model={firstModel ? {...firstModel, id: firstModel.id} : null}
+        title={product.title}
+        url={canonicalUrl}
+        sculpture={isSculpture}
+      />
+
       {heightCm && widthCm ? (
         <RoomView
           open={room}
@@ -583,6 +609,21 @@ const ARTWORK_QUERY = `#graphql
       encodedVariantAvailability
       images(first: 8) {
         nodes { id url altText width height }
+      }
+      # The 3D models the gallery has uploaded against this work, for AR (brief 10). One per
+      # frame style; the first is the unframed work. Empty until the models are generated at
+      # upload, which is PJK's side, and the page simply has no AR then.
+      media(first: 6) {
+        nodes {
+          __typename
+          ... on Model3d {
+            id
+            alt
+            mediaContentType
+            sources { url mimeType format filesize }
+            previewImage { url }
+          }
+        }
       }
       options {
         name

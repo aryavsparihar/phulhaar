@@ -165,10 +165,17 @@ the founder's list.
 
 ### 10. AR
 
-**Not built at all.** There is no `model-viewer`, no GLB or USDZ, no
-`ar-placement`. The work page has the room view and the visitor's own wall photo
-from the design, which is the fallback the brief names for where AR is not
-available — so the page is not bare, but AR is absent.
+**The site's half is built; there are no models to show in it.** The work page
+renders `model-viewer` with `ar-modes="webxr scene-viewer quick-look"`,
+`ar-scale="fixed"` for true scale with no calibration step, `xr-environment`,
+and `ar-placement` set from the kind of work — `wall` for a painting, drawing
+or textile, `floor` for a sculpture. Shopify's `ModelViewer` does pass arbitrary
+`model-viewer` attributes through; the brief asked us to check, and it does.
+
+The band renders nothing when a work has no 3D model, which today is every
+work: the models are generated when a work is uploaded, and that is PJK's side.
+Until then the page keeps the room view and the visitor's own wall photo, which
+is the fallback the brief names.
 
 Answering the brief's question about what is possible where:
 

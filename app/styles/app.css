@@ -5128,3 +5128,28 @@ dialog.offer h2 {
     display: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   AR: seeing a work on your own wall (brief 10). Present only on a work the
+   gallery has uploaded a 3D model for.
+   --------------------------------------------------------------------------- */
+
+.ar-band {
+  padding: 3rem 0;
+  border-top: 1px solid var(--line-warm);
+}
+.ar-viewer {
+  display: block;
+  width: 100%;
+  height: min(60vh, 520px);
+  margin-top: 1.5rem;
+  background: var(--paper-warm);
+  border: 1px solid var(--line-warm);
+}
+.ar-on-phone {
+  margin-top: 1rem;
+}
+.ar-url {
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}

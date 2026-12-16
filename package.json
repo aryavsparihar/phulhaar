@@ -1,6 +1,6 @@
 {
   "name": "phulhaar-gallery",
-  "description": "Phulhaar Gallery by PAT and J.K. Co. \u2014 the storefront and the artists' studio",
+  "description": "Phulhaar Gallery by PAT and J.K. Co. — the storefront and the artists' studio",
   "private": true,
   "sideEffects": false,
   "version": "0.1.0",
@@ -30,6 +30,7 @@
   },
   "prettier": "@shopify/prettier-config",
   "dependencies": {
+    "@google/model-viewer": "^4.4.0",
     "@shopify/hydrogen": "~2026.4.0",
     "graphql": "^16.10.0",
     "graphql-tag": "^2.12.6",
