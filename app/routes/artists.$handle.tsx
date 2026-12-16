@@ -16,6 +16,7 @@ import {
   jsonForScript,
 } from '~/lib/artwork-page';
 import {pageMeta, shareText} from '~/lib/share-meta';
+import {FollowArtist} from '~/components/FollowArtist';
 
 export const meta: Route.MetaFunction = ({data, matches, location}) => {
   if (!data) return [{title: 'Artist — Phulhaar Gallery'}];
@@ -131,12 +132,15 @@ export default function Artist() {
               ? `${works.length} ${works.length === 1 ? 'work' : 'works'} in the gallery · ${available} available`
               : 'No works in the gallery yet'}
           </p>
-          <a
-            className="btn btn-quiet"
-            href={artistEnquiryMailto(email, {name: artist.name, url})}
-          >
-            Enquire about {artist.name}&rsquo;s work
-          </a>
+          <div className="artist-actions">
+            <FollowArtist handle={artist.handle} name={artist.name} />
+            <a
+              className="btn btn-quiet"
+              href={artistEnquiryMailto(email, {name: artist.name, url})}
+            >
+              Enquire about {artist.name}&rsquo;s work
+            </a>
+          </div>
         </div>
       </header>
 

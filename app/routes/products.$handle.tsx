@@ -31,6 +31,7 @@ import {FrameChooser, PriceBreakdown} from '~/components/PriceBreakdown';
 import {chosenFrame, framesFor} from '~/lib/frames';
 import {MakeAnOffer} from '~/components/MakeAnOffer';
 import {shareMeta, shareText} from '~/lib/share-meta';
+import {FollowArtist} from '~/components/FollowArtist';
 import {resolveGstRate} from '~/lib/pricing';
 import {parseEnv} from '~/lib/env.server';
 import {
@@ -435,9 +436,14 @@ export default function Artwork() {
           <div className="section-head">
             <h2>More by {artist.name}</h2>
             {artist.handle ? (
-              <Link className="link-arrow" to={`/artists/${artist.handle}`}>
-                All their work
-              </Link>
+              <div className="artist-actions">
+                {/* Follow belongs beside the artist's name, where someone has just decided
+                    they like the work (brief 5.4). */}
+                <FollowArtist handle={artist.handle} name={artist.name ?? ''} />
+                <Link className="link-arrow" to={`/artists/${artist.handle}`}>
+                  All their work
+                </Link>
+              </div>
             ) : null}
           </div>
           <ArtworkGrid products={moreByArtist} eager={0} />

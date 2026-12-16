@@ -4946,3 +4946,68 @@ dialog.offer h2 {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ---------------------------------------------------------------------------
+   Follow an artist. The thread ties on a click and not on arrival, so it reads
+   as something the visitor did rather than as decoration (brief 11.6).
+   --------------------------------------------------------------------------- */
+
+.artist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.follow {
+  position: relative;
+  overflow: hidden;
+}
+.follow[disabled] {
+  opacity: 0.55;
+  cursor: default;
+}
+.follow.is-following {
+  border-color: var(--gold-deep);
+  color: var(--gold-text);
+}
+
+/* The thread: a gold line that draws itself across the button once, on a new follow. */
+.follow-thread {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold-deep),
+    var(--gold-light),
+    var(--gold-deep),
+    transparent
+  );
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.follow.is-tying .follow-thread {
+  animation: follow-tie 520ms ease-out;
+}
+@keyframes follow-tie {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.follow.is-following .follow-thread {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .follow.is-tying .follow-thread {
+    animation: none;
+  }
+}
