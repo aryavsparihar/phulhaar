@@ -63,6 +63,23 @@ export async function loader({context}: Route.LoaderArgs) {
 
   const tags = await popularTags(storefront, 16).catch(() => [] as string[]);
 
+  /*
+   * The orbit slide's three works (brief 2.3). The gallery's own three win; a slide that asks
+   * for the latest three, or names none, gets them from the works already fetched for "Newly
+   * strung", so this costs no extra query.
+   */
+  const newestThree = (latest.products.nodes as ArtworkCardData[])
+    .filter(isArtwork)
+    .slice(0, 3)
+    .map((work) => ({
+      handle: work.handle,
+      title: work.title,
+      image: work.featuredImage?.url ?? null,
+    }));
+  const withOrbit = slides.map((slide) =>
+    slide.orbitLatest ? {...slide, orbit: newestThree} : slide,
+  );
+
   // The order the gallery has dragged this page's bands into, if it has (brief 2.6).
   const order = await pageOrder(storefront).catch(() => ({}) as PageOrder);
 
@@ -71,7 +88,7 @@ export async function loader({context}: Route.LoaderArgs) {
   return {
     tags,
     order,
-    slides,
+    slides: withOrbit,
     welcome,
     notes,
     stories,

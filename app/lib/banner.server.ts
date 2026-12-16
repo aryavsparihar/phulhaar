@@ -27,6 +27,26 @@ export interface BannerSlide {
   /** 0 to 60: a dark layer over a picture, so the text stays readable. */
   dimming: number;
   showVerified: boolean;
+  /**
+   * The painting standing in front of the background (brief 2.2). Either a work, which makes it
+   * a link to that work, or a plain picture when the gallery wants something that is not for
+   * sale in front.
+   */
+  front: BannerWork | null;
+  /**
+   * The orbit slide (brief 2.3): three works that come forward on hover. Empty on every other
+   * slide. Filled by the gallery's own three, or by the latest three when it has not chosen.
+   */
+  orbit: BannerWork[];
+  /** Whether this slide wants the latest three rather than the three it names. */
+  orbitLatest: boolean;
+}
+
+/** A work as the banner shows it: enough to draw it and to link to it. */
+export interface BannerWork {
+  handle: string | null;
+  title: string;
+  image: string | null;
 }
 
 /** What Home shows before anybody has written a slide. */
@@ -45,11 +65,21 @@ export const DEFAULT_SLIDE: BannerSlide = {
   picturePosition: 'fill',
   dimming: 0,
   showVerified: false,
+  front: null,
+  orbit: [],
+  orbitLatest: false,
 };
+
+interface RawProduct {
+  handle?: string | null;
+  title?: string | null;
+  featuredImage?: {url?: string | null} | null;
+}
 
 interface RawField {
   value?: string | null;
-  reference?: {image?: {url?: string | null} | null} | null;
+  reference?: ({image?: {url?: string | null} | null} & RawProduct) | null;
+  references?: {nodes?: RawProduct[] | null} | null;
 }
 
 type RawSlide = {
@@ -85,6 +115,35 @@ export function readSlide(raw: RawSlide, index: number): BannerSlide | null {
     (raw.background_picture as RawField | undefined)?.reference?.image?.url ??
     null;
 
+  /*
+   * The front painting is a work where one is chosen, and a plain picture otherwise. A work wins
+   * when both are set: it carries a title and a link, and a slide that points at a work people
+   * can buy is more useful than one that points at nothing.
+   */
+  const frontWork = (raw.front_work as RawField | undefined)?.reference;
+  const frontPicture = (raw.front_picture as RawField | undefined)?.reference
+    ?.image?.url;
+  const front: BannerWork | null = frontWork?.handle
+    ? {
+        handle: frontWork.handle,
+        title: frontWork.title ?? '',
+        image: frontWork.featuredImage?.url ?? null,
+      }
+    : frontPicture
+      ? {handle: null, title: '', image: frontPicture}
+      : null;
+
+  const orbit = (
+    (raw.orbit_works as RawField | undefined)?.references?.nodes ?? []
+  )
+    .map((node) => ({
+      handle: node.handle ?? null,
+      title: node.title ?? '',
+      image: node.featuredImage?.url ?? null,
+    }))
+    .filter((work) => work.image)
+    .slice(0, 3);
+
   return {
     id: typeof raw.id === 'string' ? raw.id : `slide-${index}`,
     order: number(raw.order, index + 1),
@@ -98,6 +157,15 @@ export function readSlide(raw: RawSlide, index: number): BannerSlide | null {
     // Clamped, because a dimming of 300 would black the slide out entirely.
     dimming: Math.min(60, Math.max(0, number(raw.dimming, 0))),
     showVerified: text(raw.show_verified) === 'true',
+    front,
+    /*
+     * Only a slide the gallery marked as the orbit carries one. Everything else gets an empty
+     * list, so the home page never has to guess which slide the orbit belongs to.
+     */
+    orbit: text(raw.is_orbit) === 'true' ? orbit : [],
+    orbitLatest:
+      text(raw.is_orbit) === 'true' &&
+      (text(raw.orbit_latest) === 'true' || orbit.length === 0),
   };
 }
 
@@ -131,6 +199,31 @@ const BANNER_QUERY = `#graphql
         picture_position: field(key: "picture_position") { value }
         dimming: field(key: "dimming") { value }
         show_verified: field(key: "show_verified") { value }
+        front_work: field(key: "front_work") {
+          reference {
+            ... on Product {
+              handle
+              title
+              featuredImage { url }
+            }
+          }
+        }
+        front_picture: field(key: "front_picture") {
+          reference { ... on MediaImage { image { url } } }
+        }
+        is_orbit: field(key: "is_orbit") { value }
+        orbit_latest: field(key: "orbit_latest") { value }
+        orbit_works: field(key: "orbit_works") {
+          references(first: 3) {
+            nodes {
+              ... on Product {
+                handle
+                title
+                featuredImage { url }
+              }
+            }
+          }
+        }
       }
     }
   }

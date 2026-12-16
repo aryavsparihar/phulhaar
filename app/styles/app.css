@@ -5042,3 +5042,89 @@ dialog.offer h2 {
 .below-space-large {
   padding-bottom: 5.5rem;
 }
+
+/* ---------------------------------------------------------------------------
+   The front painting, and the orbit slide whose works come forward on hover
+   (brief 2.2 and 2.3).
+   --------------------------------------------------------------------------- */
+
+.hero-front {
+  position: absolute;
+  right: 6%;
+  bottom: 0;
+  width: min(34%, 420px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.hero-front img {
+  display: block;
+  max-width: 100%;
+  max-height: 78vh;
+  height: auto;
+  box-shadow: 0 24px 60px rgb(10 6 8 / 35%);
+}
+
+.hero-orbit {
+  position: absolute;
+  right: 4%;
+  bottom: 8%;
+  width: min(42%, 560px);
+  height: 70%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hero-orbit-work {
+  position: absolute;
+  /* Coming forward is a transform, never a change of layout, so the other two do not move. */
+  transition:
+    transform 320ms ease,
+    box-shadow 320ms ease;
+  box-shadow: 0 14px 36px rgb(10 6 8 / 28%);
+}
+.hero-orbit-work img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hero-orbit-work:hover,
+.hero-orbit-work:focus-within {
+  transform: translateY(-10px) scale(1.06);
+  box-shadow: 0 28px 64px rgb(10 6 8 / 42%);
+  z-index: 3;
+}
+
+/* Three resting places, so the works overlap as a garland rather than sitting in a row. */
+.orbit-1 {
+  left: 0;
+  bottom: 6%;
+  width: 46%;
+  z-index: 2;
+}
+.orbit-2 {
+  left: 32%;
+  bottom: 26%;
+  width: 40%;
+  z-index: 1;
+}
+.orbit-3 {
+  right: 0;
+  bottom: 0;
+  width: 36%;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-orbit-work {
+    transition: none;
+  }
+}
+
+@media (max-width: 52rem) {
+  /* On a phone the hero is words first; the paintings would crowd them out. */
+  .hero-front,
+  .hero-orbit {
+    display: none;
+  }
+}
