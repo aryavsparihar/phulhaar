@@ -209,13 +209,23 @@ function FrontWork({work, shown}: {work: BannerWork; shown: boolean}) {
   );
   return (
     <div className="hero-front">
-      {work.handle ? (
-        <Link to={`/products/${work.handle}`} prefetch="intent">
-          {picture}
-        </Link>
-      ) : (
-        picture
-      )}
+      <div className="hero-front-frame">
+        {work.handle ? (
+          <Link to={`/products/${work.handle}`} prefetch="intent">
+            {picture}
+          </Link>
+        ) : (
+          picture
+        )}
+      </div>
+      {/* The caption the previews put under the painting: who made it, and what it is. */}
+      {work.title ? (
+        <p className="hero-front-caption">
+          {work.artist ? <strong>{work.artist}</strong> : null}
+          {work.artist ? ', ' : null}
+          <em>{work.title}</em>
+        </p>
+      ) : null}
     </div>
   );
 }

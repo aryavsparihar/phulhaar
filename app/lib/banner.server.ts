@@ -47,6 +47,8 @@ export interface BannerWork {
   handle: string | null;
   title: string;
   image: string | null;
+  /** The maker, for the caption under the painting. Absent on a plain picture. */
+  artist: string | null;
 }
 
 /** What Home shows before anybody has written a slide. */
@@ -74,6 +76,9 @@ interface RawProduct {
   handle?: string | null;
   title?: string | null;
   featuredImage?: {url?: string | null} | null;
+  artist?: {
+    reference?: {name?: {value?: string | null} | null} | null;
+  } | null;
 }
 
 interface RawField {
@@ -128,9 +133,10 @@ export function readSlide(raw: RawSlide, index: number): BannerSlide | null {
         handle: frontWork.handle,
         title: frontWork.title ?? '',
         image: frontWork.featuredImage?.url ?? null,
+        artist: frontWork.artist?.reference?.name?.value ?? null,
       }
     : frontPicture
-      ? {handle: null, title: '', image: frontPicture}
+      ? {handle: null, title: '', image: frontPicture, artist: null}
       : null;
 
   const orbit = (
@@ -140,6 +146,7 @@ export function readSlide(raw: RawSlide, index: number): BannerSlide | null {
       handle: node.handle ?? null,
       title: node.title ?? '',
       image: node.featuredImage?.url ?? null,
+      artist: node.artist?.reference?.name?.value ?? null,
     }))
     .filter((work) => work.image)
     .slice(0, 3);
@@ -205,6 +212,14 @@ const BANNER_QUERY = `#graphql
               handle
               title
               featuredImage { url }
+              # The maker's name, for the caption the previews put under the painting.
+              artist: metafield(namespace: "phulhaar", key: "artist") {
+                reference {
+                  ... on Metaobject {
+                    name: field(key: "name") { value }
+                  }
+                }
+              }
             }
           }
         }

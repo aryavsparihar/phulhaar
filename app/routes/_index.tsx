@@ -75,6 +75,10 @@ export async function loader({context}: Route.LoaderArgs) {
       handle: work.handle,
       title: work.title,
       image: work.featuredImage?.url ?? null,
+      // The same name the card beneath shows, so the caption reads as the previews draw it.
+      artist:
+        (work.artist?.reference as {displayName?: {value?: string | null}})
+          ?.displayName?.value ?? null,
     }));
   const withOrbit = slides.map((slide) =>
     slide.orbitLatest ? {...slide, orbit: newestThree} : slide,

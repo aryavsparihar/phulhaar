@@ -98,6 +98,8 @@
   /* Lines. Warm, never grey. */
   --line: #e1e1db;
   --line-warm: #dccfb8;
+  /* The warm panel the previews set the banner's painting against. */
+  --hero-panel: #efe7db;
   --line-gold: #e6d3a6;
   --line-soft: #efe4cf;
 
@@ -5048,32 +5050,50 @@ dialog.offer h2 {
    (brief 2.2 and 2.3).
    --------------------------------------------------------------------------- */
 
+/*
+ * The painting stands in the slide's second column, which the previews draw as a tinted panel
+ * running to the right edge, with the work centred in it and its caption below. A grid child
+ * rather than an absolute box, so the words beside it are laid out against it and never under.
+ */
 .hero-front {
-  position: absolute;
-  right: 6%;
-  bottom: 0;
-  width: min(34%, 420px);
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 1rem;
+  padding: 2.5rem clamp(1rem, 4vw, 3rem);
+  background: var(--hero-panel);
+}
+.hero-front-frame {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
+  min-height: 0;
 }
 .hero-front img {
   display: block;
   max-width: 100%;
-  max-height: 78vh;
+  max-height: min(52vh, 420px);
+  width: auto;
   height: auto;
-  box-shadow: 0 24px 60px rgb(10 6 8 / 35%);
+  box-shadow: 0 18px 44px rgb(10 6 8 / 28%);
+}
+.hero-front-caption {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
 }
 
 .hero-orbit {
-  position: absolute;
-  right: 4%;
-  bottom: 8%;
-  width: min(42%, 560px);
-  height: 70%;
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
+  min-height: min(52vh, 420px);
   margin: 0;
-  padding: 0;
+  padding: 2.5rem clamp(1rem, 4vw, 3rem);
   list-style: none;
+  background: var(--hero-panel);
 }
 .hero-orbit-work {
   position: absolute;
@@ -5121,8 +5141,11 @@ dialog.offer h2 {
   }
 }
 
-@media (max-width: 52rem) {
-  /* On a phone the hero is words first; the paintings would crowd them out. */
+@media (max-width: 60em) {
+  /*
+   * Below the slide's two-column breakpoint the hero is words first, and a painting squeezed
+   * under them would crowd the headline the brief cares most about.
+   */
   .hero-front,
   .hero-orbit {
     display: none;

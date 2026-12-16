@@ -115,13 +115,40 @@ describe("the header's garland, from the Shopify main-menu", () => {
     ]);
   });
 
-  it('carries a name the shipped garland has never heard of', () => {
+  it('carries a new name alongside ones it knows', () => {
     const names = namesFromMenu(
       shipped,
-      [item('Gifts', '/collections/gifts')],
+      [item('Artists', '/artists'), item('Gifts', '/collections/gifts')],
       ours,
     );
-    expect(names[0]).toEqual({label: 'Gifts', to: '/collections/gifts'});
+    expect(names[1]).toEqual({label: 'Gifts', to: '/collections/gifts'});
+  });
+
+  it("ignores a menu that is nobody's garland, which is every new store's", () => {
+    /*
+     * Shopify creates every store with a main-menu already in it. Adopting that would have
+     * replaced the garland with Shopify's own Home/Catalog/Contact -- or, on the demo store the
+     * end-to-end tests run against, with a clothing shop's Men/Women/Unisex.
+     */
+    const names = namesFromMenu(
+      shipped,
+      [
+        item('Men', '/collections/men'),
+        item('Women', '/collections/women'),
+        item('Catalog', '/collections/all'),
+      ],
+      ours,
+    );
+    expect(names).toBe(shipped);
+  });
+
+  it('takes the menu over the moment one name matches', () => {
+    const names = namesFromMenu(
+      shipped,
+      [item('Men', '/collections/men'), item('Artists', '/artists')],
+      ours,
+    );
+    expect(names.map((name) => name.label)).toEqual(['Men', 'Artists']);
   });
 
   it('skips an item with no title or no address', () => {

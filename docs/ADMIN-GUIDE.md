@@ -58,6 +58,12 @@ not break the rule below. And every kind's dropdown keeps its **Newly arrived**
 column at the end, because that column fills itself from the catalogue and a
 menu cannot express a list that fills itself.
 
+The menu is used **only once one of its names matches a name the site ships
+with**. Every Shopify store is created with a `main-menu` already in it —
+Shopify's own Home, Catalog and Contact — and that is not a garland. Rename the
+first item to `Paintings` and the menu takes over; leave it as Shopify made it
+and it is ignored.
+
 If `main-menu` is empty, or does not exist, the site uses the garland it ships
 with. The header is how everything else is found, so it is never allowed to be
 empty. The same is true name by name: a column you create and leave with no

@@ -115,6 +115,13 @@ export function columnFrom(
  * Anything the menu does not cover falls back to the shipped garland, name by name. A menu with
  * three names in it gives three names, which is the gallery's decision; a menu that does not
  * exist gives all eight, which is ours.
+ *
+ * **The menu is only adopted once it is recognisably ours.** Every Shopify store is created with
+ * a `main-menu` already in it -- Shopify's own `Home, Catalog, Contact`, or whatever a demo
+ * store was seeded with -- and reading that blindly would replace Phulhaar's garland with
+ * somebody else's shop the first time the site was deployed. So at least one top-level name has
+ * to match one the site ships with. Rename the first item to `Paintings` and the menu takes
+ * over; leave it untouched and it is ignored, which is what an untouched menu means.
  */
 export function namesFromMenu<
   T extends {
@@ -136,6 +143,12 @@ export function namesFromMenu<
   const byLabel = new Map(
     shipped.map((name) => [name.label.trim().toLowerCase(), name]),
   );
+
+  // An untouched or unrelated menu is not an instruction to throw the garland away.
+  const ourMenu = items.some((item) =>
+    byLabel.has((item.title ?? '').trim().toLowerCase()),
+  );
+  if (!ourMenu) return shipped;
 
   const out: T[] = [];
   for (const item of items) {

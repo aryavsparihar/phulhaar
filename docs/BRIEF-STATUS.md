@@ -57,8 +57,10 @@ table of where each part is edited.
 
 On **2.6**: the admin has had `Shown`, `Space above`, `Space below` and a whole
 `Page · Section order` entry since the schema was written, and nothing read any
-of them until now. They work on the home page. The other pages still render
-their bands in code order; extending it is mechanical, one page at a time.
+of them until now. They work on the home page, which is the only page built from
+several bands — everywhere else there is a single section and nothing to put in
+an order. The ordering is keyed by page name, so a page that grows bands later
+needs one line, not a mechanism.
 
 On **2.10**: a kind leaves the header, its dropdown and the gallery tabs when it
 has no available work, and returns by itself when one is listed. The gallery's
@@ -66,7 +68,11 @@ grey "empty" tab is a different thing: that marks a kind the current filters
 have emptied.
 
 **The header comes from `main-menu` too**, three levels deep: the name, its
-column headings, and the links under each heading. Two things stay in code
+column headings, and the links under each heading. It is adopted only once one
+of its names matches a name the site ships with: every Shopify store is created
+with a `main-menu` already in it, and reading that blindly would have replaced
+the garland with Shopify's own `Home, Catalog, Contact` the first time the site
+was deployed. Two things stay in code
 because they are structure rather than wording — the kind of work a name stands
 for, which is what makes it a dropdown and what the 2.10 rule keys on, and the
 self-filling "Newly arrived" column that closes every kind's panel. An empty or

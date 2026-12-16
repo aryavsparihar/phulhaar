@@ -23,6 +23,7 @@ describe('the front painting (brief 2.2)', () => {
       handle: 'peacock',
       title: 'Work peacock',
       image: 'https://cdn/peacock.jpg',
+      artist: null,
     });
   });
 

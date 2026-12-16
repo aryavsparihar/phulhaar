@@ -16,6 +16,7 @@ const work = (handle: string) => ({
   handle,
   title: `Work ${handle}`,
   image: `https://cdn/${handle}.jpg`,
+  artist: 'Sita Devi',
 });
 
 describe('the banner draws what the slide carries', () => {
@@ -39,7 +40,12 @@ describe('the banner draws what the slide carries', () => {
     const html = markup([
       {
         ...DEFAULT_SLIDE,
-        front: {handle: null, title: '', image: 'https://cdn/plain.jpg'},
+        front: {
+          handle: null,
+          title: '',
+          image: 'https://cdn/plain.jpg',
+          artist: null,
+        },
       },
     ]);
     expect(html).toContain('hero-front');
