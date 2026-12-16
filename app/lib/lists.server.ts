@@ -1,5 +1,7 @@
 import type {Storefront} from '@shopify/hydrogen';
 import {WELCOME_SEED, type WelcomeCopy} from '~/components/WelcomePopup';
+import type {PageOrder} from '~/lib/page-order';
+export type {PageOrder};
 
 /**
  * The two ordered lists the gallery edits: the Help centre's quick links and the Trade page's
@@ -396,6 +398,37 @@ export interface SectionText {
   intro: string;
   buttonLabel: string;
   buttonLink: string;
+  /**
+   * Whether the section appears at all (brief 2.6). True unless the admin says otherwise, so an
+   * entry made to change a heading never hides the band by accident.
+   */
+  shown: boolean;
+  /** Space above and below: none, small, medium or large. Empty means leave the page alone. */
+  spaceAbove: Space;
+  spaceBelow: Space;
+}
+
+/** The four amounts of space the brief offers, and '' for "as the page has it" (brief 2.6). */
+export type Space = '' | 'none' | 'small' | 'medium' | 'large';
+
+const SPACES: ReadonlyArray<Space> = ['none', 'small', 'medium', 'large'];
+
+/** A space the admin typed, or '' for anything we do not recognise. */
+export function readSpace(value: string): Space {
+  const folded = value.trim().toLowerCase();
+  return (SPACES as ReadonlyArray<string>).includes(folded)
+    ? (folded as Space)
+    : '';
+}
+
+/**
+ * Shopify stores a boolean metafield as the string "true" or "false".
+ *
+ * Anything else -- an empty field, an entry saved before the field existed -- means shown, since
+ * the dangerous mistake here is hiding a band nobody meant to hide.
+ */
+export function readShown(value: string): boolean {
+  return value.trim().toLowerCase() !== 'false';
 }
 
 const fold = (value: string) => value.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -420,6 +453,9 @@ export function readSectionText(raws: RawEntry[]): Record<string, SectionText> {
       intro: text(raw.intro),
       buttonLabel: text(raw.button_label),
       buttonLink: text(raw.button_link),
+      shown: readShown(text(raw.shown)),
+      spaceAbove: readSpace(text(raw.space_above)),
+      spaceBelow: readSpace(text(raw.space_below)),
     };
   }
 
@@ -438,6 +474,9 @@ const SECTIONS_QUERY = `#graphql
         intro: field(key: "intro") { value }
         button_label: field(key: "button_label") { value }
         button_link: field(key: "button_link") { value }
+        shown: field(key: "shown") { value }
+        space_above: field(key: "space_above") { value }
+        space_below: field(key: "space_below") { value }
       }
     }
   }
@@ -451,4 +490,63 @@ export async function pageSections(
     .catch(() => null);
 
   return readSectionText((data?.metaobjects?.nodes ?? []) as RawEntry[]);
+}
+
+/**
+ * The order the gallery has put a page's sections in (brief 2.6).
+ *
+ * `Page · Section order` has existed in the admin since the schema was written and nothing has
+ * ever read it, so dragging the list did nothing. One entry per page holds that page's sections
+ * in order; a section the list leaves out is simply not in the order, and the page falls back to
+ * where it sits in the code, so a half-filled list cannot lose a band.
+ *
+ * Keyed and folded exactly as `sectionKey` does, so the two can be compared without care.
+ */
+const ORDER_QUERY = `#graphql
+  query PageOrder($country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    metaobjects(type: "phulhaar_page_order", first: 30) {
+      nodes {
+        page: field(key: "page") { value }
+        sections: field(key: "sections") {
+          references(first: 50) {
+            nodes {
+              ... on Metaobject {
+                section: field(key: "section") { value }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+` as const;
+
+export function readPageOrder(
+  nodes: Array<{
+    page?: {value?: string | null} | null;
+    sections?: {
+      references?: {
+        nodes?: Array<{section?: {value?: string | null} | null}> | null;
+      } | null;
+    } | null;
+  }>,
+): PageOrder {
+  const out: PageOrder = {};
+  for (const node of nodes) {
+    const page = fold(node.page?.value ?? '');
+    if (!page) continue;
+    const sections = (node.sections?.references?.nodes ?? [])
+      .map((entry) => fold(entry?.section?.value ?? ''))
+      .filter(Boolean);
+    if (sections.length) out[page] = sections;
+  }
+  return out;
+}
+
+export async function pageOrder(storefront: Storefront): Promise<PageOrder> {
+  const data = await storefront
+    .query(ORDER_QUERY, {cache: storefront.CacheShort()})
+    .catch(() => null);
+  return readPageOrder(data?.metaobjects?.nodes ?? []);
 }

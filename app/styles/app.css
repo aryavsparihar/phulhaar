@@ -5011,3 +5011,34 @@ dialog.offer h2 {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Space above and below a band, as the admin sets it (brief 2.6). Only the
+   sections the gallery has given a space override carry these.
+   --------------------------------------------------------------------------- */
+
+.above-space-none {
+  padding-top: 0;
+}
+.above-space-small {
+  padding-top: 1.5rem;
+}
+.above-space-medium {
+  padding-top: 3rem;
+}
+.above-space-large {
+  padding-top: 5.5rem;
+}
+
+.below-space-none {
+  padding-bottom: 0;
+}
+.below-space-small {
+  padding-bottom: 1.5rem;
+}
+.below-space-medium {
+  padding-bottom: 3rem;
+}
+.below-space-large {
+  padding-bottom: 5.5rem;
+}

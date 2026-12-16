@@ -1035,8 +1035,60 @@ export type PageSectionsQuery = {
       button_link?: StorefrontAPI.Maybe<
         Pick<StorefrontAPI.MetaobjectField, 'value'>
       >;
+      shown?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      space_above?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
+      space_below?: StorefrontAPI.Maybe<
+        Pick<StorefrontAPI.MetaobjectField, 'value'>
+      >;
     }>;
   };
+};
+
+export type PageOrderQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type PageOrderQuery = {
+  metaobjects: {
+    nodes: Array<{
+      page?: StorefrontAPI.Maybe<Pick<StorefrontAPI.MetaobjectField, 'value'>>;
+      sections?: StorefrontAPI.Maybe<{
+        references?: StorefrontAPI.Maybe<{
+          nodes: Array<{
+            section?: StorefrontAPI.Maybe<
+              Pick<StorefrontAPI.MetaobjectField, 'value'>
+            >;
+          }>;
+        }>;
+      }>;
+    }>;
+  };
+};
+
+export type FooterMenuItemFragment = Pick<
+  StorefrontAPI.MenuItem,
+  'id' | 'title' | 'url'
+>;
+
+export type FooterMenusQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type FooterMenusQuery = {
+  gallery?: StorefrontAPI.Maybe<{
+    items: Array<Pick<StorefrontAPI.MenuItem, 'id' | 'title' | 'url'>>;
+  }>;
+  buying?: StorefrontAPI.Maybe<{
+    items: Array<Pick<StorefrontAPI.MenuItem, 'id' | 'title' | 'url'>>;
+  }>;
+  professionals?: StorefrontAPI.Maybe<{
+    items: Array<Pick<StorefrontAPI.MenuItem, 'id' | 'title' | 'url'>>;
+  }>;
+  shop: {primaryDomain: Pick<StorefrontAPI.Domain, 'url'>};
 };
 
 export type NewestWorksQueryVariables = StorefrontAPI.Exact<{
@@ -2494,9 +2546,17 @@ interface GeneratedQueryTypes {
     return: StudioNotesQuery;
     variables: StudioNotesQueryVariables;
   };
-  '#graphql\n  query PageSections($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_page_section", first: 100) {\n      nodes {\n        page: field(key: "page") { value }\n        section: field(key: "section") { value }\n        eyebrow: field(key: "eyebrow") { value }\n        heading: field(key: "heading") { value }\n        intro: field(key: "intro") { value }\n        button_label: field(key: "button_label") { value }\n        button_link: field(key: "button_link") { value }\n      }\n    }\n  }\n': {
+  '#graphql\n  query PageSections($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_page_section", first: 100) {\n      nodes {\n        page: field(key: "page") { value }\n        section: field(key: "section") { value }\n        eyebrow: field(key: "eyebrow") { value }\n        heading: field(key: "heading") { value }\n        intro: field(key: "intro") { value }\n        button_label: field(key: "button_label") { value }\n        button_link: field(key: "button_link") { value }\n        shown: field(key: "shown") { value }\n        space_above: field(key: "space_above") { value }\n        space_below: field(key: "space_below") { value }\n      }\n    }\n  }\n': {
     return: PageSectionsQuery;
     variables: PageSectionsQueryVariables;
+  };
+  '#graphql\n  query PageOrder($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    metaobjects(type: "phulhaar_page_order", first: 30) {\n      nodes {\n        page: field(key: "page") { value }\n        sections: field(key: "sections") {\n          references(first: 50) {\n            nodes {\n              ... on Metaobject {\n                section: field(key: "section") { value }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n': {
+    return: PageOrderQuery;
+    variables: PageOrderQueryVariables;
+  };
+  '#graphql\n  fragment FooterMenuItem on MenuItem {\n    id\n    title\n    url\n  }\n  query FooterMenus($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    gallery: menu(handle: "footer-gallery") {\n      items { ...FooterMenuItem }\n    }\n    buying: menu(handle: "footer-buying") {\n      items { ...FooterMenuItem }\n    }\n    professionals: menu(handle: "footer-professionals") {\n      items { ...FooterMenuItem }\n    }\n    shop {\n      primaryDomain { url }\n    }\n  }\n': {
+    return: FooterMenusQuery;
+    variables: FooterMenusQueryVariables;
   };
   '#graphql\n  query NewestWorks($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    products(first: 12, sortKey: CREATED_AT, reverse: true) {\n      nodes {\n        handle\n        title\n        vendor\n        productType\n        availableForSale\n        featuredImage { url altText }\n        artist: metafield(namespace: "phulhaar", key: "artist") {\n          reference {\n            ... on Metaobject {\n              displayName: field(key: "display_name") { value }\n            }\n          }\n        }\n      }\n    }\n  }\n': {
     return: NewestWorksQuery;
