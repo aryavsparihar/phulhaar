@@ -18,6 +18,7 @@ import {unitFromCookie} from '~/lib/measure';
 import {siteContent} from '~/lib/site-content.server';
 import {pageSections, socialLinks} from '~/lib/lists.server';
 import {newestByKind} from '~/lib/newest.server';
+import {kindsWithWork} from '~/lib/kinds.server';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import {PageLayout} from './components/PageLayout';
@@ -83,12 +84,13 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const {storefront, env, cart} = context;
   const config = parseEnv(env);
   // Both read metaobjects and both fall back to shipped wording, so neither can empty a page.
-  const [settings, site, newest, social, sections] = await Promise.all([
+  const [settings, site, newest, social, sections, kinds] = await Promise.all([
     gallerySettings(storefront),
     siteContent(storefront),
     newestByKind(storefront),
     socialLinks(storefront),
     pageSections(storefront),
+    kindsWithWork(storefront),
   ]);
 
   return {
@@ -98,6 +100,9 @@ export async function loader({context, request}: Route.LoaderArgs) {
     newest,
     social,
     sections,
+    // Which of the four kinds have an available work, so a kind with nothing in it stays out of
+    // the header and the gallery tabs until the day it has something (brief 2.10).
+    kinds,
     // Read here rather than in the browser so the first paint is already in the visitor's unit.
     // Measuring a wall in the wrong unit for a moment is the kind of flicker people distrust.
     unit: unitFromCookie(request.headers.get('cookie')),

@@ -2423,8 +2423,10 @@ form.facets {
 }
 .gn-row {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  min-width: 1040px;
+  /* One column per name shown. A kind with no available work leaves the garland entirely
+     (brief 2.10), so the count cannot be fixed at eight. */
+  grid-template-columns: repeat(var(--gn-count, 8), minmax(0, 1fr));
+  min-width: calc(var(--gn-count, 8) * 130px);
 }
 .gn-cell {
   position: relative;

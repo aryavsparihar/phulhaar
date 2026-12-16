@@ -29,6 +29,25 @@ export const KINDS = [
 
 export type KindSlug = (typeof KINDS)[number]['slug'];
 
+/**
+ * Narrow a list of navigation names to the kinds that have an available work (brief 2.10),
+ * leaving everything that is not a kind -- Traditions, Garlands, Artists, Journal -- alone.
+ *
+ * Lives here rather than beside the query that answers the question, because the header renders
+ * on the client too and a `.server` module would never reach it.
+ *
+ * `shown` of null or undefined means we never found out: the query failed, or this is a context
+ * with no loader data. Then nothing is hidden, because a navigation that quietly loses half its
+ * names is worse than one that offers a name with nothing behind it.
+ */
+export function visibleNames<T extends {kind?: KindSlug}>(
+  names: T[],
+  shown: readonly KindSlug[] | null | undefined,
+): T[] {
+  if (!shown) return names;
+  return names.filter((name) => !name.kind || shown.includes(name.kind));
+}
+
 export interface NavLinkItem {
   label: string;
   to: string;
