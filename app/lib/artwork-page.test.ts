@@ -11,6 +11,8 @@ import {
   viewsFor,
   enquiryMailto,
   jsonForScript,
+  offerMailto,
+  offerProblem,
   parseRecent,
   roomLayout,
   type ArtworkFacts,
@@ -429,5 +431,88 @@ describe('viewLabels', () => {
     for (const count of [0, 1, 6, 12]) {
       expect(viewLabels('Painting', blank(count))).toHaveLength(count);
     }
+  });
+});
+
+describe('offerMailto', () => {
+  const offer = {
+    amount: '32000',
+    note: '',
+    name: 'A Buyer',
+    email: 'buyer@example.com',
+  };
+
+  it('puts the listed price beside the offer, so both read together in the inbox', () => {
+    const mailto = offerMailto('hello@pjk.co.in', work, offer);
+    expect(bodyOf(mailto)).toContain('Listed at: INR 45000.0');
+    expect(bodyOf(mailto)).toContain('My offer: INR 32000');
+  });
+
+  it('names the work and the artist in the subject', () => {
+    expect(subjectOf(offerMailto('hello@pjk.co.in', work, offer))).toBe(
+      'Offer: Peacock at Dawn by Sita Devi',
+    );
+  });
+
+  it('says so plainly when a work carries no listed price', () => {
+    const mailto = offerMailto(
+      'hello@pjk.co.in',
+      {...work, price: null},
+      offer,
+    );
+    expect(bodyOf(mailto)).toContain('Listed at: not listed');
+  });
+
+  it('leaves out the note and the name when they were not given', () => {
+    const mailto = offerMailto('hello@pjk.co.in', work, {
+      ...offer,
+      note: '',
+      name: '',
+    });
+    expect(bodyOf(mailto)).not.toContain('A note for the artist');
+    expect(bodyOf(mailto)).not.toContain('Name:');
+    expect(bodyOf(mailto)).toContain('Email: buyer@example.com');
+  });
+
+  it('carries the note through when there is one', () => {
+    const mailto = offerMailto('hello@pjk.co.in', work, {
+      ...offer,
+      note: 'It would hang above the stairs.',
+    });
+    expect(bodyOf(mailto)).toContain('It would hang above the stairs.');
+  });
+
+  it('always says that an offer is not a purchase', () => {
+    expect(bodyOf(offerMailto('hello@pjk.co.in', work, offer))).toContain(
+      'I understand an offer is not a purchase.',
+    );
+  });
+});
+
+describe('offerProblem', () => {
+  const good = {
+    amount: '1000',
+    note: '',
+    name: '',
+    email: 'buyer@example.com',
+  };
+
+  it('passes an offer with a number and an address to reply to', () => {
+    expect(offerProblem(good)).toBeNull();
+  });
+
+  it('accepts an amount typed with grouping, since that is how people type money', () => {
+    expect(offerProblem({...good, amount: '32,000'})).toBeNull();
+  });
+
+  it('refuses nothing, zero and words', () => {
+    expect(offerProblem({...good, amount: ''})).toMatch(/amount/i);
+    expect(offerProblem({...good, amount: '0'})).toMatch(/amount/i);
+    expect(offerProblem({...good, amount: 'a lot'})).toMatch(/amount/i);
+  });
+
+  it('refuses an address it could not reply to', () => {
+    expect(offerProblem({...good, email: ''})).toMatch(/email/i);
+    expect(offerProblem({...good, email: 'buyer'})).toMatch(/email/i);
   });
 });

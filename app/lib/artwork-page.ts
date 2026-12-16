@@ -57,6 +57,74 @@ export function enquiryMailto(email: string, work: ArtworkFacts): string {
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+/** What a visitor filled into the offer dialog. */
+export interface Offer {
+  /** What they are offering, as typed: digits only by the time it gets here. */
+  amount: string;
+  /** Why it speaks to them, or where it would hang. Optional, and often the useful part. */
+  note: string;
+  name: string;
+  email: string;
+}
+
+/**
+ * The "Make an offer" message, as a mailto.
+ *
+ * An offer goes the same way an enquiry does -- the visitor's own mail client, addressed to the
+ * gallery -- because the brief is firm that there is no ticket system and nothing here stores a
+ * buyer's details. A form that posted to us would be a queue, and a queue is the thing we were
+ * told not to build. The dialog's job is to ask the right questions; the sending is still email.
+ *
+ * The listed price rides along because an offer is meaningless without it: whoever reads this
+ * needs to see what was asked and what was offered side by side, without opening the site.
+ */
+export function offerMailto(
+  email: string,
+  work: ArtworkFacts,
+  offer: Offer,
+): string {
+  const by = work.artist ? ` by ${work.artist}` : '';
+  const subject = `Offer: ${work.title}${by}`;
+  const listed = work.price
+    ? `${work.price.currencyCode} ${work.price.amount}`
+    : 'not listed';
+  const lines = [
+    'Hello,',
+    '',
+    `I would like to make an offer on this work${by}.`,
+    '',
+    `Work: ${work.title}`,
+    work.artist ? `Artist: ${work.artist}` : null,
+    `Listed at: ${listed}`,
+    `My offer: INR ${offer.amount}`,
+    '',
+    offer.note ? `A note for the artist:\n${offer.note}\n` : null,
+    offer.name ? `Name: ${offer.name}` : null,
+    offer.email ? `Email: ${offer.email}` : null,
+    work.url,
+    '',
+    'I understand an offer is not a purchase.',
+  ].filter((line) => line !== null);
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+/**
+ * Whether an offer can be sent: a number above zero, and an email with an @ in it.
+ *
+ * Deliberately shallow. The gallery reads these by hand and can write back to ask, so refusing a
+ * real person over an unusual address would cost more than it saves.
+ */
+export function offerProblem(offer: Offer): string | null {
+  const amount = Number(offer.amount.replace(/[^0-9.]/g, ''));
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return 'Please give an amount in rupees.';
+  }
+  if (!/.@./.test(offer.email.trim())) {
+    return 'Please give an email address we can reply to.';
+  }
+  return null;
+}
+
 /** Centimetres as schema.org wants them. */
 function measure(cm: number | null) {
   return cm

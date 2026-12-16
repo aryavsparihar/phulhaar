@@ -4759,3 +4759,172 @@ form.facets {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Make an offer.
+   --------------------------------------------------------------------------- */
+
+dialog.offer {
+  /* No global border-box in this sheet, so the padding below would otherwise be added to the
+     width and push the dialog past a narrow screen. */
+  box-sizing: border-box;
+  width: min(34rem, calc(100vw - 2rem));
+  padding: 2.5rem 2rem 2rem;
+  border: 1px solid var(--line-warm);
+  border-radius: 4px;
+  background: var(--paper-warm);
+  color: var(--ink);
+  position: relative;
+}
+dialog.offer::backdrop {
+  background: rgb(10 6 8 / 55%);
+}
+dialog.offer .eyebrow,
+dialog.offer h2,
+dialog.offer .offer-lede {
+  text-align: center;
+}
+dialog.offer h2 {
+  margin: 0.3rem 0 0.6rem;
+  font-size: 1.8rem;
+}
+.offer-lede {
+  margin: 0 0 1.75rem;
+  font-style: italic;
+  color: var(--ink-body);
+}
+.offer-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.offer-close:hover {
+  color: var(--ink);
+}
+
+.offer-amount {
+  margin-bottom: 1.25rem;
+}
+.offer-amount > label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.offer-amount-field {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  border-bottom: 2px solid var(--gold-deep);
+  padding-bottom: 0.25rem;
+}
+.offer-amount-field span {
+  font-size: 1.6rem;
+  color: var(--gold-text);
+}
+.offer-amount-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font-size: 1.6rem;
+  font-family: inherit;
+  color: inherit;
+  padding: 0.25rem 0;
+  min-height: 44px;
+}
+.offer-amount-field input:focus {
+  outline: none;
+}
+.offer-amount-field:focus-within {
+  border-bottom-color: var(--green);
+}
+.offer-amount > .muted {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+}
+
+.offer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0 0 1rem;
+}
+.offer-field label {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.offer-field input,
+.offer-field textarea {
+  border: 1px solid var(--line-warm);
+  border-radius: 2px;
+  background: var(--paper);
+  padding: 0.6rem 0.7rem;
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+}
+.offer-field textarea {
+  resize: vertical;
+}
+
+.offer-who {
+  display: grid;
+  gap: 0 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 34rem) {
+  .offer-who {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.offer-problem {
+  margin: 0 0 1rem;
+  color: #8a1f2e;
+}
+
+.offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-warm);
+}
+.offer-actions > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+.offer-actions > span .muted {
+  font-size: 0.82rem;
+}
+.offer-actions button[type='button'] {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+/* "Not now" is a plain way out, not a way onward: no arrow. */
+.offer-dismiss {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--ink-body);
+}
+.offer-dismiss:hover {
+  color: var(--ink);
+}

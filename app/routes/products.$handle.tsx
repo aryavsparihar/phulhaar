@@ -29,6 +29,7 @@ import {
 } from '~/lib/catalogue';
 import {FrameChooser, PriceBreakdown} from '~/components/PriceBreakdown';
 import {chosenFrame, framesFor} from '~/lib/frames';
+import {MakeAnOffer} from '~/components/MakeAnOffer';
 import {resolveGstRate} from '~/lib/pricing';
 import {parseEnv} from '~/lib/env.server';
 import {
@@ -379,6 +380,11 @@ export default function Artwork() {
                   ? 'Ask for the price'
                   : 'Enquire about this work'}
             </a>
+            {/* An offer only makes sense on something that can still be bought: offering on a
+                sold or not-for-sale work would be asking the gallery to say no. */}
+            {state === 'available' || state === 'price_on_request' ? (
+              <MakeAnOffer work={facts} email={enquiryEmail} />
+            ) : null}
             <ShareButton title={product.title} url={canonicalUrl} />
           </div>
 
