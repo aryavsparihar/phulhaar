@@ -20,7 +20,7 @@ import {pageSections, socialLinks} from '~/lib/lists.server';
 import {newestByKind} from '~/lib/newest.server';
 import {kindsWithWork} from '~/lib/kinds.server';
 import {shareMeta} from '~/lib/share-meta';
-import {footerColumns} from '~/lib/menus.server';
+import {footerColumns, headerNames} from '~/lib/menus.server';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import {PageLayout} from './components/PageLayout';
@@ -100,7 +100,7 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const {storefront, env, cart} = context;
   const config = parseEnv(env);
   // Both read metaobjects and both fall back to shipped wording, so neither can empty a page.
-  const [settings, site, newest, social, sections, kinds, footer] =
+  const [settings, site, newest, social, sections, kinds, footer, names] =
     await Promise.all([
       gallerySettings(storefront),
       siteContent(storefront),
@@ -109,6 +109,7 @@ export async function loader({context, request}: Route.LoaderArgs) {
       pageSections(storefront),
       kindsWithWork(storefront),
       footerColumns(storefront, env.PUBLIC_STORE_DOMAIN),
+      headerNames(storefront),
     ]);
 
   return {
@@ -124,6 +125,9 @@ export async function loader({context, request}: Route.LoaderArgs) {
     // The footer's link columns, from one Shopify menu each, so the gallery can change them
     // without code (brief 3.1). Falls back to the shipped wording.
     footer,
+    // The header's garland of names, from the Shopify `main-menu` (brief 2 and 7.7). Falls back
+    // to the shipped garland, because the header is how everything else is found.
+    names,
     // Read here rather than in the browser so the first paint is already in the visitor's unit.
     // Measuring a wall in the wrong unit for a moment is the kind of flicker people distrust.
     unit: unitFromCookie(request.headers.get('cookie')),

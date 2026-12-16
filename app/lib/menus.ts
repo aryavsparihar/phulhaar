@@ -96,3 +96,81 @@ export function columnFrom(
   const links = menuLinks(items, ours);
   return links.length ? {...shipped, links} : shipped;
 }
+
+/**
+ * The header's garland of names, from Shopify's `main-menu` (brief 2 and 7.7).
+ *
+ * This is the last place the site fell short of "everything I can see, I can edit". The menu
+ * nests three deep, which is what the design needs and what the Shopify admin allows: each
+ * top-level item is one of the eight names; under a kind, each child is a column heading; under
+ * a heading, each child is a link.
+ *
+ * Two things are deliberately **not** taken from the menu, because they are structure rather
+ * than wording. A name keeps the `kind` of the shipped name it matches, since that is what makes
+ * it a dropdown at all and what the "appears only when it has work" rule keys on; and the
+ * "Newly arrived" column that closes every kind's panel is appended from code, because the brief
+ * requires every dropdown to end with it and filling itself from the catalogue is not something
+ * a menu can express.
+ *
+ * Anything the menu does not cover falls back to the shipped garland, name by name. A menu with
+ * three names in it gives three names, which is the gallery's decision; a menu that does not
+ * exist gives all eight, which is ours.
+ */
+export function namesFromMenu<
+  T extends {
+    label: string;
+    to: string;
+    kind?: string;
+    columns?: Array<{
+      heading: string;
+      links: Array<{label: string; to: string}>;
+    }>;
+  },
+>(
+  shipped: T[],
+  items: ReadonlyArray<RawMenuItem> | null | undefined,
+  ours: ReadonlyArray<string | null | undefined> = [],
+): T[] {
+  if (!items?.length) return shipped;
+
+  const byLabel = new Map(
+    shipped.map((name) => [name.label.trim().toLowerCase(), name]),
+  );
+
+  const out: T[] = [];
+  for (const item of items) {
+    const label = item.title?.trim();
+    const to = menuPath(item.url, ours);
+    if (!label || !to) continue;
+
+    const match = byLabel.get(label.toLowerCase());
+
+    const columns = (item.items ?? [])
+      .map((child) => ({
+        heading: child.title?.trim() ?? '',
+        links: menuLinks(child.items, ours),
+      }))
+      .filter((column) => column.heading && column.links.length);
+
+    /*
+     * The shipped panel's last column is "Newly arrived", which every dropdown must end with.
+     * It is kept whatever the menu says, since a menu cannot express a list that fills itself.
+     */
+    const shippedTail = match?.columns?.[match.columns.length - 1];
+    const withTail =
+      columns.length && shippedTail?.heading === 'Newly arrived'
+        ? [...columns, shippedTail]
+        : columns;
+
+    out.push({
+      ...(match ?? ({} as T)),
+      label,
+      to,
+      // kind is structure, not wording: it decides whether this name is a dropdown at all.
+      ...(match?.kind ? {kind: match.kind} : {}),
+      ...(withTail.length ? {columns: withTail} : {}),
+    } as T);
+  }
+
+  return out.length ? out : shipped;
+}

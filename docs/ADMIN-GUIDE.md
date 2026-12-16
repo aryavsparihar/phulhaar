@@ -36,15 +36,32 @@ lines already written.
 | Shipping, returns, terms, privacy               | Settings → Policies                                                         |
 | The gallery's address, hours and notice         | Content → Metaobjects → **Phulhaar gallery**                                |
 
-## The header's garland of names is still in code
+## The header's garland of names
 
-The footer's three link columns come from the Shopify menus named above: change
-one and the footer changes. The header's eight names and the dropdowns under
-the four kinds do not yet — they are in `app/lib/navigation.ts`, and a
-`main-menu` in Shopify is not read. Ask for a change there and it is a small
-code change, not an edit you can make yourself. This is the one place the site
-still falls short of "everything I can see, I can edit", and it is written down
-here rather than left for you to discover by editing a menu that does nothing.
+The header's eight names, and the dropdowns under the four kinds, come from
+**Content → Menus → `main-menu`**. It nests three deep, and each level means
+something:
+
+| Level | What it is                               | Example      |
+| ----- | ---------------------------------------- | ------------ |
+| 1     | One of the names across the top          | `Paintings`  |
+| 2     | A column heading in that name's dropdown | `Traditions` |
+| 3     | A link in that column                    | `Madhubani`  |
+
+A name with nothing under it is a plain link with no dropdown, which is what
+Traditions, Garlands, Artists and The journal are.
+
+Two things are **not** taken from the menu, on purpose. Renaming `Paintings` to
+something else keeps it a paintings dropdown — what kind of work a name stands
+for is decided by the name it replaces, not by its wording, so renaming it does
+not break the rule below. And every kind's dropdown keeps its **Newly arrived**
+column at the end, because that column fills itself from the catalogue and a
+menu cannot express a list that fills itself.
+
+If `main-menu` is empty, or does not exist, the site uses the garland it ships
+with. The header is how everything else is found, so it is never allowed to be
+empty. The same is true name by name: a column you create and leave with no
+links in it does not cost you the whole dropdown.
 
 What the header _does_ do by itself: a kind of work (Paintings, Drawings,
 Sculpture, Textile & craft) appears in the garland, in its dropdown and in the

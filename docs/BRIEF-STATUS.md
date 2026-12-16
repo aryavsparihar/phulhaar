@@ -65,12 +65,16 @@ has no available work, and returns by itself when one is listed. The gallery's
 grey "empty" tab is a different thing: that marks a kind the current filters
 have emptied.
 
-**What stays in code, against the rule.** The header's garland of eight names
-and the four dropdowns are in `app/lib/navigation.ts`. A `main-menu` in Shopify
-is not read. This is the one place the site falls short of "everything I can
-see, I can edit", and it is written in the admin guide rather than left to be
-discovered by editing a menu that does nothing. The footer's three columns _are_
-read from Shopify menus.
+**The header comes from `main-menu` too**, three levels deep: the name, its
+column headings, and the links under each heading. Two things stay in code
+because they are structure rather than wording — the kind of work a name stands
+for, which is what makes it a dropdown and what the 2.10 rule keys on, and the
+self-filling "Newly arrived" column that closes every kind's panel. An empty or
+missing menu falls back to the shipped garland, name by name, because the header
+is how everything else is found.
+
+With that, nothing a visitor can read or click in the chrome is beyond the
+admin.
 
 ### 3. Footer, policies, Help centre
 
@@ -215,18 +219,14 @@ Test that it fails for a customer without the tag, as the brief asks.
 
 ## What cannot be done as described
 
-1. **"Everything I can see, I can edit" does not yet cover the header.** Doing it
-   properly means the eight names and the four dropdown panels coming from
-   `main-menu` with two levels of nesting. It is a day's work and a page of
-   fallbacks, not a line.
-2. **The feeling search cannot learn without the PJK service.** What is here
+1. **The feeling search cannot learn without the PJK service.** What is here
    searches honestly and says why it matched; it cannot improve from what people
    click, because there is nowhere to log it.
-3. **AR needs models that do not exist.** No amount of front-end work produces a
+2. **AR needs models that do not exist.** No amount of front-end work produces a
    USDZ of a painting; the generation step belongs where the upload is.
-4. **The certificate cannot be signed here.** A Class 3 DSC is a physical token
+3. **The certificate cannot be signed here.** A Class 3 DSC is a physical token
    and the signing belongs in the PJK back end.
-5. **Shopify cannot show CGST and SGST as two lines.** The brief already says so
+4. **Shopify cannot show CGST and SGST as two lines.** The brief already says so
    and settles on one combined rate in-state. Worth repeating because it is the
    one place the site will not look like the invoice.
 

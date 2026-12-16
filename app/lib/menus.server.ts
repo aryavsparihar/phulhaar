@@ -1,6 +1,6 @@
 import type {Storefront} from '@shopify/hydrogen';
-import {FOOTER_COLUMNS} from '~/lib/navigation';
-import {columnFrom, type MenuColumn} from '~/lib/menus';
+import {FOOTER_COLUMNS, NAV_NAMES, type NavName} from '~/lib/navigation';
+import {columnFrom, namesFromMenu, type MenuColumn} from '~/lib/menus';
 
 /**
  * The footer's link columns, from Shopify menus (brief 3.1).
@@ -61,4 +61,50 @@ export async function footerColumns(
   return shipped.map((column, index) =>
     columnFrom(column, byHeading[index]?.items, ours),
   );
+}
+
+/**
+ * The header's garland of names, from Shopify's `main-menu` (brief 2 and 7.7).
+ *
+ * Three levels, which is as deep as the Shopify admin nests and exactly what the design needs:
+ * the name, its column headings, and the links under each heading. A name with no children is a
+ * plain link, which is what Traditions, Garlands, Artists and The journal are.
+ *
+ * A store with no `main-menu`, or one that cannot be reached, gets the garland the site ships
+ * with. The header is how everything else is found, so it is never allowed to be empty.
+ */
+const MAIN_MENU_QUERY = `#graphql
+  query MainMenu($country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    menu(handle: "main-menu") {
+      items {
+        id
+        title
+        url
+        items {
+          id
+          title
+          url
+          items {
+            id
+            title
+            url
+          }
+        }
+      }
+    }
+    shop {
+      primaryDomain { url }
+    }
+  }
+` as const;
+
+export async function headerNames(storefront: Storefront): Promise<NavName[]> {
+  const data = await storefront
+    .query(MAIN_MENU_QUERY, {cache: storefront.CacheLong()})
+    .catch(() => null);
+
+  const ours = [data?.shop?.primaryDomain?.url];
+
+  return namesFromMenu(NAV_NAMES, data?.menu?.items, ours);
 }

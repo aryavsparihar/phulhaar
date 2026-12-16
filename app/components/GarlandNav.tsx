@@ -103,8 +103,14 @@ export function GarlandNav({newest}: {newest?: NewestByKind}) {
    * loader rather than passed down, so the rule holds wherever this nav is rendered. Until that
    * data exists -- the loader failed, or a test renders this on its own -- every name shows.
    */
-  const kinds = useRouteLoaderData<RootLoader>('root')?.kinds;
-  const names = visibleNames(NAV_NAMES, kinds);
+  const root = useRouteLoaderData<RootLoader>('root');
+  const kinds = root?.kinds;
+  /*
+   * The names themselves come from the Shopify `main-menu` where the gallery has written one
+   * (brief 2 and 7.7), and from the shipped garland where it has not. Either way the 2.10 rule
+   * is applied afterwards, so a kind with nothing in it is still left out.
+   */
+  const names = visibleNames(root?.names ?? NAV_NAMES, kinds);
 
   // A navigation closes the panel: the visitor has arrived, so the menu has done its job.
   useEffect(() => {

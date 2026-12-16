@@ -1122,6 +1122,26 @@ export type FooterMenusQuery = {
   shop: {primaryDomain: Pick<StorefrontAPI.Domain, 'url'>};
 };
 
+export type MainMenuQueryVariables = StorefrontAPI.Exact<{
+  country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
+  language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
+}>;
+
+export type MainMenuQuery = {
+  menu?: StorefrontAPI.Maybe<{
+    items: Array<
+      Pick<StorefrontAPI.MenuItem, 'id' | 'title' | 'url'> & {
+        items: Array<
+          Pick<StorefrontAPI.MenuItem, 'id' | 'title' | 'url'> & {
+            items: Array<Pick<StorefrontAPI.MenuItem, 'id' | 'title' | 'url'>>;
+          }
+        >;
+      }
+    >;
+  }>;
+  shop: {primaryDomain: Pick<StorefrontAPI.Domain, 'url'>};
+};
+
 export type NewestWorksQueryVariables = StorefrontAPI.Exact<{
   country?: StorefrontAPI.InputMaybe<StorefrontAPI.CountryCode>;
   language?: StorefrontAPI.InputMaybe<StorefrontAPI.LanguageCode>;
@@ -2607,6 +2627,10 @@ interface GeneratedQueryTypes {
   '#graphql\n  fragment FooterMenuItem on MenuItem {\n    id\n    title\n    url\n  }\n  query FooterMenus($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    gallery: menu(handle: "footer-gallery") {\n      items { ...FooterMenuItem }\n    }\n    buying: menu(handle: "footer-buying") {\n      items { ...FooterMenuItem }\n    }\n    professionals: menu(handle: "footer-professionals") {\n      items { ...FooterMenuItem }\n    }\n    shop {\n      primaryDomain { url }\n    }\n  }\n': {
     return: FooterMenusQuery;
     variables: FooterMenusQueryVariables;
+  };
+  '#graphql\n  query MainMenu($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    menu(handle: "main-menu") {\n      items {\n        id\n        title\n        url\n        items {\n          id\n          title\n          url\n          items {\n            id\n            title\n            url\n          }\n        }\n      }\n    }\n    shop {\n      primaryDomain { url }\n    }\n  }\n': {
+    return: MainMenuQuery;
+    variables: MainMenuQueryVariables;
   };
   '#graphql\n  query NewestWorks($country: CountryCode, $language: LanguageCode)\n  @inContext(country: $country, language: $language) {\n    products(first: 12, sortKey: CREATED_AT, reverse: true) {\n      nodes {\n        handle\n        title\n        vendor\n        productType\n        availableForSale\n        featuredImage { url altText }\n        artist: metafield(namespace: "phulhaar", key: "artist") {\n          reference {\n            ... on Metaobject {\n              displayName: field(key: "display_name") { value }\n            }\n          }\n        }\n      }\n    }\n  }\n': {
     return: NewestWorksQuery;
