@@ -1,5 +1,6 @@
 import {Link} from 'react-router';
 import {UnitSwitch} from '~/components/Units';
+import {CookieSettings} from '~/components/CookieSettings';
 import {FOOTER_COLUMNS} from '~/lib/navigation';
 import type {FooterSettings} from '~/lib/site-content.server';
 import type {SocialLink} from '~/lib/lists.server';
@@ -95,7 +96,7 @@ export function Footer({
         </span>
         <span className="footer-base-links">
           <Link to="/policies/privacy-policy">Privacy policy</Link>
-          <Link to="/cookies">Cookie settings</Link>
+          <CookieSettings />
           <UnitSwitch />
           <a href="#top" className="footer-top">
             Back to the top

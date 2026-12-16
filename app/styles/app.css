@@ -4930,3 +4930,19 @@ dialog.offer h2 {
 .offer-dismiss:hover {
   color: var(--ink);
 }
+
+/* "Cookie settings" opens the banner's own preferences, so it is a button that must read as the
+   links beside it in the footer base. */
+.footer-cookie-settings {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.footer-cookie-settings:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

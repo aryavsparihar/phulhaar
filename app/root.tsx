@@ -121,7 +121,13 @@ export async function loader({context, request}: Route.LoaderArgs) {
        */
       checkoutDomain: env.PUBLIC_CHECKOUT_DOMAIN || env.PUBLIC_STORE_DOMAIN,
       storefrontAccessToken: env.PUBLIC_STOREFRONT_API_TOKEN,
-      withPrivacyBanner: false,
+      /*
+       * On, so that "Cookie settings" in the footer can open the banner's own preferences, as
+       * the brief asks (3.2). This does not put a banner in front of anyone by itself: Shopify
+       * shows one only once the gallery has configured it in Settings > Customer privacy, which
+       * keeps the decision where the founder can make it rather than in this file.
+       */
+      withPrivacyBanner: true,
       country: storefront.i18n.country,
       language: storefront.i18n.language,
     },
