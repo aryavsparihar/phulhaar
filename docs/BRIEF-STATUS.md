@@ -257,3 +257,27 @@ sent:
 The light model, the map projection and the feeling search were built from the
 numbers quoted in the brief itself, and can now be checked against the scripts
 they came from. That check has not been done yet.
+
+### The lamp does not sway yet
+
+The work page's lamp is real: it stands in the room view, it can be dragged and
+moved with the arrow keys, and the light model behind it is the brief's own.
+What it does not do is the one thing the design calls out — the fringe under
+the shade swaying as the lamp is moved.
+
+The reason is worth writing down, because it looks like a small CSS job and is
+not. `public/art/lamp.svg` is the still export from `vector-art/`, flattened
+with every class stripped, and the room draws it with `<image href=...>`, which
+CSS cannot reach into. The swaying lamp in `Artwork.dc.html` is a different
+thing: an HTML button composing three separate SVGs (the finial, the base, the
+shade with 34 fringe strands) over two styled spans for the glow and the
+column, with each strand carrying a `--k` index that staggers its delay.
+
+Doing it properly means lifting the lamp out of the room's SVG and overlaying
+it as HTML, which is how the design has it. The coordinate mapping is simple —
+the lamp's position is already in wall centimetres, so it is a percentage of
+the stage — but it moves a tested, working component, and **it cannot be looked
+at today**: the room view only opens on a work with a height and a width, and
+the store has no listed artwork, so the page 404s. That is the catalogue
+problem at the top of this document reaching into the build. It should be done
+with a real work on screen, not from the markup alone.
