@@ -32,3 +32,11 @@ overrides:
   # mini-oxygen's own copy only. miniflare's undici 5 line is left alone deliberately: moving it
   # to 7 would be a three-major jump through a runtime emulator.
   undici@>=7: ^7.30.1
+  # GHSA-p4f5-76q4-ffq7: a Vite dev server bound to the network allows remote code execution.
+  # Oxygen never runs the dev server, so the deployed site was never exposed, but a developer
+  # running `pnpm dev` on a shared network was. Hydrogen brings in both Vite lines, and each is
+  # pinned to its own patch rather than everything being forced onto 8: vite-node still wants
+  # the 7 line, and dragging it across a major version to settle an advisory would trade a
+  # dev-server bug for a build that does not run.
+  vite@>=7.0.0 <7.3.8: '>=7.3.8 <8'
+  vite@>=8.3.0 <8.3.7: '>=8.3.7'
