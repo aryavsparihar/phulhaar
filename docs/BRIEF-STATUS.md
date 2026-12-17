@@ -236,14 +236,24 @@ Test that it fails for a customer without the tag, as the brief asks.
    and settles on one combined rate in-state. Worth repeating because it is the
    one place the site will not look like the invoice.
 
-## A file that never arrived
+## The design pack has arrived
 
-The ticket names three attachments. Two are here: the brief and
-`Phulhaar-page-previews.zip`. **`Phulhaar-design-files-and-scripts.zip` has not
-reached us.** That is the one holding `phulhaar_feeling_search.py`,
-`phulhaar_light_model.py`, the map generator and the per-page design files.
+`Phulhaar-design-files-and-scripts.zip` was missing when this document was
+first written. It is here now, and it is the most useful thing we have been
+sent:
+
+- **`design-pages/`** — the design file for all 18 pages, each holding its
+  markup, its styles and its behaviour script. These are the reference for
+  exact colours, spacing, wording and the logic of every moving part, and they
+  are far better than the page previews for that purpose because they can be
+  read rather than squinted at.
+- **`vector-art/`** — the girl standing and sitting, and the Victorian standard
+  lamp, as clean vector drawings.
+- **`scripts/`** — `phulhaar_light_model.py` and its `light_data.py`,
+  `phulhaar_map_generator.py` and its `place_data.py`, and
+  `phulhaar_feeling_search.py`, a working offline reference for section 7 with
+  a `selftest` command.
 
 The light model, the map projection and the feeling search were built from the
-numbers quoted in the brief itself, so nothing is blocked. But the brief says
-the light model's numbers come from that script, and we have not been able to
-check ours against it. Please send it when convenient.
+numbers quoted in the brief itself, and can now be checked against the scripts
+they came from. That check has not been done yet.

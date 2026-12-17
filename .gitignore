@@ -31,3 +31,12 @@ AGENTS.md
 
 # TypeScript incremental build state
 *.tsbuildinfo
+
+# The design pack and page previews the founder sends.
+#
+# They are reference material, not source: the design pages are ~350 KB each and the images are
+# placeholder museum paintings that must never reach the live site. The repo is public, so
+# eleven megabytes of somebody else's artwork has no business in it. Keep them in the working
+# folder and read them from there.
+Phulhaar-design-files-and-scripts.zip
+Phulhaar-page-previews.zip

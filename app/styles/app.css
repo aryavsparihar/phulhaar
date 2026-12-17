@@ -5176,3 +5176,91 @@ dialog.offer h2 {
   font-variant-numeric: tabular-nums;
   word-break: break-all;
 }
+
+/* ---------------------------------------------------------------------------
+   "Beside her": the work at its true size next to a girl 110 cm tall
+   (brief 4.7). Colours, spacing and the blink are the design pack's own.
+   --------------------------------------------------------------------------- */
+
+.scl {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #f6f1ea 0, #efe6da 100%);
+}
+.sfloor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7%;
+  background: linear-gradient(180deg, #d9c8ae, #cdb997);
+  box-shadow: 0 -1px 0 #c2ad8a;
+}
+.sart {
+  position: absolute;
+  left: 58%;
+  transform: translateX(-50%);
+  box-shadow: 0 24px 34px -22px rgb(38 22 31 / 60%);
+  border: 5px solid #ffffff;
+  box-sizing: border-box;
+  background-size: cover;
+  background-position: center;
+}
+
+/* The girl herself. Her transform origins are joints, so they are not arbitrary. */
+.kd {
+  position: absolute;
+  overflow: visible;
+  filter: drop-shadow(0 4px 5px rgb(38 22 31 / 16%));
+  shape-rendering: geometricPrecision;
+}
+.kd.kZ {
+  left: 14%;
+  width: auto;
+  aspect-ratio: 120 / 210;
+}
+.kd .kna {
+  transform-origin: 44px 98px;
+}
+.kd .kfa {
+  transform-origin: 76px 98px;
+}
+.kd .kh {
+  transform-origin: 60px 90px;
+}
+.kd .keyes {
+  transform-origin: 60px 59px;
+  animation: kd-blink 4.4s ease-in-out infinite;
+}
+.kd .km2,
+.kd .kht,
+.kd .kwink {
+  opacity: 0;
+}
+@keyframes kd-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The design stops her too: she is a measuring stick, not a performance. */
+  .kd,
+  .kd * {
+    animation: none !important;
+  }
+}
+
+/* The "Beside her" thumbnail is the drawing in miniature: there is no photograph to show. */
+.thumb-drawn-mark {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+}

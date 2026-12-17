@@ -511,3 +511,51 @@ export function viewLabels(
     return names[index] ?? `Another view, ${index + 1 - names.length}`;
   });
 }
+
+/**
+ * "Beside her": the work at its true size next to a girl 110 cm tall (brief 4.7).
+ *
+ * The sixth view has always been named in `viewsFor`, but it expected a photograph somebody
+ * would have to take for every work. The design draws it instead, which is the only way it can
+ * ever be right: the work's own measurements decide how tall it stands, so the view is true for
+ * every work the day it is listed and needs nothing from the gallery.
+ *
+ * The numbers are the design's own. The wall is treated as 250 cm from floor to the top of the
+ * view, with the bottom 7% given to the floor, so `usable` is what is left for things standing
+ * on it. A work taller than 240 cm is held at 240 so it cannot climb out of the frame, and one
+ * hung low still clears the skirting: the lower bound of 10 cm on the hanging height is what
+ * stops a tiny work sitting on the floor.
+ *
+ * The girl's drawing is 210 units tall for 120.31 cm, with 14 units of blank beneath her feet;
+ * `girlBottom` takes that blank back off so she stands on the floor line rather than above it.
+ */
+export const SCALE_WALL_CM = 250;
+export const SCALE_FLOOR_PCT = 7;
+/** The height the girl's drawing stands for, blank space below her feet included. */
+export const SCALE_GIRL_CM = 120.31;
+
+export interface ScaleView {
+  /** Height of the work, as a percentage of the view. */
+  artHeight: number;
+  /** How far the work's bottom edge sits above the view's bottom, as a percentage. */
+  artBottom: number;
+  girlHeight: number;
+  girlBottom: number;
+}
+
+export function scaleView(heightCm: number | null | undefined): ScaleView {
+  const usable = 100 - SCALE_FLOOR_PCT;
+  // A work with no measurement is drawn at a middling 60 cm rather than vanishing to nothing.
+  const height = heightCm && heightCm > 0 ? heightCm : 60;
+
+  const girlHeight = (SCALE_GIRL_CM / SCALE_WALL_CM) * usable;
+
+  return {
+    artHeight: (Math.min(height, SCALE_WALL_CM - 10) / SCALE_WALL_CM) * usable,
+    artBottom:
+      SCALE_FLOOR_PCT +
+      (Math.max(10, 150 - height / 2) / SCALE_WALL_CM) * usable,
+    girlHeight,
+    girlBottom: SCALE_FLOOR_PCT - (14 / 210) * girlHeight,
+  };
+}
