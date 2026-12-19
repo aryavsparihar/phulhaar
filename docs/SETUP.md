@@ -123,12 +123,17 @@ Install it and copy the **Admin API access token**. It begins `shpat_`.
 Paste the token into the prompt; `read -s` does not echo it, and the `space` before the command
 keeps it out of your shell history if `HISTCONTROL=ignorespace` is set.
 
+These replace the line rather than appending one. An earlier version of this page appended, which
+works once and then quietly leaves two definitions of the same key in `.env` the second time a
+token is rotated — and since the last one wins, which token you are actually using stops being
+obvious at exactly the moment you are debugging why it was refused.
+
 ```bash
- read -rs -p "Admin API token: " T && printf 'PRIVATE_ADMIN_API_TOKEN="%s"\n' "$T" >> .env && unset T
+ read -rs -p "Admin API token: " T && { grep -v '^PRIVATE_ADMIN_API_TOKEN=' .env > .env.new; printf 'PRIVATE_ADMIN_API_TOKEN="%s"\n' "$T" >> .env.new; mv .env.new .env; }; unset T
 ```
 
 ```bash
- read -rs -p "Storefront API token: " T && printf 'PUBLIC_STOREFRONT_API_TOKEN="%s"\n' "$T" >> .env && unset T
+ read -rs -p "Storefront API token: " T && { grep -v '^PUBLIC_STOREFRONT_API_TOKEN=' .env > .env.new; printf 'PUBLIC_STOREFRONT_API_TOKEN="%s"\n' "$T" >> .env.new; mv .env.new .env; }; unset T
 ```
 
 Then set `PUBLIC_STORE_DOMAIN` in `.env` to your `*.myshopify.com` domain.
