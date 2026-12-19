@@ -93,7 +93,7 @@ right as the pages are built. A definition is counted as reached only if a page
 queries it or something reachable points at it -- a kind of entry pointed at
 only by another unread one is still unread.
 
-## Three rules worth knowing
+## Four rules worth knowing
 
 **Leaving a field empty means "use the wording the site ships with."** It does not mean "show
 nothing". So a half-filled entry is safe: every other line keeps its default. To actually remove
@@ -104,6 +104,19 @@ The site cannot read a definition without it, and the symptom is that your chang
 appear. `pnpm shopify:setup` sets this for every definition it creates.
 
 **An entry must be Active.** A draft entry is invisible to the site.
+
+**A work must be published to the website's own sales channel.** This one catches everybody. A
+product you upload is published to the Online Store, which is a different shop from this one. The
+website is its own sales channel, and it is only ever sent the products published to it — so a
+work can be Active, complete and perfectly visible in the admin and still not exist as far as the
+site is concerned. On the product page, open the sales channels link to get the **Manage
+publishing** dialog and tick the website's channel alongside the Online Store.
+
+Doing that by hand for every upload gets old quickly. `pnpm publish-works --dry-run` lists what is
+missing, and `pnpm publish-works` publishes every work that has an artist. It only ever adds, and
+it tells you which products have no artist, since those stay hidden regardless. To stop the
+problem recurring, set up a Shopify **Flow** that publishes to the website's channel whenever a
+product is created.
 
 ## What stays in code
 
