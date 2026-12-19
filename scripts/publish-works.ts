@@ -33,8 +33,18 @@ const channelFlag = process.argv
   ?.slice('--channel='.length)
   .trim();
 
-/** Channels that are never the website, whatever else the store has turned on. */
-const NOT_THE_WEBSITE = ['online store', 'point of sale', 'shop'];
+/**
+ * Channels that are never the website, whatever else the store has turned on. Agentic is on this
+ * list because Shopify turns it on by itself: left out, it is a second candidate and the script
+ * stops to ask which one you meant on a store that only ever had one answer.
+ */
+const NOT_THE_WEBSITE = [
+  'online store',
+  'point of sale',
+  'shop',
+  'agentic',
+  'inbox',
+];
 
 interface GraphQLResponse<T> {
   data?: T;
