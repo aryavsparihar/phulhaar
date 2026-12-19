@@ -118,6 +118,24 @@ it tells you which products have no artist, since those stay hidden regardless. 
 problem recurring, set up a Shopify **Flow** that publishes to the website's channel whenever a
 product is created.
 
+**The artist has to be a link, not a name.** Products brought in by the Store Migration app carry
+their artist as plain text, in a field called `custom.artist_name`. Nothing on the site reads it.
+The site reads **Artist**, which is a link to an artist entry — and that is the point, because a
+name cannot carry a biography, a portrait, a state, a tradition or a page of her own, and two
+spellings of one artist are two artists to a name and one to a link.
+
+This catches people because the product looks right: the artist's name is sitting there on the
+page, in a field a row or two above the real one. The work is still invisible. Make the artist
+under **Content > Metaobjects > Artist**, set it **Active**, then pick it in the product's
+**Artist** field.
+
+`pnpm link-artists --dry-run` does the whole catalogue at once: it reads the migrated names,
+matches them to artists that already exist, and prints the names that match nothing. Read that
+list before you trust it — a misspelling in an import becomes a second artist, and merging two
+artists after works are attached to both is hand work. When it looks right,
+`pnpm link-artists --create-artists` makes the missing ones and links everything up. It never
+unlinks anything or overwrites an artist someone has already set by hand.
+
 ## What stays in code
 
 The layout grid and the spacing inside each component, the animations, the light model and how the

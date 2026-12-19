@@ -25,6 +25,7 @@
     "check:env": "tsx scripts/check-env.ts",
     "shopify:setup": "tsx scripts/shopify-setup.ts",
     "mock:pjk": "tsx mocks/pjk/server.ts",
+    "link-artists": "tsx --env-file-if-exists=.env scripts/link-artists.ts",
     "publish-works": "tsx --env-file-if-exists=.env scripts/publish-works.ts",
     "pre-launch": "tsx scripts/pre-launch.ts",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:env && pnpm test && pnpm shopify:setup --dry-run && pnpm build && pnpm pre-launch"
