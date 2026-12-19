@@ -13,10 +13,16 @@ import {
   statesInUse,
   type DirectoryQuery,
 } from '~/lib/artist-directory';
+import {pageMeta} from '~/lib/share-meta';
 
-export const meta: Route.MetaFunction = () => [
-  {title: 'Artists — Phulhaar Gallery'},
-];
+export const meta: Route.MetaFunction = ({matches}) =>
+  pageMeta({
+    title: 'Artists — Phulhaar Gallery',
+    description:
+      'The artists who make the work: where they are from, the tradition they work in, and what they have in the gallery now.',
+    path: '/artists',
+    matches,
+  });
 
 export async function loader({context, request}: Route.LoaderArgs) {
   // Artists are `phulhaar_artist` metaobjects, created from PJK's profile (see docs/DATA-MODEL.md).

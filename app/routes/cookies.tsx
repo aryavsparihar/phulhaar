@@ -8,9 +8,12 @@ export const meta: Route.MetaFunction = () => [
 /**
  * Cookie settings.
  *
- * There is no consent banner on this site, and this page explains why rather than hiding it: no
- * cookie here is used for advertising or for following anyone between sites, so there is nothing
- * to consent to. The day that changes, a banner comes with it, and the default will be to decline.
+ * No cookie here is used for advertising or for following anyone between sites, so today there is
+ * nothing to consent to, and this page says so rather than hiding it.
+ *
+ * It is also where "Cookie settings" in the footer lands while Shopify's own banner is not set up
+ * in Settings > Customer privacy. Once it is, that link opens the banner's preferences instead
+ * (brief 3.2), because consent belongs to whatever recorded it.
  */
 export default function Cookies() {
   return (
@@ -60,8 +63,10 @@ export default function Cookies() {
         <h2>What there is not</h2>
         <p>
           No advertising trackers, no Meta pixel, no Google Ads tags. Nothing
-          about what you looked at is sold or shared. That is why there is no
-          consent banner: there is nothing here to consent to.
+          about what you looked at is sold or shared. That is why you have not
+          been asked to agree to anything: there is nothing here to consent to.
+          If that ever changes, you will be asked first, and the answer we
+          assume until you give one is no.
         </p>
 
         <h2>Clearing them</h2>

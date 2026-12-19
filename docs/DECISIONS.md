@@ -330,9 +330,17 @@ Needed before the phases that depend on them, not now:
   studio.
 - **International buyers:** now, later, or never.
 - **Prints and editions:** originals only at first, or editions too.
-- **"Make an offer":** the default is enquiry by email only, which is a firm rule in the brief.
 
 Settled already:
+
+- **"Make an offer", built 16 December 2026, as an email.** The previews carry it, and the Help
+  centre had been telling visitors it was on every work page for some time, so the page now has
+  it. It does not bend the firm rule: the dialog asks for an amount, an optional note, a name and
+  an address, then hands the lot to the visitor's own mail client addressed to the gallery, the
+  same way "Enquire about this work" does. Nothing is posted to us and nothing is stored. A form
+  that wrote to a queue here would be the ticket system the brief rules out; an offer is an
+  enquiry with a number in it, and that is all this is. What is still undecided is the answering:
+  who replies, how fast, and whether an offer is ever binding.
 
 - **Launch:** as soon as possible, so the first release is deliberately minimal. See
   `docs/PHASES.md`.

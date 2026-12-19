@@ -29,6 +29,11 @@ import {
 } from '~/lib/catalogue';
 import {FrameChooser, PriceBreakdown} from '~/components/PriceBreakdown';
 import {chosenFrame, framesFor} from '~/lib/frames';
+import {MakeAnOffer} from '~/components/MakeAnOffer';
+import {shareMeta, shareText} from '~/lib/share-meta';
+import {FollowArtist} from '~/components/FollowArtist';
+import {SeeItOnYourWall} from '~/components/SeeItOnYourWall';
+import {BesideHer} from '~/components/BesideHer';
 import {resolveGstRate} from '~/lib/pricing';
 import {parseEnv} from '~/lib/env.server';
 import {
@@ -50,15 +55,29 @@ export const meta: Route.MetaFunction = ({data}) => {
   if (!data) return [{title: 'Phulhaar Gallery'}];
   const {product} = data;
   const artist = artistOf(product).name;
+  const title = `${product.title}${artist ? ` by ${artist}` : ''} — Phulhaar Gallery`;
+  const description = shareText(
+    product.seo?.description || product.description,
+  );
   return [
-    {
-      title: `${product.title}${artist ? ` by ${artist}` : ''} — Phulhaar Gallery`,
-    },
-    {
-      name: 'description',
-      content: product.seo?.description || product.description.slice(0, 160),
-    },
+    {title},
+    {name: 'description', content: description},
     {tagName: 'link', rel: 'canonical', href: data.canonicalUrl},
+    /*
+     * A work shares its own photograph rather than the gallery's card. This is the one page where
+     * the picture is the point, and it is what a buyer means to send when they message a work to
+     * someone.
+     */
+    ...shareMeta({
+      title,
+      description,
+      url: data.canonicalUrl,
+      image: product.images?.nodes?.[0]?.url ?? null,
+      imageAlt:
+        product.images?.nodes?.[0]?.altText ||
+        `${product.title}${artist ? ` by ${artist}` : ''}`,
+      type: 'product',
+    }),
   ];
 };
 
@@ -138,6 +157,19 @@ export default function Artwork() {
   const closeRoom = useCallback(() => setRoom(false), []);
   const image = images[current] ?? selectedVariant?.image;
   const viewNames = viewLabels(product.productType, images);
+  // A sculpture is placed on the floor in AR and everything else on a wall (brief 6.4).
+  const isSculpture =
+    (product.productType ?? '').trim().toLowerCase() === 'sculpture';
+  /*
+   * The first 3D model on the work. One model per frame style is generated at upload, and the
+   * first is the unframed work, which is what AR should open with: somebody checking the size on
+   * their wall has not chosen a frame yet.
+   */
+  const firstModel =
+    product.media?.nodes?.find(
+      (node): node is Extract<typeof node, {__typename: 'Model3d'}> =>
+        node?.__typename === 'Model3d' && Boolean(node.sources?.length),
+    ) ?? null;
 
   const artist = artistOf(product);
   const dimensions = dimensionsOf(product);
@@ -172,6 +204,22 @@ export default function Artwork() {
   const buyable = state === 'available' && !!selectedVariant;
   const enquiryEmail = root?.enquiryEmail ?? 'hello@pjk.co.in';
   const heightCm = numberOf(product.heightCm) ?? null;
+
+  /*
+   * "Beside her" is offered on every painting, drawing and textile whose height is known, even
+   * one with a single photograph, because it is drawn rather than photographed. A sculpture is
+   * left out: its views are The work, Close up and Maker's mark, and it has no wall.
+   */
+  const drawnBeside =
+    !isSculpture && Boolean(heightCm) && !viewNames.includes('Beside her');
+  /*
+   * Whether the view on the stage is the drawn one -- the extra view after the photographs, or
+   * a photograph the gallery has itself named "Beside her".
+   */
+  const besideHer =
+    drawnBeside && current === images.length
+      ? true
+      : viewNames[current] === 'Beside her';
   const widthCm = numberOf(product.widthCm) ?? null;
   const facts: ArtworkFacts = {
     title: product.title,
@@ -262,7 +310,22 @@ export default function Artwork() {
       <div className="artwork">
         <div>
           <div className="artwork-stage">
-            {image ? (
+            {besideHer ? (
+              /*
+               * "Beside her" is drawn, not photographed (brief 4.7): the work's own height puts
+               * it against a 250 cm wall next to a girl 110 cm tall. It is the one view that is
+               * right for every work the day it is listed, because nothing has to be shot for it.
+               */
+              <BesideHer
+                image={images[0]?.url ?? null}
+                heightCm={heightCm}
+                aspectRatio={
+                  images[0]?.width && images[0]?.height
+                    ? images[0].width / images[0].height
+                    : null
+                }
+              />
+            ) : image ? (
               <button
                 type="button"
                 className="artwork-open"
@@ -281,7 +344,7 @@ export default function Artwork() {
               <span className="muted">Image to follow</span>
             )}
           </div>
-          {images.length > 1 ? (
+          {images.length > 1 || drawnBeside ? (
             <div className="artwork-thumbs">
               {images.map((thumb, index) => (
                 <button
@@ -305,6 +368,25 @@ export default function Artwork() {
                   <span>{viewNames[index]}</span>
                 </button>
               ))}
+              {drawnBeside ? (
+                <button
+                  type="button"
+                  className="thumb-drawn"
+                  aria-current={current === images.length}
+                  aria-label="Beside her"
+                  onClick={() => setCurrent(images.length)}
+                >
+                  {/* No photograph to show, so the thumbnail is the drawing itself. */}
+                  <span className="thumb-drawn-mark" aria-hidden="true">
+                    <BesideHer
+                      image={null}
+                      heightCm={heightCm}
+                      aspectRatio={null}
+                    />
+                  </span>
+                  <span>Beside her</span>
+                </button>
+              ) : null}
             </div>
           ) : null}
           {heightCm && widthCm ? (
@@ -379,6 +461,11 @@ export default function Artwork() {
                   ? 'Ask for the price'
                   : 'Enquire about this work'}
             </a>
+            {/* An offer only makes sense on something that can still be bought: offering on a
+                sold or not-for-sale work would be asking the gallery to say no. */}
+            {state === 'available' || state === 'price_on_request' ? (
+              <MakeAnOffer work={facts} email={enquiryEmail} />
+            ) : null}
             <ShareButton title={product.title} url={canonicalUrl} />
           </div>
 
@@ -414,9 +501,14 @@ export default function Artwork() {
           <div className="section-head">
             <h2>More by {artist.name}</h2>
             {artist.handle ? (
-              <Link className="link-arrow" to={`/artists/${artist.handle}`}>
-                All their work
-              </Link>
+              <div className="artist-actions">
+                {/* Follow belongs beside the artist's name, where someone has just decided
+                    they like the work (brief 5.4). */}
+                <FollowArtist handle={artist.handle} name={artist.name ?? ''} />
+                <Link className="link-arrow" to={`/artists/${artist.handle}`}>
+                  All their work
+                </Link>
+              </div>
             ) : null}
           </div>
           <ArtworkGrid products={moreByArtist} eager={0} />
@@ -451,6 +543,18 @@ export default function Artwork() {
         }}
         onClose={closeLightbox}
       />
+      {/*
+       * AR, where the gallery has uploaded a 3D model of this work (brief 10). Renders nothing
+       * when there is none, which today is every work, and the room view above stays as the
+       * fallback the brief names for a device that cannot do AR.
+       */}
+      <SeeItOnYourWall
+        model={firstModel ? {...firstModel, id: firstModel.id} : null}
+        title={product.title}
+        url={canonicalUrl}
+        sculpture={isSculpture}
+      />
+
       {heightCm && widthCm ? (
         <RoomView
           open={room}
@@ -556,6 +660,21 @@ const ARTWORK_QUERY = `#graphql
       encodedVariantAvailability
       images(first: 8) {
         nodes { id url altText width height }
+      }
+      # The 3D models the gallery has uploaded against this work, for AR (brief 10). One per
+      # frame style; the first is the unframed work. Empty until the models are generated at
+      # upload, which is PJK's side, and the page simply has no AR then.
+      media(first: 6) {
+        nodes {
+          __typename
+          ... on Model3d {
+            id
+            alt
+            mediaContentType
+            sources { url mimeType format filesize }
+            previewImage { url }
+          }
+        }
       }
       options {
         name

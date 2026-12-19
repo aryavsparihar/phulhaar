@@ -1,6 +1,6 @@
 {
   "name": "phulhaar-gallery",
-  "description": "Phulhaar Gallery by PAT and J.K. Co. \u2014 the storefront and the artists' studio",
+  "description": "Phulhaar Gallery by PAT and J.K. Co. — the storefront and the artists' studio",
   "private": true,
   "sideEffects": false,
   "version": "0.1.0",
@@ -25,11 +25,14 @@
     "check:env": "tsx scripts/check-env.ts",
     "shopify:setup": "tsx scripts/shopify-setup.ts",
     "mock:pjk": "tsx mocks/pjk/server.ts",
+    "link-artists": "tsx --env-file-if-exists=.env scripts/link-artists.ts",
+    "publish-works": "tsx --env-file-if-exists=.env scripts/publish-works.ts",
     "pre-launch": "tsx scripts/pre-launch.ts",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm check:env && pnpm test && pnpm shopify:setup --dry-run && pnpm build && pnpm pre-launch"
   },
   "prettier": "@shopify/prettier-config",
   "dependencies": {
+    "@google/model-viewer": "^4.4.0",
     "@shopify/hydrogen": "~2026.4.0",
     "graphql": "^16.10.0",
     "graphql-tag": "^2.12.6",

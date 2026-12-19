@@ -70,6 +70,14 @@ const schema = z.object({
   PHULHAAR_SITE_URL: z.string().trim().url().optional().catch(undefined),
 
   /*
+   * The 10% trade discount code (brief 11.2). The site puts it on the cart for a signed-in trade
+   * customer so that it is never typed or shown. Optional: with no code set, nothing is applied
+   * and nothing breaks, which is the right state until the gallery has made the code and
+   * restricted it to the "Trade" customer segment in the Shopify admin.
+   */
+  PHULHAAR_TRADE_DISCOUNT_CODE: optional(),
+
+  /*
    * The password in front of the gallery before it opens. Listed here because this schema is the
    * catalogue of what the app reads, and `pnpm check:env` holds .env.example to it -- but the
    * gate does not go through parseEnv. It reads the raw worker env, because it runs before

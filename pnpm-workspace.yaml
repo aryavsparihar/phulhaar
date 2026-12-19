@@ -32,3 +32,21 @@ overrides:
   # mini-oxygen's own copy only. miniflare's undici 5 line is left alone deliberately: moving it
   # to 7 would be a three-major jump through a runtime emulator.
   undici@>=7: ^7.30.1
+  # GHSA-p4f5-76q4-ffq7: a Vite dev server bound to the network allows remote code execution.
+  # Oxygen never runs the dev server, so the deployed site was never exposed, but a developer
+  # running `pnpm dev` on a shared network was.
+  #
+  # Hydrogen brings in two Vite lines. Only the 8 one is pinned here: once the tree is
+  # re-resolved the 7 line reaches 7.3.8, which is already past the advisory, on its own.
+  # Pinning it as well with `vite@>=7.0.0 <7.3.8` looks harmless and is not -- pnpm applies an
+  # override to peer ranges too, so it rewrote @react-router/dev's peer from one that accepted
+  # Vite 8 to one that could not, and left the dependency it actually resolved to unmet. If a
+  # future advisory needs the 7 line moved, check `pnpm peers check` after, not just the audit.
+  vite@>=8.3.0 <8.3.7: '>=8.3.7'
+  # GHSA for node-semver: a crafted range string makes range parsing run away (ReDoS). Only
+  # moderate, and `pnpm audit --prod` gates at high, so this is housekeeping rather than a fix
+  # under pressure -- but both copies are one patch from clean and semver parses strings that
+  # come from package metadata, so there is no reason to carry it. Both lines are pinned
+  # separately: @babel/core still wants the 6 line.
+  semver@>=7.0.0 <7.8.6: '>=7.8.6 <8'
+  semver@>=6.0.0 <6.3.2: '>=6.3.2 <7'

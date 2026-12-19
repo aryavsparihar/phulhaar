@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useId, useRef, useState} from 'react';
-import {Link, useLocation} from 'react-router';
-import {NAV_NAMES, type NavName} from '~/lib/navigation';
+import {Link, useLocation, useRouteLoaderData} from 'react-router';
+import {NAV_NAMES, visibleNames, type NavName} from '~/lib/navigation';
+import type {RootLoader} from '~/root';
 import type {NewestByKind} from '~/lib/newest.server';
 
 /**
@@ -97,6 +98,20 @@ export function GarlandNav({newest}: {newest?: NewestByKind}) {
   const panelId = useId();
   const {pathname, search} = useLocation();
 
+  /*
+   * A kind with no available work is not in the garland at all (brief 2.10). Read from the root
+   * loader rather than passed down, so the rule holds wherever this nav is rendered. Until that
+   * data exists -- the loader failed, or a test renders this on its own -- every name shows.
+   */
+  const root = useRouteLoaderData<RootLoader>('root');
+  const kinds = root?.kinds;
+  /*
+   * The names themselves come from the Shopify `main-menu` where the gallery has written one
+   * (brief 2 and 7.7), and from the shipped garland where it has not. Either way the 2.10 rule
+   * is applied afterwards, so a kind with nothing in it is still left out.
+   */
+  const names = visibleNames(root?.names ?? NAV_NAMES, kinds);
+
   // A navigation closes the panel: the visitor has arrived, so the menu has done its job.
   useEffect(() => {
     setOpenKind(null);
@@ -157,8 +172,11 @@ export function GarlandNav({newest}: {newest?: NewestByKind}) {
   return (
     <nav className="gn" aria-label="Main" ref={navRef}>
       <div className="gn-scroll">
-        <div className="gn-row">
-          {NAV_NAMES.map((item) => {
+        <div
+          className="gn-row"
+          style={{'--gn-count': names.length} as React.CSSProperties}
+        >
+          {names.map((item) => {
             const hasPanel = Boolean(item.columns?.length);
             const isOpen = hasPanel && openKind === item.kind;
             const id = `${panelId}-${item.kind ?? item.label}`;
@@ -210,96 +228,102 @@ export function GarlandNav({newest}: {newest?: NewestByKind}) {
         </div>
       </div>
 
-      {NAV_NAMES.filter((item) => item.columns?.length).map((item) => {
-        const isOpen = openKind === item.kind;
-        const id = `${panelId}-${item.kind}`;
-        const arrival = item.kind ? newest?.[item.kind] : undefined;
+      {names
+        .filter((item) => item.columns?.length)
+        .map((item) => {
+          const isOpen = openKind === item.kind;
+          const id = `${panelId}-${item.kind}`;
+          const arrival = item.kind ? newest?.[item.kind] : undefined;
 
-        return (
-          <div
-            className={`gn-menu${isOpen ? ' is-open' : ''}`}
-            key={item.kind}
-            id={id}
-            data-panel={item.kind}
-            hidden={!isOpen}
-            style={
-              {
-                /*
-                 * Where the thread hangs from: the centre of this name's column. The row is a
-                 * grid of eight equal columns inside the page gutter, so the centre of column i
-                 * is the gutter plus (i + 0.5) eighths of what is left.
-                 */
-                '--mmx': `calc(var(--gutter) + (100% - 2 * var(--gutter)) * ${(
-                  (NAV_NAMES.findIndex((name) => name.label === item.label) +
-                    0.5) /
-                  NAV_NAMES.length
-                ).toFixed(4)})`,
-              } as React.CSSProperties
-            }
-            onPointerEnter={clearTimers}
-            onPointerLeave={scheduleClose}
-          >
-            {/* The thread drops from the name to a bead, and the panel unfurls below it. */}
-            <span className="gn-thread" aria-hidden="true" />
+          return (
             <div
-              className="gn-panel"
+              className={`gn-menu${isOpen ? ' is-open' : ''}`}
+              key={item.kind}
+              id={id}
+              data-panel={item.kind}
+              hidden={!isOpen}
               style={
                 {
-                  '--cols': String(
-                    item.columns!.filter(
-                      (column) => column.heading !== 'Newly arrived',
-                    ).length,
-                  ),
+                  /*
+                   * Where the thread hangs from: the centre of this name's column. The row is a
+                   * grid of eight equal columns inside the page gutter, so the centre of column i
+                   * is the gutter plus (i + 0.5) eighths of what is left.
+                   */
+                  '--mmx': `calc(var(--gutter) + (100% - 2 * var(--gutter)) * ${(
+                    (names.findIndex((name) => name.label === item.label) +
+                      0.5) /
+                    names.length
+                  ).toFixed(4)})`,
                 } as React.CSSProperties
               }
+              onPointerEnter={clearTimers}
+              onPointerLeave={scheduleClose}
             >
-              {item
-                .columns!.filter((column) => column.heading !== 'Newly arrived')
-                .map((column) => (
-                  <div className="gn-col" key={column.heading}>
-                    <span className="gn-head">{column.heading}</span>
-                    {column.links.map((link) => (
-                      <Link
-                        className={link.all ? 'gn-all' : undefined}
-                        key={link.to + link.label}
-                        to={link.to}
-                        prefetch="intent"
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                ))}
+              {/* The thread drops from the name to a bead, and the panel unfurls below it. */}
+              <span className="gn-thread" aria-hidden="true" />
+              <div
+                className="gn-panel"
+                style={
+                  {
+                    '--cols': String(
+                      item.columns!.filter(
+                        (column) => column.heading !== 'Newly arrived',
+                      ).length,
+                    ),
+                  } as React.CSSProperties
+                }
+              >
+                {item
+                  .columns!.filter(
+                    (column) => column.heading !== 'Newly arrived',
+                  )
+                  .map((column) => (
+                    <div className="gn-col" key={column.heading}>
+                      <span className="gn-head">{column.heading}</span>
+                      {column.links.map((link) => (
+                        <Link
+                          className={link.all ? 'gn-all' : undefined}
+                          key={link.to + link.label}
+                          to={link.to}
+                          prefetch="intent"
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
+                  ))}
 
-              {/*
+                {/*
                 The arrival closes every panel: the newest available work of that kind, picked in
                 the loader rather than linked blindly, so it never points at something already
                 sold. With nothing new of that kind there is no card, only the way through to all
                 of them.
               */}
-              <div className="gn-arrival">
-                <span className="gn-head">Newly arrived</span>
-                {arrival ? (
-                  <Link to={`/products/${arrival.handle}`} prefetch="intent">
-                    {arrival.image ? (
-                      <img src={arrival.image} alt="" loading="lazy" />
-                    ) : (
-                      <span className="gn-arrival-blank" aria-hidden="true" />
-                    )}
-                    <strong>{arrival.title}</strong>
-                    {arrival.artist ? <span>{arrival.artist}</span> : null}
+                <div className="gn-arrival">
+                  <span className="gn-head">Newly arrived</span>
+                  {arrival ? (
+                    <Link to={`/products/${arrival.handle}`} prefetch="intent">
+                      {arrival.image ? (
+                        <img src={arrival.image} alt="" loading="lazy" />
+                      ) : (
+                        <span className="gn-arrival-blank" aria-hidden="true" />
+                      )}
+                      <strong>{arrival.title}</strong>
+                      {arrival.artist ? <span>{arrival.artist}</span> : null}
+                    </Link>
+                  ) : (
+                    <p className="gn-arrival-none">
+                      Nothing new here just now.
+                    </p>
+                  )}
+                  <Link className="gn-all" to={item.to} prefetch="intent">
+                    All {item.label.toLowerCase()}
                   </Link>
-                ) : (
-                  <p className="gn-arrival-none">Nothing new here just now.</p>
-                )}
-                <Link className="gn-all" to={item.to} prefetch="intent">
-                  All {item.label.toLowerCase()}
-                </Link>
+                </div>
               </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
     </nav>
   );
 }

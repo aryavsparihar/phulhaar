@@ -14,28 +14,67 @@ lines already written.
 
 ## Where each part of the site is edited
 
-| What you want to change                         | Where                                                  |
-| ----------------------------------------------- | ------------------------------------------------------ |
-| The line above the header                       | Content → Metaobjects → **Site · Top line**            |
-| The welcome card on Home                        | Content → Metaobjects → **Site · Welcome pop-up**      |
-| The Home banner, slide by slide                 | Content → Metaobjects → **Home · Banner slide**        |
-| The three studio notes on Home                  | Content → Metaobjects → **Home · In the studio note**  |
-| Any section's eyebrow, heading, intro or button | Content → Metaobjects → **Page · Section text**        |
-| The order of a page's sections, or hiding one   | Content → Metaobjects → **Page · Section order**       |
-| The garlands, and whose they are                | Content → Metaobjects → **Garland**, **Guest curator** |
-| Frames offered on a work                        | Content → Metaobjects → **Frame set**, **Frame**       |
-| The footer's tagline, chips and contact line    | Content → Metaobjects → **Footer · Settings**          |
-| Which social networks show                      | Content → Metaobjects → **Social link**                |
-| The Help centre's four cards                    | Content → Metaobjects → **Help · Quick link**          |
-| The Trade page's questions                      | Content → Metaobjects → **Trade · Question**           |
-| A tradition, and its flower on the map          | Content → Metaobjects → **Indian tradition**           |
-| An artist's profile                             | Arrives from PJK. Not edited here (see below)          |
-| A work: photos, sizes, tags, framing, care      | Products → the work → **Metafields**                   |
-| The header menu and its dropdowns               | Content → Menus → `main-menu`                          |
-| The footer's link columns                       | Content → Menus → `footer-gallery`, `footer-buying`, … |
-| Journal stories                                 | Content → Blog posts                                   |
-| Shipping, returns, terms, privacy               | Settings → Policies                                    |
-| The gallery's address, hours and notice         | Content → Metaobjects → **Phulhaar gallery**           |
+| What you want to change                         | Where                                                                       |
+| ----------------------------------------------- | --------------------------------------------------------------------------- |
+| The line above the header                       | Content → Metaobjects → **Site · Top line**                                 |
+| The welcome card on Home                        | Content → Metaobjects → **Site · Welcome pop-up**                           |
+| The Home banner, slide by slide                 | Content → Metaobjects → **Home · Banner slide**                             |
+| The three studio notes on Home                  | Content → Metaobjects → **Home · In the studio note**                       |
+| Any section's eyebrow, heading, intro or button | Content → Metaobjects → **Page · Section text**                             |
+| The order of a page's sections, or hiding one   | Content → Metaobjects → **Page · Section order**                            |
+| The garlands, and whose they are                | Content → Metaobjects → **Garland**, **Guest curator**                      |
+| Frames offered on a work                        | Content → Metaobjects → **Frame set**, **Frame**                            |
+| The footer's tagline, chips and contact line    | Content → Metaobjects → **Footer · Settings**                               |
+| Which social networks show                      | Content → Metaobjects → **Social link**                                     |
+| The Help centre's four cards                    | Content → Metaobjects → **Help · Quick link**                               |
+| The Trade page's questions                      | Content → Metaobjects → **Trade · Question**                                |
+| A tradition, and its flower on the map          | Content → Metaobjects → **Indian tradition**                                |
+| An artist's profile                             | Arrives from PJK. Not edited here (see below)                               |
+| A work: photos, sizes, tags, framing, care      | Products → the work → **Metafields**                                        |
+| The footer's link columns                       | Content → Menus → `footer-gallery`, `footer-buying`, `footer-professionals` |
+| Journal stories                                 | Content → Blog posts                                                        |
+| Shipping, returns, terms, privacy               | Settings → Policies                                                         |
+| The gallery's address, hours and notice         | Content → Metaobjects → **Phulhaar gallery**                                |
+
+## The header's garland of names
+
+The header's eight names, and the dropdowns under the four kinds, come from
+**Content → Menus → `main-menu`**. It nests three deep, and each level means
+something:
+
+| Level | What it is                               | Example      |
+| ----- | ---------------------------------------- | ------------ |
+| 1     | One of the names across the top          | `Paintings`  |
+| 2     | A column heading in that name's dropdown | `Traditions` |
+| 3     | A link in that column                    | `Madhubani`  |
+
+A name with nothing under it is a plain link with no dropdown, which is what
+Traditions, Garlands, Artists and The journal are.
+
+Two things are **not** taken from the menu, on purpose. Renaming `Paintings` to
+something else keeps it a paintings dropdown — what kind of work a name stands
+for is decided by the name it replaces, not by its wording, so renaming it does
+not break the rule below. And every kind's dropdown keeps its **Newly arrived**
+column at the end, because that column fills itself from the catalogue and a
+menu cannot express a list that fills itself.
+
+The menu is used **only once one of its names matches a name the site ships
+with**. Every Shopify store is created with a `main-menu` already in it —
+Shopify's own Home, Catalog and Contact — and that is not a garland. Rename the
+first item to `Paintings` and the menu takes over; leave it as Shopify made it
+and it is ignored.
+
+If `main-menu` is empty, or does not exist, the site uses the garland it ships
+with. The header is how everything else is found, so it is never allowed to be
+empty. The same is true name by name: a column you create and leave with no
+links in it does not cost you the whole dropdown.
+
+What the header _does_ do by itself: a kind of work (Paintings, Drawings,
+Sculpture, Textile & craft) appears in the garland, in its dropdown and in the
+gallery tabs only while it has at least one work that is available to buy. List
+the first sculpture and Sculpture appears; sell the last one and it goes again.
+A work counts only if its **product type** is exactly `Painting`, `Drawing`,
+`Sculpture` or `Textile & craft`.
 
 ## Some kinds of entry do not change the site yet
 
@@ -54,7 +93,7 @@ right as the pages are built. A definition is counted as reached only if a page
 queries it or something reachable points at it -- a kind of entry pointed at
 only by another unread one is still unread.
 
-## Three rules worth knowing
+## Four rules worth knowing
 
 **Leaving a field empty means "use the wording the site ships with."** It does not mean "show
 nothing". So a half-filled entry is safe: every other line keeps its default. To actually remove
@@ -65,6 +104,37 @@ The site cannot read a definition without it, and the symptom is that your chang
 appear. `pnpm shopify:setup` sets this for every definition it creates.
 
 **An entry must be Active.** A draft entry is invisible to the site.
+
+**A work must be published to the website's own sales channel.** This one catches everybody. A
+product you upload is published to the Online Store, which is a different shop from this one. The
+website is its own sales channel, and it is only ever sent the products published to it — so a
+work can be Active, complete and perfectly visible in the admin and still not exist as far as the
+site is concerned. On the product page, open the sales channels link to get the **Manage
+publishing** dialog and tick the website's channel alongside the Online Store.
+
+Doing that by hand for every upload gets old quickly. `pnpm publish-works --dry-run` lists what is
+missing, and `pnpm publish-works` publishes every work that has an artist. It only ever adds, and
+it tells you which products have no artist, since those stay hidden regardless. To stop the
+problem recurring, set up a Shopify **Flow** that publishes to the website's channel whenever a
+product is created.
+
+**The artist has to be a link, not a name.** Products brought in by the Store Migration app carry
+their artist as plain text, in a field called `custom.artist_name`. Nothing on the site reads it.
+The site reads **Artist**, which is a link to an artist entry — and that is the point, because a
+name cannot carry a biography, a portrait, a state, a tradition or a page of her own, and two
+spellings of one artist are two artists to a name and one to a link.
+
+This catches people because the product looks right: the artist's name is sitting there on the
+page, in a field a row or two above the real one. The work is still invisible. Make the artist
+under **Content > Metaobjects > Artist**, set it **Active**, then pick it in the product's
+**Artist** field.
+
+`pnpm link-artists --dry-run` does the whole catalogue at once: it reads the migrated names,
+matches them to artists that already exist, and prints the names that match nothing. Read that
+list before you trust it — a misspelling in an import becomes a second artist, and merging two
+artists after works are attached to both is hand work. When it looks right,
+`pnpm link-artists --create-artists` makes the missing ones and links everything up. It never
+unlinks anything or overwrites an artist someone has already set by hand.
 
 ## What stays in code
 
