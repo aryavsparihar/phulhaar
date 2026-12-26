@@ -12,14 +12,12 @@ import {
   saleStateOf,
   type ArtworkCardData,
 } from '~/lib/catalogue';
+import {atWidth} from '~/components/ArtworkViewers';
 import {isSculpture} from '~/lib/gallery-view';
 import type {SavedWork} from '~/lib/garland-store';
 
 /** A picture from the store, no wider than it will be shown. */
-export function sized(url: string, width: number) {
-  if (!url.includes('cdn.shopify.com')) return url;
-  return `${url}${url.includes('?') ? '&' : '?'}width=${width}`;
-}
+export const sized = atWidth;
 
 /** What the garland remembers about a work, so it can be drawn without asking the store again. */
 export function savedWorkOf(product: ArtworkCardData): SavedWork {

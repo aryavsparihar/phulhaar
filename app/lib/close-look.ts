@@ -14,7 +14,8 @@ export interface Spot {
 }
 
 const percent = (text: string): number | null => {
-  const value = Number.parseFloat(text.replace('%', ''));
+  // Reads as far as the number goes, so "40" and "40%" are the same place.
+  const value = Number.parseFloat(text);
   return Number.isFinite(value) && value >= 0 && value <= 100 ? value : null;
 };
 
