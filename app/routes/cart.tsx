@@ -3,9 +3,10 @@ import type {Route} from './+types/cart';
 import type {CartQueryDataReturn} from '@shopify/hydrogen';
 import {CartForm} from '@shopify/hydrogen';
 import {CartMain} from '~/components/CartMain';
+import {withTradePricing} from '~/lib/trade.server';
 
 export const meta: Route.MetaFunction = () => {
-  return [{title: `Hydrogen | Cart`}];
+  return [{title: 'Cart — Phulhaar Gallery'}];
 };
 
 export const headers: HeadersFunction = ({actionHeaders}) => actionHeaders;
@@ -108,7 +109,12 @@ export async function action({request, context}: Route.ActionArgs) {
 
 export async function loader({context}: Route.LoaderArgs) {
   const {cart} = context;
-  return await cart.get();
+  /*
+   * Trade pricing is settled here rather than on every page, because it is a cart mutation and
+   * this is where the cart is read (brief 11.2). It does nothing when no code is configured, or
+   * when the person looking is not a signed-in trade customer.
+   */
+  return await withTradePricing(context, await cart.get());
 }
 
 export default function Cart() {

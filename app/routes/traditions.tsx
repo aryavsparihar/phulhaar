@@ -4,15 +4,16 @@ import type {Route} from './+types/traditions';
 import {IndiaMap, type MapTradition} from '~/components/IndiaMap';
 import {SEED_TRADITIONS} from '~/lib/map';
 import {handleOf, kindUrl} from '~/lib/navigation';
+import {pageMeta} from '~/lib/share-meta';
 
-export const meta: Route.MetaFunction = () => [
-  {title: 'Traditions — Phulhaar Gallery'},
-  {
-    name: 'description',
-    content:
+export const meta: Route.MetaFunction = ({matches}) =>
+  pageMeta({
+    title: 'Traditions — Phulhaar Gallery',
+    description:
       'Where each Indian art tradition comes from, and what to look for: Madhubani, Pichwai, Gond, Warli, Pattachitra, Kalamkari and more, on a map of India.',
-  },
-];
+    path: '/traditions',
+    matches,
+  });
 
 /**
  * Traditions (brief 4.8), and the map that goes with them (brief 6).

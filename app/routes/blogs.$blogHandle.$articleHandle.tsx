@@ -2,9 +2,21 @@ import {useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$blogHandle.$articleHandle';
 import {Image} from '@shopify/hydrogen';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import {pageMeta, shareText} from '~/lib/share-meta';
 
-export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.article.title ?? ''} article`}];
+export const meta: Route.MetaFunction = ({data, matches, location}) => {
+  const article = data?.article;
+  if (!article) return [{title: 'Story — Phulhaar Gallery'}];
+  return pageMeta({
+    title: `${article.title} — Phulhaar Gallery`,
+    description: shareText(article.seo?.description || article.contentHtml),
+    path: location.pathname,
+    matches,
+    // A story leads with its own picture; that is what a reader means to send.
+    image: article.image?.url ?? null,
+    imageAlt: article.image?.altText || article.title,
+    type: 'article',
+  });
 };
 
 export async function loader(args: Route.LoaderArgs) {

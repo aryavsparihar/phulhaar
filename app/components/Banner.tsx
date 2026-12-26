@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Link} from 'react-router';
-import type {BannerSlide} from '~/lib/banner.server';
+import type {BannerSlide, BannerWork} from '~/lib/banner.server';
 
 /**
  * The Home banner (brief 4.2).
@@ -169,8 +169,16 @@ function Slide({slide, shown}: {slide: BannerSlide; shown: boolean}) {
         ) : null}
       </div>
 
-      {/* The mark, where a slide has no picture of its own. */}
-      {slide.backgroundImage ? null : (
+      {/*
+       * What stands in front of the background: three works on the orbit slide, one painting on
+       * an ordinary one, and the mark when the gallery has chosen neither and the slide has no
+       * picture of its own (brief 2.2 and 2.3).
+       */}
+      {slide.orbit.length > 0 ? (
+        <Orbit works={slide.orbit} shown={shown} />
+      ) : slide.front?.image ? (
+        <FrontWork work={slide.front} shown={shown} />
+      ) : slide.backgroundImage ? null : (
         <img
           className="hero-mark"
           src="/brand/phulhaar-garland.webp"
@@ -181,5 +189,79 @@ function Slide({slide, shown}: {slide: BannerSlide; shown: boolean}) {
         />
       )}
     </div>
+  );
+}
+
+/**
+ * The painting standing in front of the background (brief 2.2).
+ *
+ * A work is a link; a plain picture is not. The alt text is empty for the picture, because the
+ * headline beside it already says what the slide is about and reading out a filename would add
+ * nothing.
+ */
+function FrontWork({work, shown}: {work: BannerWork; shown: boolean}) {
+  const picture = (
+    <img
+      src={work.image ?? ''}
+      alt={work.title || ''}
+      loading={shown ? 'eager' : 'lazy'}
+    />
+  );
+  return (
+    <div className="hero-front">
+      <div className="hero-front-frame">
+        {work.handle ? (
+          <Link to={`/products/${work.handle}`} prefetch="intent">
+            {picture}
+          </Link>
+        ) : (
+          picture
+        )}
+      </div>
+      {/* The caption the previews put under the painting: who made it, and what it is. */}
+      {work.title ? (
+        <p className="hero-front-caption">
+          {work.artist ? <strong>{work.artist}</strong> : null}
+          {work.artist ? ', ' : null}
+          <em>{work.title}</em>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * The orbit slide: three works that come forward on hover (brief 2.3).
+ *
+ * Coming forward is a transform and a shadow, not a change of layout, so nothing around it
+ * moves and the other two stay exactly where they were. Keyboard focus does the same thing as
+ * hover, since a visitor who tabs to a work has shown the same interest as one who points at it.
+ */
+function Orbit({works, shown}: {works: BannerWork[]; shown: boolean}) {
+  return (
+    <ul className="hero-orbit">
+      {works.map((work, index) => (
+        <li
+          key={work.handle ?? index}
+          className={`hero-orbit-work orbit-${index + 1}`}
+        >
+          {work.handle ? (
+            <Link to={`/products/${work.handle}`} prefetch="intent">
+              <img
+                src={work.image ?? ''}
+                alt={work.title}
+                loading={shown ? 'eager' : 'lazy'}
+              />
+            </Link>
+          ) : (
+            <img
+              src={work.image ?? ''}
+              alt={work.title}
+              loading={shown ? 'eager' : 'lazy'}
+            />
+          )}
+        </li>
+      ))}
+    </ul>
   );
 }

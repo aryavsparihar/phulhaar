@@ -18,6 +18,9 @@ import {unitFromCookie} from '~/lib/measure';
 import {siteContent} from '~/lib/site-content.server';
 import {pageSections, socialLinks} from '~/lib/lists.server';
 import {newestByKind} from '~/lib/newest.server';
+import {kindsWithWork} from '~/lib/kinds.server';
+import {shareMeta} from '~/lib/share-meta';
+import {footerColumns, headerNames} from '~/lib/menus.server';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import {PageLayout} from './components/PageLayout';
@@ -69,27 +72,45 @@ export function links() {
   ];
 }
 
-export const meta: Route.MetaFunction = () => [
-  {title: 'Phulhaar Gallery by PAT and J.K. Co.'},
-  {
-    name: 'description',
-    content:
-      'Original work by Indian artists — Madhubani, Pichwai, Gond, Warli, Pattachitra, painting, sculpture and textile. Phulhaar Gallery by PAT and J.K. Co.',
-  },
-  {name: 'theme-color', content: '#FBF8F1'},
-];
+const SITE_TITLE = 'Phulhaar Gallery by PAT and J.K. Co.';
+const SITE_DESCRIPTION =
+  'Original work by Indian artists — Madhubani, Pichwai, Gond, Warli, Pattachitra, painting, sculpture and textile. Phulhaar Gallery by PAT and J.K. Co.';
+
+/*
+ * The site-wide tags, including the ones a network reads when a link is shared. A page that sets
+ * its own title and description overrides these by name; the share card and the rest stay unless
+ * that page replaces them too, so no page can be shared with nothing at all.
+ */
+export const meta: Route.MetaFunction = ({data, location}) => {
+  const site = data?.siteUrl ?? '';
+  return [
+    {title: SITE_TITLE},
+    {name: 'description', content: SITE_DESCRIPTION},
+    {name: 'theme-color', content: '#FBF8F1'},
+    ...shareMeta({
+      title: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      url: `${site}${location.pathname}`,
+      imageAlt: 'Phulhaar Gallery — original work by Indian artists',
+    }),
+  ];
+};
 
 export async function loader({context, request}: Route.LoaderArgs) {
   const {storefront, env, cart} = context;
   const config = parseEnv(env);
   // Both read metaobjects and both fall back to shipped wording, so neither can empty a page.
-  const [settings, site, newest, social, sections] = await Promise.all([
-    gallerySettings(storefront),
-    siteContent(storefront),
-    newestByKind(storefront),
-    socialLinks(storefront),
-    pageSections(storefront),
-  ]);
+  const [settings, site, newest, social, sections, kinds, footer, names] =
+    await Promise.all([
+      gallerySettings(storefront),
+      siteContent(storefront),
+      newestByKind(storefront),
+      socialLinks(storefront),
+      pageSections(storefront),
+      kindsWithWork(storefront),
+      footerColumns(storefront, env.PUBLIC_STORE_DOMAIN),
+      headerNames(storefront),
+    ]);
 
   return {
     cart: cart.get(),
@@ -98,10 +119,26 @@ export async function loader({context, request}: Route.LoaderArgs) {
     newest,
     social,
     sections,
+    // Which of the four kinds have an available work, so a kind with nothing in it stays out of
+    // the header and the gallery tabs until the day it has something (brief 2.10).
+    kinds,
+    // The footer's link columns, from one Shopify menu each, so the gallery can change them
+    // without code (brief 3.1). Falls back to the shipped wording.
+    footer,
+    // The header's garland of names, from the Shopify `main-menu` (brief 2 and 7.7). Falls back
+    // to the shipped garland, because the header is how everything else is found.
+    names,
     // Read here rather than in the browser so the first paint is already in the visitor's unit.
     // Measuring a wall in the wrong unit for a moment is the kind of flicker people distrust.
     unit: unitFromCookie(request.headers.get('cookie')),
     enquiryEmail: config.PHULHAAR_ENQUIRY_EMAIL ?? 'hello@pjk.co.in',
+    // The address this site is known by, for canonical links and for the tags a network reads
+    // when someone shares a page. The configured one wins; the request's own stands in until it
+    // is set, which is the same rule the work page follows.
+    siteUrl: (config.PHULHAAR_SITE_URL ?? new URL(request.url).origin).replace(
+      /\/$/,
+      '',
+    ),
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
     shop: getShopAnalytics({
       storefront,
@@ -116,7 +153,13 @@ export async function loader({context, request}: Route.LoaderArgs) {
        */
       checkoutDomain: env.PUBLIC_CHECKOUT_DOMAIN || env.PUBLIC_STORE_DOMAIN,
       storefrontAccessToken: env.PUBLIC_STOREFRONT_API_TOKEN,
-      withPrivacyBanner: false,
+      /*
+       * On, so that "Cookie settings" in the footer can open the banner's own preferences, as
+       * the brief asks (3.2). This does not put a banner in front of anyone by itself: Shopify
+       * shows one only once the gallery has configured it in Settings > Customer privacy, which
+       * keeps the decision where the founder can make it rather than in this file.
+       */
+      withPrivacyBanner: true,
       country: storefront.i18n.country,
       language: storefront.i18n.language,
     },
@@ -166,6 +209,7 @@ export default function App() {
         site={data.site}
         social={data.social}
         newest={data.newest}
+        footer={data.footer}
       >
         <Outlet />
       </PageLayout>

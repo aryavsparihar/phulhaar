@@ -1,5 +1,12 @@
 import {Suspense} from 'react';
-import {Await, Form, Link, NavLink, useAsyncValue} from 'react-router';
+import {
+  Await,
+  Form,
+  Link,
+  NavLink,
+  useAsyncValue,
+  useRouteLoaderData,
+} from 'react-router';
 import {
   type CartViewPayload,
   useAnalytics,
@@ -9,9 +16,10 @@ import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {GarlandNav} from '~/components/GarlandNav';
 import {GALLERY} from '~/lib/gallery';
-import {NAV_NAMES} from '~/lib/navigation';
+import {NAV_NAMES, visibleNames} from '~/lib/navigation';
 import type {TopLine} from '~/lib/site-content.server';
 import type {NewestByKind} from '~/lib/newest.server';
+import type {RootLoader} from '~/root';
 
 interface HeaderProps {
   cart: Promise<CartApiQueryFragment | null>;
@@ -177,6 +185,11 @@ function GarlandIcon() {
 
 export function HeaderMenu({viewport}: {viewport: Viewport}) {
   const {close} = useAside();
+  // The mobile menu follows the same rule as the garland: no kind without an available work.
+  const root = useRouteLoaderData<RootLoader>('root');
+  const kinds = root?.kinds;
+  // The gallery's own garland from the Shopify `main-menu`, or the shipped one (brief 2, 7.7).
+  const names = root?.names;
 
   return (
     <nav className={`header-menu-${viewport}`} aria-label="Main">
@@ -185,7 +198,7 @@ export function HeaderMenu({viewport}: {viewport: Viewport}) {
           Home
         </NavLink>
       )}
-      {NAV_NAMES.map((item) => (
+      {visibleNames(names ?? NAV_NAMES, kinds).map((item) => (
         <NavLink
           className={({isActive}) =>
             `header-menu-item${isActive ? ' active' : ''}`

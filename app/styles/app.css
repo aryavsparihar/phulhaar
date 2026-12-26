@@ -98,6 +98,8 @@
   /* Lines. Warm, never grey. */
   --line: #e1e1db;
   --line-warm: #dccfb8;
+  /* The warm panel the previews set the banner's painting against. */
+  --hero-panel: #efe7db;
   --line-gold: #e6d3a6;
   --line-soft: #efe4cf;
 
@@ -2423,8 +2425,10 @@ form.facets {
 }
 .gn-row {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  min-width: 1040px;
+  /* One column per name shown. A kind with no available work leaves the garland entirely
+     (brief 2.10), so the count cannot be fixed at eight. */
+  grid-template-columns: repeat(var(--gn-count, 8), minmax(0, 1fr));
+  min-width: calc(var(--gn-count, 8) * 130px);
 }
 .gn-cell {
   position: relative;
@@ -4410,4 +4414,853 @@ form.facets {
   font-size: 0.85rem;
   color: var(--ink-faint);
   padding-left: 1.9rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Home bands: the gallery, garlands, the artists, the journal.
+   The previews hang things from a thread wherever a set belongs together; the
+   artists row does it literally, so it reuses the gold rule as the thread.
+   --------------------------------------------------------------------------- */
+
+/* The three ways in, under the Find a work heading. */
+.find-ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 2rem;
+  margin: 0 0 1.5rem;
+}
+.find-way {
+  display: inline-block;
+  padding: 0.5rem 0.25rem;
+  min-height: 44px;
+  color: var(--ink-muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.find-way:hover {
+  color: var(--ink);
+}
+.find-way.is-on {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--green);
+}
+
+.search-tries {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+.search-tries .chips {
+  justify-content: center;
+  margin: 0;
+}
+
+.band-more {
+  margin: 2rem 0 0;
+  text-align: center;
+}
+
+/* This season's garland, leading the garlands band. */
+.garland-feature {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  margin-top: 1.5rem;
+  padding: 2rem;
+  border: 1px solid var(--line-warm);
+  border-radius: 4px;
+  background: var(--ground);
+}
+@media (min-width: 52rem) {
+  .garland-feature {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+}
+.garland-feature-words h3 {
+  margin: 0.2rem 0 0.75rem;
+  font-size: 1.9rem;
+}
+.garland-feature-words p {
+  margin: 0 0 0.9rem;
+  color: var(--ink-body);
+}
+.garland-feature-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+/* The artists, hung along a thread. */
+.home-artists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 1.5rem 1rem;
+  list-style: none;
+  margin: 2.5rem 0 0;
+  padding: 1.75rem 0 0;
+  position: relative;
+}
+/* The thread itself: one line across the row, behind the beads. */
+.home-artists::before {
+  content: '';
+  position: absolute;
+  top: 0.4rem;
+  left: 8%;
+  right: 8%;
+  height: 2px;
+  background: var(--rule);
+  border-radius: 2px;
+}
+.home-artists > li {
+  text-align: center;
+}
+.home-artists a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+}
+.home-artist-bead {
+  width: 10px;
+  height: 10px;
+  margin-top: -1.65rem;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 2px var(--gold-pale);
+}
+.home-artists .avatar {
+  width: 6.5rem;
+  height: 6.5rem;
+  margin-top: 0.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--line-warm);
+}
+.avatar-blank {
+  display: block;
+  background: var(--gold-wash);
+}
+.home-artist-name {
+  font-weight: 600;
+}
+.home-artists a:hover .home-artist-name {
+  text-decoration: underline;
+}
+
+/* The nine moods. */
+.rasa-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+.rasa-chips .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* The journal: one story large, the rest as a numbered list beside it. */
+.journal-feature {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 2rem;
+}
+@media (min-width: 52rem) {
+  .journal-feature {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+}
+.journal-lead {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.journal-lead img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 3px;
+  margin-bottom: 1rem;
+}
+.journal-lead h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.7rem;
+}
+.journal-lead p {
+  margin: 0 0 0.75rem;
+  color: var(--ink-body);
+}
+.journal-shorts ol {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+.journal-shorts > ol > li {
+  display: flex;
+  gap: 0.85rem;
+  align-items: baseline;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line-warm);
+}
+.journal-shorts a {
+  color: inherit;
+  text-decoration: none;
+}
+.journal-shorts a:hover {
+  text-decoration: underline;
+}
+.journal-number {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 1.3rem;
+  color: var(--gold-text);
+}
+
+/* ---------------------------------------------------------------------------
+   The Journal.
+   --------------------------------------------------------------------------- */
+
+.journal-top {
+  display: grid;
+  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 56rem) {
+  .journal-top {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+}
+
+.journal-feature-card {
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.journal-feature-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 3px;
+}
+.journal-badge {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--paper-warm);
+  border-radius: 2px;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.journal-feature-words {
+  display: block;
+  margin: -3.5rem 0 0 1.75rem;
+  padding: 1.5rem 1.75rem;
+  background: var(--paper-warm);
+  border: 1px solid var(--line-warm);
+  border-radius: 3px;
+  max-width: 28rem;
+  position: relative;
+}
+.journal-feature-title {
+  display: block;
+  margin: 0.35rem 0 0.4rem;
+  font-family: var(--serif, Georgia, serif);
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+.journal-feature-card:hover .journal-feature-title {
+  text-decoration: underline;
+}
+
+.journal-page .journal-shorts > ol > li > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.journal-page .journal-shorts a {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 1.25rem;
+}
+
+.journal-grid {
+  display: grid;
+  gap: 2rem 1.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  list-style: none;
+  margin: 1.75rem 0 0;
+  padding: 0;
+}
+.journal-grid a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: inherit;
+  text-decoration: none;
+}
+.journal-grid img,
+.journal-noimage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 7 / 5;
+  object-fit: cover;
+  border-radius: 3px;
+  margin-bottom: 0.5rem;
+}
+.journal-noimage {
+  background: var(--gold-wash);
+}
+.journal-grid-title {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.journal-grid a:hover .journal-grid-title {
+  text-decoration: underline;
+}
+
+.rasa-chips .chip.is-on {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--paper-warm);
+}
+.rasa-chips .chip.is-on .muted {
+  color: var(--gold-pale);
+}
+
+.guides-band .feature {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+@media (min-width: 46rem) {
+  .guides-band .feature {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Make an offer.
+   --------------------------------------------------------------------------- */
+
+dialog.offer {
+  /* No global border-box in this sheet, so the padding below would otherwise be added to the
+     width and push the dialog past a narrow screen. */
+  box-sizing: border-box;
+  width: min(34rem, calc(100vw - 2rem));
+  padding: 2.5rem 2rem 2rem;
+  border: 1px solid var(--line-warm);
+  border-radius: 4px;
+  background: var(--paper-warm);
+  color: var(--ink);
+  position: relative;
+}
+dialog.offer::backdrop {
+  background: rgb(10 6 8 / 55%);
+}
+dialog.offer .eyebrow,
+dialog.offer h2,
+dialog.offer .offer-lede {
+  text-align: center;
+}
+dialog.offer h2 {
+  margin: 0.3rem 0 0.6rem;
+  font-size: 1.8rem;
+}
+.offer-lede {
+  margin: 0 0 1.75rem;
+  font-style: italic;
+  color: var(--ink-body);
+}
+.offer-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.offer-close:hover {
+  color: var(--ink);
+}
+
+.offer-amount {
+  margin-bottom: 1.25rem;
+}
+.offer-amount > label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.offer-amount-field {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  border-bottom: 2px solid var(--gold-deep);
+  padding-bottom: 0.25rem;
+}
+.offer-amount-field span {
+  font-size: 1.6rem;
+  color: var(--gold-text);
+}
+.offer-amount-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font-size: 1.6rem;
+  font-family: inherit;
+  color: inherit;
+  padding: 0.25rem 0;
+  min-height: 44px;
+}
+.offer-amount-field input:focus {
+  outline: none;
+}
+.offer-amount-field:focus-within {
+  border-bottom-color: var(--green);
+}
+.offer-amount > .muted {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+}
+
+.offer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0 0 1rem;
+}
+.offer-field label {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.offer-field input,
+.offer-field textarea {
+  border: 1px solid var(--line-warm);
+  border-radius: 2px;
+  background: var(--paper);
+  padding: 0.6rem 0.7rem;
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+}
+.offer-field textarea {
+  resize: vertical;
+}
+
+.offer-who {
+  display: grid;
+  gap: 0 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 34rem) {
+  .offer-who {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.offer-problem {
+  margin: 0 0 1rem;
+  color: #8a1f2e;
+}
+
+.offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-warm);
+}
+.offer-actions > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+.offer-actions > span .muted {
+  font-size: 0.82rem;
+}
+.offer-actions button[type='button'] {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+/* "Not now" is a plain way out, not a way onward: no arrow. */
+.offer-dismiss {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--ink-body);
+}
+.offer-dismiss:hover {
+  color: var(--ink);
+}
+
+/* "Cookie settings" opens the banner's own preferences, so it is a button that must read as the
+   links beside it in the footer base. */
+.footer-cookie-settings {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.footer-cookie-settings:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------------
+   Follow an artist. The thread ties on a click and not on arrival, so it reads
+   as something the visitor did rather than as decoration (brief 11.6).
+   --------------------------------------------------------------------------- */
+
+.artist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.follow {
+  position: relative;
+  overflow: hidden;
+}
+.follow[disabled] {
+  opacity: 0.55;
+  cursor: default;
+}
+.follow.is-following {
+  border-color: var(--gold-deep);
+  color: var(--gold-text);
+}
+
+/* The thread: a gold line that draws itself across the button once, on a new follow. */
+.follow-thread {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--gold-deep),
+    var(--gold-light),
+    var(--gold-deep),
+    transparent
+  );
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.follow.is-tying .follow-thread {
+  animation: follow-tie 520ms ease-out;
+}
+@keyframes follow-tie {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.follow.is-following .follow-thread {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .follow.is-tying .follow-thread {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Space above and below a band, as the admin sets it (brief 2.6). Only the
+   sections the gallery has given a space override carry these.
+   --------------------------------------------------------------------------- */
+
+.above-space-none {
+  padding-top: 0;
+}
+.above-space-small {
+  padding-top: 1.5rem;
+}
+.above-space-medium {
+  padding-top: 3rem;
+}
+.above-space-large {
+  padding-top: 5.5rem;
+}
+
+.below-space-none {
+  padding-bottom: 0;
+}
+.below-space-small {
+  padding-bottom: 1.5rem;
+}
+.below-space-medium {
+  padding-bottom: 3rem;
+}
+.below-space-large {
+  padding-bottom: 5.5rem;
+}
+
+/* ---------------------------------------------------------------------------
+   The front painting, and the orbit slide whose works come forward on hover
+   (brief 2.2 and 2.3).
+   --------------------------------------------------------------------------- */
+
+/*
+ * The painting stands in the slide's second column, which the previews draw as a tinted panel
+ * running to the right edge, with the work centred in it and its caption below. A grid child
+ * rather than an absolute box, so the words beside it are laid out against it and never under.
+ */
+.hero-front {
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 1rem;
+  padding: 2.5rem clamp(1rem, 4vw, 3rem);
+  background: var(--hero-panel);
+}
+.hero-front-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+.hero-front img {
+  display: block;
+  max-width: 100%;
+  max-height: min(52vh, 420px);
+  width: auto;
+  height: auto;
+  box-shadow: 0 18px 44px rgb(10 6 8 / 28%);
+}
+.hero-front-caption {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.hero-orbit {
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
+  min-height: min(52vh, 420px);
+  margin: 0;
+  padding: 2.5rem clamp(1rem, 4vw, 3rem);
+  list-style: none;
+  background: var(--hero-panel);
+}
+.hero-orbit-work {
+  position: absolute;
+  /* Coming forward is a transform, never a change of layout, so the other two do not move. */
+  transition:
+    transform 320ms ease,
+    box-shadow 320ms ease;
+  box-shadow: 0 14px 36px rgb(10 6 8 / 28%);
+}
+.hero-orbit-work img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hero-orbit-work:hover,
+.hero-orbit-work:focus-within {
+  transform: translateY(-10px) scale(1.06);
+  box-shadow: 0 28px 64px rgb(10 6 8 / 42%);
+  z-index: 3;
+}
+
+/* Three resting places, so the works overlap as a garland rather than sitting in a row. */
+.orbit-1 {
+  left: 0;
+  bottom: 6%;
+  width: 46%;
+  z-index: 2;
+}
+.orbit-2 {
+  left: 32%;
+  bottom: 26%;
+  width: 40%;
+  z-index: 1;
+}
+.orbit-3 {
+  right: 0;
+  bottom: 0;
+  width: 36%;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-orbit-work {
+    transition: none;
+  }
+}
+
+@media (max-width: 60em) {
+  /*
+   * Below the slide's two-column breakpoint the hero is words first, and a painting squeezed
+   * under them would crowd the headline the brief cares most about.
+   */
+  .hero-front,
+  .hero-orbit {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   AR: seeing a work on your own wall (brief 10). Present only on a work the
+   gallery has uploaded a 3D model for.
+   --------------------------------------------------------------------------- */
+
+.ar-band {
+  padding: 3rem 0;
+  border-top: 1px solid var(--line-warm);
+}
+.ar-viewer {
+  display: block;
+  width: 100%;
+  height: min(60vh, 520px);
+  margin-top: 1.5rem;
+  background: var(--paper-warm);
+  border: 1px solid var(--line-warm);
+}
+.ar-on-phone {
+  margin-top: 1rem;
+}
+.ar-url {
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+
+/* ---------------------------------------------------------------------------
+   "Beside her": the work at its true size next to a girl 110 cm tall
+   (brief 4.7). Colours, spacing and the blink are the design pack's own.
+   --------------------------------------------------------------------------- */
+
+.scl {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #f6f1ea 0, #efe6da 100%);
+}
+.sfloor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7%;
+  background: linear-gradient(180deg, #d9c8ae, #cdb997);
+  box-shadow: 0 -1px 0 #c2ad8a;
+}
+.sart {
+  position: absolute;
+  left: 58%;
+  transform: translateX(-50%);
+  box-shadow: 0 24px 34px -22px rgb(38 22 31 / 60%);
+  border: 5px solid #ffffff;
+  box-sizing: border-box;
+  background-size: cover;
+  background-position: center;
+}
+
+/* The girl herself. Her transform origins are joints, so they are not arbitrary. */
+.kd {
+  position: absolute;
+  overflow: visible;
+  filter: drop-shadow(0 4px 5px rgb(38 22 31 / 16%));
+  shape-rendering: geometricPrecision;
+}
+.kd.kZ {
+  left: 14%;
+  width: auto;
+  aspect-ratio: 120 / 210;
+}
+.kd .kna {
+  transform-origin: 44px 98px;
+}
+.kd .kfa {
+  transform-origin: 76px 98px;
+}
+.kd .kh {
+  transform-origin: 60px 90px;
+}
+.kd .keyes {
+  transform-origin: 60px 59px;
+  animation: kd-blink 4.4s ease-in-out infinite;
+}
+.kd .km2,
+.kd .kht,
+.kd .kwink {
+  opacity: 0;
+}
+@keyframes kd-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The design stops her too: she is a measuring stick, not a performance. */
+  .kd,
+  .kd * {
+    animation: none !important;
+  }
+}
+
+/* The "Beside her" thumbnail is the drawing in miniature: there is no photograph to show. */
+.thumb-drawn-mark {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
 }

@@ -1,6 +1,7 @@
 import {Link} from 'react-router';
 import {UnitSwitch} from '~/components/Units';
-import {FOOTER_COLUMNS} from '~/lib/navigation';
+import {CookieSettings} from '~/components/CookieSettings';
+import type {MenuColumn} from '~/lib/menus';
 import type {FooterSettings} from '~/lib/site-content.server';
 import type {SocialLink} from '~/lib/lists.server';
 
@@ -20,12 +21,15 @@ export function Footer({
   enquiryEmail,
   settings,
   social,
+  columns,
 }: {
   enquiryEmail: string;
   /** From the `Footer · Settings` metaobject, or the wording the site ships with. */
   settings: FooterSettings;
   /** From `Social link` entries. Empty until the gallery confirms its real profiles. */
   social: SocialLink[];
+  /** One Shopify menu per column (brief 3.1), already fallen back to the shipped wording. */
+  columns: MenuColumn[];
 }) {
   const year = new Date().getFullYear();
   // The admin's address wins where it is set; otherwise the one from the environment.
@@ -47,12 +51,10 @@ export function Footer({
           </ul>
         </div>
 
-        {FOOTER_COLUMNS.map((column) => (
+        {columns.map((column) => (
           <div className="footer-col" key={column.heading}>
             <h4>{column.heading}</h4>
-            {'note' in column && column.note ? (
-              <p className="footer-note">{column.note}</p>
-            ) : null}
+            {column.note ? <p className="footer-note">{column.note}</p> : null}
             <ul>
               {column.links.map((link) => (
                 <li key={link.to}>
@@ -95,7 +97,7 @@ export function Footer({
         </span>
         <span className="footer-base-links">
           <Link to="/policies/privacy-policy">Privacy policy</Link>
-          <Link to="/cookies">Cookie settings</Link>
+          <CookieSettings />
           <UnitSwitch />
           <a href="#top" className="footer-top">
             Back to the top

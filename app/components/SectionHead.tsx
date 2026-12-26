@@ -37,14 +37,20 @@ export function SectionHead({
   section,
   eyebrow,
   heading,
+  intro,
   children,
 }: {
   /** The page, as the admin's own list names it: "Home", "The gallery". */
   page: string;
-  /** The section, in the site's own words: "On the wall". */
+  /** The section, in the site's own words: "The gallery". */
   section: string;
   eyebrow?: string;
   heading: string;
+  /**
+   * The line under the heading, in the page's own words. Written here as the default so a section
+   * reads properly on a store nobody has filled in yet; a `Page · Section text` entry replaces it.
+   */
+  intro?: string;
   /** Anything that belongs beside the heading, such as a "see all" link. */
   children?: React.ReactNode;
 }) {
@@ -52,13 +58,14 @@ export function SectionHead({
 
   const shownEyebrow = written?.eyebrow || eyebrow;
   const shownHeading = written?.heading || heading;
+  const shownIntro = written?.intro || intro;
 
   return (
     <div className="section-head">
       <div>
         {shownEyebrow ? <p className="eyebrow">{shownEyebrow}</p> : null}
         <h2>{shownHeading}</h2>
-        {written?.intro ? <p className="lede">{written.intro}</p> : null}
+        {shownIntro ? <p className="lede">{shownIntro}</p> : null}
       </div>
       {children}
       {/* A button only exists if the gallery wrote one; no page ships with one here. */}

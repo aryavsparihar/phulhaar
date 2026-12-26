@@ -1,4 +1,11 @@
-import {Form, Link, redirect, useLoaderData, useSubmit} from 'react-router';
+import {
+  Form,
+  Link,
+  redirect,
+  useLoaderData,
+  useRouteLoaderData,
+  useSubmit,
+} from 'react-router';
 import type {Route} from './+types/collections.all';
 import {ArtworkGrid} from '~/components/ArtworkCard';
 import {
@@ -16,7 +23,8 @@ import {
   type FacetOption,
 } from '~/lib/catalogue';
 import {catalogueEntries, popularTags} from '~/lib/search-index.server';
-import {KINDS} from '~/lib/navigation';
+import {KINDS, visibleNames} from '~/lib/navigation';
+import type {RootLoader} from '~/root';
 import {
   clearFiltersForKind,
   facetsForKind,
@@ -113,6 +121,18 @@ export default function Catalogue() {
     firstCount,
   } = useLoaderData<typeof loader>();
   const submit = useSubmit();
+
+  /*
+   * Tabs for the kinds the gallery can actually show (brief 2.10). This is the global fact --
+   * does this kind have an available work at all -- and not kindCounts, which is this kind's
+   * count under the filters now set. A colour filter emptying Sculpture greys its tab; having no
+   * sculpture in the gallery removes it.
+   */
+  const withWork = useRouteLoaderData<RootLoader>('root')?.kinds;
+  const shownKinds = visibleNames(
+    KINDS.map((kind) => ({...kind, kind: kind.slug})),
+    withWork,
+  );
   const withFilter = (change: Partial<CatalogueFilters>) =>
     catalogueHref({...filters, ...change}, sort);
 
@@ -124,10 +144,11 @@ export default function Catalogue() {
     <div className="wrap">
       <header className="page-head">
         <p className="eyebrow">The collection</p>
-        <h1>{filters.tag || 'All artworks'}</h1>
+        <h1>{filters.tag || 'The gallery'}</h1>
         <p className="lede">
-          Original work, each piece one of a kind unless it says otherwise.
-          Prices are in rupees.
+          Original work by Indian artists, from folk painting to the abstract.
+          Every piece is the only one of its kind, so once it is gone, it is
+          gone.
         </p>
       </header>
 
@@ -140,7 +161,7 @@ export default function Catalogue() {
         >
           All works <span>{allCount}</span>
         </Link>
-        {KINDS.map((kind) => (
+        {shownKinds.map((kind) => (
           <Link
             key={kind.slug}
             className={`kind-tab${filters.kind === kind.slug ? ' is-on' : ''}${
