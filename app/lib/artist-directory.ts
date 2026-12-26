@@ -10,7 +10,7 @@ export interface DirectoryArtist {
   state: string | null;
 }
 
-export type DirectoryView = 'az' | 'state';
+export type DirectoryView = 'az' | 'state' | 'new';
 
 export interface DirectoryQuery {
   view: DirectoryView;
@@ -35,8 +35,9 @@ export function letterOf(name: string): string {
 
 export function parseDirectoryQuery(params: URLSearchParams): DirectoryQuery {
   const letter = params.get('letter')?.toUpperCase() ?? null;
+  const view = params.get('view');
   return {
-    view: params.get('view') === 'state' ? 'state' : 'az',
+    view: view === 'state' || view === 'new' ? view : 'az',
     letter:
       letter && (LETTERS.includes(letter) || letter === OTHER) ? letter : null,
     state: params.get('state')?.trim().slice(0, 60) || null,
@@ -111,6 +112,10 @@ export function directoryGroups<T extends DirectoryArtist>(
       }));
   }
 
+  // The list arrives newest first, so newest is simply the order it came in.
+  if (query.view === 'new')
+    return named.length ? [{key: 'new', label: 'Newest', artists: named}] : [];
+
   const groups = new Map<string, T[]>();
   for (const artist of named) {
     const letter = letterOf(artist.name);
@@ -131,7 +136,7 @@ export function directoryGroups<T extends DirectoryArtist>(
 /** The /artists address for a query; defaults are left out so links stay short. */
 export function directoryHref(query: DirectoryQuery): string {
   const params = new URLSearchParams();
-  if (query.view === 'state') params.set('view', 'state');
+  if (query.view !== 'az') params.set('view', query.view);
   if (query.view === 'az' && query.letter) params.set('letter', query.letter);
   if (query.view === 'state' && query.state) params.set('state', query.state);
   if (query.name) params.set('name', query.name);

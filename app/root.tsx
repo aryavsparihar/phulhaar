@@ -23,6 +23,8 @@ import {shareMeta} from '~/lib/share-meta';
 import {footerColumns, headerNames} from '~/lib/menus.server';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
+import designStyles from '~/styles/design.css?url';
+import pageStyles from '~/styles/pages.css?url';
 import {PageLayout} from './components/PageLayout';
 
 export type RootLoader = typeof loader;
@@ -40,7 +42,7 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
 
 const PRELOADED_FONTS = [
   'marcellus-latin-400-normal',
-  'eb-garamond-latin-400-normal',
+  'mulish-latin-variable',
   'cormorant-garamond-latin-400-italic',
 ];
 
@@ -176,6 +178,8 @@ export function Layout({children}: {children?: React.ReactNode}) {
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <link rel="stylesheet" href={resetStyles}></link>
         <link rel="stylesheet" href={appStyles}></link>
+        <link rel="stylesheet" href={designStyles}></link>
+        <link rel="stylesheet" href={pageStyles}></link>
         <Meta />
         <Links />
       </head>
@@ -223,7 +227,7 @@ export function ErrorBoundary() {
   const notFound = status === 404;
 
   return (
-    <div className="route-error">
+    <div className="site route-error">
       <img
         src="/brand/phulhaar-garland.webp"
         alt=""

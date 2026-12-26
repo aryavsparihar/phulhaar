@@ -28,7 +28,7 @@ const SPACE_CLASS: Record<Exclude<Space, ''>, string> = {
 export function Band({
   page,
   section,
-  className = 'section',
+  className = 'sec',
   children,
   ...rest
 }: {

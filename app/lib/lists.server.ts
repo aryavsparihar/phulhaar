@@ -53,25 +53,25 @@ export interface TradeQuestion {
 export const DEFAULT_QUICK_LINKS: QuickLink[] = [
   {
     title: 'Your orders',
-    line: 'Track a work, find a certificate, change an address.',
+    line: 'Track a parcel or see what you have bought, in My account.',
     to: '/account',
     icon: 'orders',
   },
   {
     title: 'Shipping and returns',
-    line: 'How a work travels from the studio, and what happens if it arrives wrong.',
+    line: 'How works travel to you, and what to do if one arrives damaged.',
     to: '/policies/shipping-policy',
     icon: 'shipping',
   },
   {
     title: 'Verify a work',
-    line: 'Check any work by its SKU, and read the full record with your owner’s key.',
+    line: 'Check a work’s record with the SKU on its certificate.',
     to: '/verify',
     icon: 'verify',
   },
   {
     title: 'Buying for a project',
-    line: 'Trade pricing, catalogues and curatorial advice for professionals.',
+    line: 'Trade accounts for interior designers, architects and hotels.',
     to: '/trade',
     icon: 'trade',
   },
@@ -80,29 +80,23 @@ export const DEFAULT_QUICK_LINKS: QuickLink[] = [
 /** What the Trade page asks and answers before anybody has written a question. */
 export const DEFAULT_TRADE_QUESTIONS: TradeQuestion[] = [
   {
-    question: 'How much is trade pricing?',
-    answer:
-      'Ten per cent off the full price, on works bought through an approved trade account. Retail prices are the same for every buyer: the discount is for the account, not a negotiation on the work.',
-  },
-  {
     question: 'Who can apply?',
     answer:
-      'Interior designers, architects, hotels and anyone else specifying art for a project. Approval happens on pjk.co.in, where the business details are checked.',
+      'Architects, interior designers and other design professionals. Trade accounts are for professionals only.',
   },
   {
-    question: 'How do I use it?',
-    answer:
-      'Sign in on phulhaar.com with the same email address your trade account was approved with. The pricing applies in the cart by itself. There is no code to type and nothing is shown publicly.',
+    question: 'How long does it take?',
+    answer: 'Applications are answered within seven days.',
   },
   {
-    question: 'Can you help choose the work?',
+    question: 'Where do I sign in?',
     answer:
-      'Yes. Curatorial advice is charged separately from the works, so you always know what you are paying for. Write to us and say what the project is.',
+      'Trade accounts are run on PJK, the site of PAT & J.K. Co., which Phulhaar is a part of. Sign in there to see your catalogues and buy at trade pricing.',
   },
   {
-    question: 'Can I get a catalogue for a client?',
+    question: 'Can my client buy directly?',
     answer:
-      'Yes, a designer catalogue of works chosen for a particular room or brief. Ask and we will put one together.',
+      'Yes. Anyone can buy on Phulhaar at the retail price. Trade pricing applies only to works bought through a registered trade account.',
   },
 ];
 

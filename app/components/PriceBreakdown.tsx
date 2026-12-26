@@ -1,5 +1,6 @@
 import {Money} from '@shopify/hydrogen';
 import type {MoneyV2} from '@shopify/hydrogen/storefront-api-types';
+import {useUnit} from '~/components/Units';
 import type {FrameChoice} from '~/lib/frames';
 import {buildBreakdown, money} from '~/lib/pricing';
 
@@ -78,11 +79,10 @@ export function PriceBreakdown({
 }
 
 /**
- * The frame chooser.
+ * The framing choice: as the artist finished it, or framed, and then in which frame.
  *
- * A radio group, not a dropdown: there are rarely more than four frames, and the point is to see
- * them side by side with their prices rather than one at a time behind a click. "No frame" is
- * the first and is selected to begin with.
+ * Radio buttons throughout, so a keyboard moves through the choices the way it does in any form
+ * and a screen reader says how many there are.
  */
 export function FrameChooser({
   frames,
@@ -93,48 +93,104 @@ export function FrameChooser({
   chosen: string;
   onChoose: (id: string) => void;
 }) {
+  const {length} = useUnit();
+  const [unframed, ...styles] = frames;
   // No framing offered for this work: no chooser, not an empty one.
-  if (frames.length === 0) return null;
+  if (!unframed || !styles.length) return null;
+
+  const pick = styles.find((frame) => frame.id === chosen) ?? null;
+  const cheapest = styles.reduce<FrameChoice>(
+    (low, frame) =>
+      Number(frame.price?.amount ?? 0) < Number(low.price?.amount ?? 0)
+        ? frame
+        : low,
+    styles[0],
+  );
+  const wide = Number.parseFloat(pick?.mouldingWidth ?? '');
 
   return (
-    <fieldset className="frame-chooser">
-      <legend>Frame</legend>
-      <div className="frame-options">
-        {frames.map((frame) => (
-          <label
-            className={`frame-option${chosen === frame.id ? ' is-chosen' : ''}`}
-            key={frame.id}
-          >
-            <input
-              checked={chosen === frame.id}
-              name="frame"
-              onChange={() => onChoose(frame.id)}
-              type="radio"
-              value={frame.id}
-            />
-            {frame.swatch ? (
-              <span
-                aria-hidden="true"
-                className="frame-swatch"
-                style={{background: frame.swatch}}
-              />
-            ) : null}
-            <span className="frame-name">{frame.name}</span>
-            {frame.price ? (
-              <span className="frame-price">
-                +<Money data={frame.price as MoneyV2} withoutTrailingZeros />
-              </span>
-            ) : null}
-            {frame.material || frame.mouldingWidth ? (
-              <span className="frame-note">
-                {[frame.material, frame.mouldingWidth]
-                  .filter(Boolean)
-                  .join(', ')}
-              </span>
-            ) : null}
-          </label>
-        ))}
+    <fieldset className="frsel">
+      <legend className="rk">Framing</legend>
+      <div className="frchips">
+        <label className={pick ? 'frc' : 'frc on'}>
+          <input
+            className="vh"
+            type="radio"
+            name="framing"
+            value="unframed"
+            checked={!pick}
+            onChange={() => onChoose(unframed.id)}
+          />
+          <b>{unframed.name}</b>
+          <span>As the artist finished it</span>
+        </label>
+        <label className={pick ? 'frc on' : 'frc'}>
+          <input
+            className="vh"
+            type="radio"
+            name="framing"
+            value="framed"
+            checked={Boolean(pick)}
+            onChange={() => onChoose(styles[0].id)}
+          />
+          <b>Framed</b>
+          <span>
+            {cheapest.price ? (
+              <>
+                From +{' '}
+                <Money
+                  as="span"
+                  data={cheapest.price as MoneyV2}
+                  withoutTrailingZeros
+                />
+              </>
+            ) : (
+              'Included'
+            )}
+          </span>
+        </label>
       </div>
+      {pick ? (
+        <div className="frsty" role="group" aria-label="Frame">
+          {styles.map((frame) => (
+            <label
+              key={frame.id}
+              className={frame.id === chosen ? 'frs on' : 'frs'}
+            >
+              <input
+                className="vh"
+                type="radio"
+                name="frame"
+                value={frame.id}
+                checked={frame.id === chosen}
+                onChange={() => onChoose(frame.id)}
+              />
+              <i
+                style={{background: frame.swatch ?? undefined}}
+                aria-hidden="true"
+              />
+              <b>{frame.name}</b>
+              {frame.price ? (
+                <span>
+                  +{' '}
+                  <Money
+                    as="span"
+                    data={frame.price as MoneyV2}
+                    withoutTrailingZeros
+                  />
+                </span>
+              ) : null}
+            </label>
+          ))}
+        </div>
+      ) : null}
+      <p className="frnote" aria-live="polite">
+        {pick
+          ? `Framed in ${pick.name.toLowerCase()}${
+              wide > 0 ? `, about ${length(wide)} wider on each side` : ''
+            }. It arrives with a hanging wire fitted, ready to hang.`
+          : 'Sent as the artist finished it. You can frame it later, or ask us to.'}
+      </p>
     </fieldset>
   );
 }

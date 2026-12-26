@@ -103,7 +103,7 @@ export function UnitSwitch({className}: {className?: string}) {
 
   return (
     <div
-      className={`unitsw${className ? ` ${className}` : ''}`}
+      className={`utog${className ? ` ${className}` : ''}`}
       role="group"
       aria-label="Measurements"
     >
@@ -111,7 +111,6 @@ export function UnitSwitch({className}: {className?: string}) {
         <button
           key={option}
           type="button"
-          className={unit === option ? 'is-on' : undefined}
           aria-pressed={unit === option}
           onClick={() => setUnit(option)}
         >

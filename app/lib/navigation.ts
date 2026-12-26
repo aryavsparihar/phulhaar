@@ -144,14 +144,65 @@ export const SUBJECTS = [
   'Pure colour',
 ] as const;
 
+/** What a buyer might be buying it for, from the metafield's own choices. */
+export const OCCASIONS = [
+  'A new home',
+  'A wedding',
+  'Festive gifting',
+  'A new baby',
+  'An anniversary',
+  'A retirement',
+  'The office',
+] as const;
+
+/** Where a piece sits, sculpture only. */
+export const WHERE_IT_SITS = [
+  'Table or shelf',
+  'Floor',
+  'Plinth or stand',
+  'On a wall',
+] as const;
+
+export const INDOORS_OUTDOORS = ['Indoors', 'Outdoors as well'] as const;
+
 /** The six ritus, in their order through the year. */
 export const SEASONS = [
-  {name: 'Vasant', from: 'mid-March'},
-  {name: 'Grishma', from: 'mid-May'},
-  {name: 'Varsha', from: 'mid-July'},
-  {name: 'Sharad', from: 'mid-September'},
-  {name: 'Hemant', from: 'mid-November'},
-  {name: 'Shishir', from: 'mid-January'},
+  {
+    name: 'Vasant',
+    gloss: 'spring',
+    from: 'mid-March',
+    months: 'Chaitra and Vaishakh',
+  },
+  {
+    name: 'Grishma',
+    gloss: 'summer',
+    from: 'mid-May',
+    months: 'Jyeshtha and Ashadh',
+  },
+  {
+    name: 'Varsha',
+    gloss: 'monsoon',
+    from: 'mid-July',
+    months: 'Shravan and Bhadrapad',
+  },
+  {
+    name: 'Sharad',
+    gloss: 'early autumn',
+    from: 'mid-September',
+    months: 'Ashwin and Kartik',
+  },
+  {
+    name: 'Hemant',
+    gloss: 'early winter',
+    from: 'mid-November',
+    months: 'Margashirsh and Paush',
+  },
+  {
+    name: 'Shishir',
+    gloss: 'late winter',
+    from: 'mid-January',
+    months: 'Magh and Phalgun',
+  },
 ] as const;
 
 /**

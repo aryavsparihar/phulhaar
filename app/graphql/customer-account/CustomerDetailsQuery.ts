@@ -1,15 +1,26 @@
+import {ORDER_ITEM_FRAGMENT} from '~/graphql/customer-account/CustomerOrdersQuery';
+
 // NOTE: https://shopify.dev/docs/api/customer/latest/objects/Customer
 export const CUSTOMER_FRAGMENT = `#graphql
   fragment Customer on Customer {
     id
     firstName
     lastName
+    emailAddress {
+      emailAddress
+      marketingState
+    }
     defaultAddress {
       ...Address
     }
     addresses(first: 6) {
       nodes {
         ...Address
+      }
+    }
+    orders(first: 20, sortKey: PROCESSED_AT, reverse: true) {
+      nodes {
+        ...OrderItem
       }
     }
   }
@@ -27,6 +38,7 @@ export const CUSTOMER_FRAGMENT = `#graphql
     zip
     phoneNumber
   }
+  ${ORDER_ITEM_FRAGMENT}
 ` as const;
 
 // NOTE: https://shopify.dev/docs/api/customer/latest/queries/customer

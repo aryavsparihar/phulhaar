@@ -1,21 +1,27 @@
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/journal';
+import {Band} from '~/components/Band';
+import {CloseLook} from '~/components/CloseLook';
+import {Crumbs} from '~/components/Crumbs';
+import {Arrow} from '~/components/Ornaments';
 import {SectionHead} from '~/components/SectionHead';
+import {
+  ShortReads,
+  StoryGrid,
+  StoryPicture,
+  storyUrl,
+} from '~/components/StoryPieces';
 import {RASAS} from '~/lib/navigation';
 import {pageMeta} from '~/lib/share-meta';
+import {kickerFor, minutesLabel, rasaOf} from '~/lib/stories';
+import {closeLook, journalStories} from '~/lib/stories.server';
 
 /**
  * The Journal: the gallery's stories, filed by rasa (brief 4.8).
  *
- * The stories themselves are the Shopify blog `news`, so the gallery writes them where it already
- * writes everything else. This page is the frame the previews show, and it lives at /journal
- * because that is the name in the garland and the name in the breadcrumb; /blogs/news redirects
- * here rather than the other way round, so there is one address for a story list rather than two.
- *
- * Filing is by tag. A story tagged `Shringara` appears under Shringara, and a story tagged
- * `Materials` shows "Materials" as its kicker. One tag list doing both jobs is deliberate: the
- * gallery types tags into Shopify already, and a second taxonomy would be a second thing to keep
- * straight for no gain.
+ * It lives at /journal because that is the name in the garland and the name in the breadcrumb;
+ * /blogs/news redirects here rather than the other way round, so there is one address for a story
+ * list rather than two.
  */
 
 export const meta: Route.MetaFunction = ({matches}) =>
@@ -27,268 +33,174 @@ export const meta: Route.MetaFunction = ({matches}) =>
     matches,
   });
 
-/** Tags that are rasas, lower-cased, so a tag can be matched whatever case it was typed in. */
-const RASA_SLUGS = new Set(RASAS.map((rasa) => rasa.name.toLowerCase()));
-
-/**
- * The kicker over a story: its first tag that is not a rasa.
- *
- * The rasa is how the story is *filed* and already has its own chips, so repeating it over the
- * title would say the same thing twice. "Materials", "Studio visit", "Close look" is what the
- * preview shows there, and those are ordinary tags.
- */
-export function kickerFor(tags: string[]): string | null {
-  const found = tags.find((tag) => !RASA_SLUGS.has(tag.trim().toLowerCase()));
-  return found?.trim() || null;
-}
-
-/** Roughly how long a story takes to read, at 220 words a minute, floored at one. */
-export function readingMinutes(html: string | null | undefined): number | null {
-  if (!html) return null;
-  const words = html
-    .replace(/<[^>]*>/g, ' ')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
-  if (!words) return null;
-  return Math.max(1, Math.round(words / 220));
-}
+/** Stories in the list before "Older stories" brings the rest. */
+const SHOWN = 6;
 
 export async function loader({context, request}: Route.LoaderArgs) {
-  const url = new URL(request.url);
-  const rasa = (url.searchParams.get('rasa') ?? '').trim().toLowerCase();
+  const params = new URL(request.url).searchParams;
+  const asked = (params.get('rasa') ?? '').trim().toLowerCase();
+  const rasa = RASAS.find(({name}) => name.toLowerCase() === asked) ?? null;
+  const [stories, look] = await Promise.all([
+    journalStories(context.storefront),
+    rasa ? null : closeLook(context.storefront),
+  ]);
 
-  // A store with no blog yet answers with nothing rather than an error: the page then says so.
-  const articles = await context.storefront
-    .query(JOURNAL_QUERY, {
-      variables: {first: 30},
-      cache: context.storefront.CacheShort(),
-    })
-    .then(({blog}) => blog?.articles.nodes ?? [])
-    .catch(() => []);
+  // Under a mood the point is the list, so nothing is promoted out of it.
+  const [feature = null, ...rest] = rasa ? [] : stories;
+  const listed = rasa
+    ? stories.filter((story) => rasaOf(story.tags)?.name === rasa.name)
+    : rest.slice(3);
+  const all = params.get('older') === '1';
 
-  const stories = articles.map((article) => ({
-    handle: article.handle,
-    title: article.title,
-    excerpt: article.excerpt ?? null,
-    publishedAt: article.publishedAt,
-    tags: article.tags ?? [],
-    author: article.authorV2?.name ?? null,
-    minutes: readingMinutes(article.contentHtml),
-    image: article.image
-      ? {url: article.image.url, alt: article.image.altText ?? ''}
-      : null,
-  }));
-
-  const shown = rasa
-    ? stories.filter((story) =>
-        story.tags.some((tag) => tag.trim().toLowerCase() === rasa),
-      )
-    : stories;
-
-  return {rasa, stories: shown, total: stories.length};
+  return {
+    rasa: rasa?.name ?? null,
+    look,
+    feature,
+    shorts: rest.slice(0, 3),
+    more: all ? listed : listed.slice(0, SHOWN),
+    older: !all && listed.length > SHOWN,
+    total: stories.length,
+  };
 }
 
 export default function Journal() {
-  const {rasa, stories, total} = useLoaderData<typeof loader>();
-
-  // The feature and the three short reads only lead the page when nothing is being filtered:
-  // under a rasa, the point is the list, and promoting one of five would just be noise.
-  const filtering = Boolean(rasa);
-  const feature = filtering ? null : (stories[0] ?? null);
-  const shortReads = filtering ? [] : stories.slice(1, 4);
-  const more = filtering ? stories : stories.slice(4);
+  const {rasa, look, feature, shorts, more, older, total} =
+    useLoaderData<typeof loader>();
 
   return (
-    <div className="wrap journal-page">
-      <header className="page-head">
-        <p className="eyebrow">The journal</p>
-        <h1>Stories from the studios</h1>
-        <p className="lede">
-          How the work is made, what to look for in it, and the people who make
-          it. Each story is filed under one of the nine rasas.
-        </p>
-      </header>
-
-      {total === 0 ? (
-        <p className="empty">
-          The first stories are being written. The nine rasas below are how they
-          will be filed when they arrive.
-        </p>
-      ) : null}
-
-      {feature ? (
-        <section className="section journal-top">
-          <Link
-            className="journal-feature-card"
-            to={`/blogs/news/${feature.handle}`}
-            prefetch="intent"
+    <>
+      <Crumbs here="Journal" />
+      <Band className="" page="Journal" section="The journal">
+        <div className="wrap sec">
+          <SectionHead
+            as="h1"
+            page="Journal"
+            section="The journal"
+            eyebrow="The journal"
+            heading="Stories from the studios"
           >
-            {feature.image ? (
-              <img
-                src={feature.image.url}
-                alt={feature.image.alt}
-                width="1040"
-                height="700"
-              />
+            {feature ? (
+              <a className="more" href="#more-stories">
+                More stories <Arrow />
+              </a>
             ) : null}
-            <span className="journal-badge">Feature</span>
-            <span className="journal-feature-words">
-              <span className="eyebrow">
-                {[kickerFor(feature.tags), minutesLabel(feature.minutes)]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </span>
-              <span className="journal-feature-title">{feature.title}</span>
-              {feature.author ? (
-                <span className="muted">{feature.author}</span>
-              ) : null}
-            </span>
-          </Link>
-
-          {shortReads.length ? (
-            <div className="journal-shorts">
-              <p className="eyebrow">Short reads</p>
-              <ol>
-                {shortReads.map((story, index) => (
-                  <li key={story.handle}>
-                    <span className="journal-number" aria-hidden="true">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <span>
-                      {kickerFor(story.tags) ? (
-                        <span className="eyebrow">{kickerFor(story.tags)}</span>
-                      ) : null}
-                      <Link
-                        to={`/blogs/news/${story.handle}`}
-                        prefetch="intent"
-                      >
-                        {story.title}
-                      </Link>
-                      {minutesLabel(story.minutes) ? (
-                        <span className="muted">
-                          {minutesLabel(story.minutes)}
-                        </span>
-                      ) : null}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ) : null}
-        </section>
-      ) : null}
-
-      <section className="section">
-        <SectionHead
-          page="Journal"
-          section="More stories"
-          heading={filtering ? 'Stories by feeling' : 'More stories'}
-        >
-          <ul className="rasa-chips" aria-label="Filter stories by rasa">
-            <li>
-              <Link className={`chip${rasa ? '' : ' is-on'}`} to="/journal">
-                All stories
-              </Link>
-            </li>
-            {RASAS.map((entry) => {
-              const slug = entry.name.toLowerCase();
-              return (
-                <li key={entry.name}>
-                  <Link
-                    className={`chip${rasa === slug ? ' is-on' : ''}`}
-                    to={`/journal?rasa=${slug}`}
-                    aria-current={rasa === slug ? 'true' : undefined}
-                  >
-                    {entry.name}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </SectionHead>
-
-        {more.length ? (
-          <ul className="journal-grid">
-            {more.map((story) => (
-              <li key={story.handle}>
-                <Link to={`/blogs/news/${story.handle}`} prefetch="intent">
-                  {story.image ? (
-                    <img
-                      src={story.image.url}
-                      alt={story.image.alt}
-                      loading="lazy"
-                      width="420"
-                      height="300"
-                    />
-                  ) : (
-                    <span className="journal-noimage" aria-hidden="true" />
-                  )}
-                  {kickerFor(story.tags) ? (
-                    <span className="eyebrow">{kickerFor(story.tags)}</span>
-                  ) : null}
-                  <span className="journal-grid-title">{story.title}</span>
-                  <span className="muted">
-                    {[story.author, minutesLabel(story.minutes)]
+          </SectionHead>
+          {feature ? (
+            <div className="jtop">
+              <Link
+                className="card jfeature"
+                to={storyUrl(feature)}
+                prefetch="intent"
+              >
+                <StoryPicture story={feature} width={1400} className="jpic" />
+                <span className="jbadge">Feature</span>
+                <span className="ovl">
+                  <span className="eyebrow">
+                    {[kickerFor(feature.tags), minutesLabel(feature.minutes)]
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : total > 0 ? (
-          <p className="empty">
-            No stories under that rasa yet.{' '}
-            <Link to="/journal">All stories</Link>.
-          </p>
-        ) : null}
-      </section>
-
-      <section className="section guides-band">
-        <div className="feature">
-          <div>
-            <p className="eyebrow">Guides</p>
-            <h2>Buying original art for the first time?</h2>
+                  <span className="disp">{feature.title}</span>
+                  {feature.author ? <span>{feature.author}</span> : null}
+                </span>
+              </Link>
+              <ShortReads stories={shorts} by="kind" />
+            </div>
+          ) : total === 0 ? (
             <p className="lede">
-              Plain guides to certificates, hanging a work and looking after it
-              at home.
+              The first stories are being written. The nine moods below are how
+              they will be filed.
             </p>
-          </div>
-          <p>
+          ) : null}
+        </div>
+      </Band>
+
+      {look ? (
+        <Band className="" page="Journal" section="One work, five minutes">
+          <CloseLook look={look} />
+        </Band>
+      ) : null}
+
+      <Band
+        className=""
+        page="Journal"
+        section="More stories"
+        id="more-stories"
+      >
+        <div className="wrap sec stack">
+          <SectionHead
+            page="Journal"
+            section="More stories"
+            heading="More stories"
+          >
+            <nav className="chips" aria-label="Stories by mood">
+              <Link
+                className={rasa ? 'chip' : 'chip on'}
+                to="/journal#more-stories"
+                aria-current={rasa ? undefined : 'true'}
+              >
+                All stories
+              </Link>
+              {RASAS.map(({name, gloss}) => (
+                <Link
+                  key={name}
+                  className={rasa === name ? 'chip on' : 'chip'}
+                  to={`/journal?rasa=${name.toLowerCase()}`}
+                  title={gloss}
+                  aria-current={rasa === name ? 'true' : undefined}
+                  preventScrollReset
+                >
+                  {name}
+                </Link>
+              ))}
+            </nav>
+          </SectionHead>
+          {more.length ? (
+            <StoryGrid stories={more} />
+          ) : (
+            <p className="lede">
+              {rasa ? (
+                <>
+                  No stories under {rasa} yet.{' '}
+                  <Link to="/journal">See all stories</Link>.
+                </>
+              ) : total ? (
+                'Newer stories will push these ones down here.'
+              ) : (
+                'Stories will be listed here as they are published.'
+              )}
+            </p>
+          )}
+          {older ? (
+            <p className="centred">
+              <Link
+                className="btn ghost"
+                to={`/journal?${rasa ? `rasa=${rasa.toLowerCase()}&` : ''}older=1`}
+                preventScrollReset
+              >
+                Older stories
+              </Link>
+            </p>
+          ) : null}
+        </div>
+      </Band>
+
+      <Band className="" page="Journal" section="Guides">
+        <div className="wrap gline">
+          <SectionHead
+            small
+            page="Journal"
+            section="Guides"
+            eyebrow="Guides"
+            heading="Buying original art for the first time?"
+            intro="Plain guides to certificates, hanging a work and looking after it at home."
+          >
             <Link className="btn" to="/guides">
               Read the guides
             </Link>
-          </p>
+          </SectionHead>
         </div>
-      </section>
-    </div>
+      </Band>
+    </>
   );
 }
-
-function minutesLabel(minutes: number | null): string | null {
-  return minutes ? `${minutes} min read` : null;
-}
-
-const JOURNAL_QUERY = `#graphql
-  query Journal(
-    $country: CountryCode
-    $language: LanguageCode
-    $first: Int!
-  ) @inContext(country: $country, language: $language) {
-    blog(handle: "news") {
-      articles(first: $first, sortKey: PUBLISHED_AT, reverse: true) {
-        nodes {
-          handle
-          title
-          excerpt
-          publishedAt
-          tags
-          contentHtml
-          authorV2 { name }
-          image { url altText width height }
-        }
-      }
-    }
-  }
-` as const;

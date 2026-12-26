@@ -1,5 +1,10 @@
 import {describe, expect, it} from 'vitest';
-import {DEFAULT_SLIDE, readSlide, readSlides} from '~/lib/banner.server';
+import {
+  DEFAULT_SLIDES,
+  dressSlides,
+  readSlide,
+  readSlides,
+} from '~/lib/banner.server';
 
 const field = (value: string | null) => ({value});
 
@@ -10,9 +15,9 @@ const slide = (over: Record<string, unknown> = {}) => ({
 });
 
 describe('readSlides', () => {
-  it('shows the shipped slide when the gallery has written none', () => {
+  it('shows the shipped slides when the gallery has written none', () => {
     // A Home page whose hero is an empty box is not an acceptable intermediate state.
-    expect(readSlides([])).toEqual([DEFAULT_SLIDE]);
+    expect(readSlides([])).toEqual(DEFAULT_SLIDES);
   });
 
   it('puts them in the order the gallery set, not the order Shopify returned', () => {
@@ -35,9 +40,9 @@ describe('readSlides', () => {
   });
 
   it('falls back when every entry is unfinished', () => {
-    expect(readSlides([slide({headline: field(null)})])).toEqual([
-      DEFAULT_SLIDE,
-    ]);
+    expect(readSlides([slide({headline: field(null)})])).toEqual(
+      DEFAULT_SLIDES,
+    );
   });
 });
 
@@ -91,5 +96,37 @@ describe('readSlide', () => {
       readSlide(slide({show_verified: field('false')}), 0)?.showVerified,
     ).toBe(false);
     expect(readSlide(slide(), 0)?.showVerified).toBe(false);
+  });
+});
+
+describe('dressSlides', () => {
+  const work = (handle: string) => ({
+    handle,
+    title: handle,
+    image: `https://cdn/${handle}.jpg`,
+    artist: null,
+  });
+
+  it('hangs the newest works on slides with no picture of their own', () => {
+    const dressed = dressSlides(DEFAULT_SLIDES, ['a', 'b', 'c'].map(work));
+    expect(dressed).toHaveLength(4);
+    expect(dressed[0].front?.handle).toBe('a');
+    expect(dressed[1].front?.handle).toBe('b');
+    expect(dressed[2].orbit.map((w) => w.handle)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('leaves out our own orbit slide until there are three works to turn', () => {
+    const dressed = dressSlides(DEFAULT_SLIDES, [work('a')]);
+    expect(dressed.map((s) => s.id)).not.toContain('default-garland');
+    expect(dressed.every((s) => s.front?.handle === 'a')).toBe(true);
+  });
+
+  it('keeps the painting the gallery chose', () => {
+    const chosen = {...DEFAULT_SLIDES[0], id: 'x', front: work('chosen')};
+    expect(dressSlides([chosen], [work('a')])[0].front?.handle).toBe('chosen');
+  });
+
+  it('shows the slides as they are when the gallery has no works yet', () => {
+    expect(dressSlides(DEFAULT_SLIDES, [])[0].front).toBeNull();
   });
 });

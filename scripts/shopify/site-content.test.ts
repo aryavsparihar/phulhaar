@@ -18,6 +18,7 @@ describe('the site content definitions', () => {
       'phulhaar_site_welcome',
       'phulhaar_home_banner',
       'phulhaar_home_studio_note',
+      'phulhaar_close_look',
       'phulhaar_page_section',
       'phulhaar_page_order',
       'phulhaar_garland',

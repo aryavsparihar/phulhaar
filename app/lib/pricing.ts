@@ -168,3 +168,18 @@ export function resolveGstRate(
   }
   return null;
 }
+
+/** The one figure at the head of a work's page: the work, its frame and the tax, together. */
+export function workTotal(parts: {
+  price: MoneyV2;
+  gstRate: number | null;
+  framePrice: {amount: string; currencyCode: string} | null;
+}): MoneyV2 {
+  const {total, currencyCode} = buildBreakdown({
+    price: parts.price,
+    gstRate: parts.gstRate,
+    frameLabel: parts.framePrice ? 'Frame' : null,
+    framePrice: parts.framePrice,
+  });
+  return money(total.paise, currencyCode);
+}

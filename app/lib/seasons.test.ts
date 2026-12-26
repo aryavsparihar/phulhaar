@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {currentSeasonIndex} from '~/routes/garlands';
+import {currentSeasonIndex} from '~/lib/seasons';
 import {SEASONS} from '~/lib/navigation';
 
 /**

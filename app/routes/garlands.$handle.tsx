@@ -1,6 +1,8 @@
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/garlands.$handle';
-import {ArtworkCard} from '~/components/ArtworkCard';
+import {ArtworkGrid} from '~/components/ArtworkCard';
+import {Crumbs} from '~/components/Crumbs';
+import {Arrow, Eyebrow} from '~/components/Ornaments';
 import {oneGarland} from '~/lib/garlands.server';
 
 export const meta: Route.MetaFunction = ({data}) => {
@@ -43,41 +45,43 @@ export default function GarlandPage() {
   const sold = garland.works.filter((work) => !work.availableForSale).length;
 
   return (
-    <div className="wrap">
-      <header className="section trad-head">
-        <p className="eyebrow">
-          <Link to="/garlands">Garlands</Link>
-          {garland.kicker ? ` · ${garland.kicker}` : ''}
-        </p>
-        <h1>{garland.name}</h1>
-        {garland.intro ? <p className="lede">{garland.intro}</p> : null}
-
-        <p className="garland-meta">
-          {garland.works.length} {garland.works.length === 1 ? 'work' : 'works'}{' '}
-          · strung by {garland.strungBy}
-          {garland.guest?.line ? `, ${garland.guest.line}` : ''}
-          {/* Said once here rather than repeated under every card. */}
-          {sold > 0 ? ` · ${sold} already sold` : ''}
-        </p>
-      </header>
-
-      <section className="section">
-        <ul className="work-grid">
-          {garland.works.map((work) => (
-            <li key={work.id}>
-              <ArtworkCard product={work} />
-            </li>
-          ))}
-        </ul>
+    <>
+      <Crumbs
+        here={garland.name}
+        trail={[{label: 'Garlands', to: '/garlands'}]}
+      />
+      <section>
+        <div className="wrap sec garland-one">
+          <div className="shead">
+            <div className="shead-words">
+              <Eyebrow>
+                {garland.kicker || garland.season || 'A garland'}
+              </Eyebrow>
+              <h1 className="disp h2">{garland.name}</h1>
+              {garland.intro ? <p className="lede">{garland.intro}</p> : null}
+              <p className="sfeature-facts">
+                <span>
+                  {garland.works.length}{' '}
+                  {garland.works.length === 1 ? 'work' : 'works'}
+                  {/* Said once here rather than repeated under every card. */}
+                  {sold > 0 ? `, ${sold} already sold` : ''}
+                </span>
+                <span>
+                  Strung by {garland.strungBy}
+                  {garland.guest?.line ? `, ${garland.guest.line}` : ''}
+                </span>
+              </p>
+            </div>
+            <Link className="more" to="/garlands">
+              All garlands <Arrow />
+            </Link>
+          </div>
+          <ArtworkGrid
+            products={garland.works}
+            className={garland.works.length > 5 ? 'mas' : 'mrow'}
+          />
+        </div>
       </section>
-
-      <section className="section prose">
-        <p>
-          <Link className="btn btn-quiet" to="/garlands">
-            All garlands
-          </Link>
-        </p>
-      </section>
-    </div>
+    </>
   );
 }

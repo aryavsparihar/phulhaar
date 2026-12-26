@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {kickerFor, readingMinutes} from '~/routes/journal';
+import {handlesIn, kickerFor, readingMinutes} from '~/lib/stories';
 
 /**
  * The Journal files stories by rasa and labels them by kind, and both come out of the same Shopify
@@ -41,5 +41,15 @@ describe('readingMinutes', () => {
     expect(readingMinutes('')).toBeNull();
     expect(readingMinutes(null)).toBeNull();
     expect(readingMinutes('<p>   </p>')).toBeNull();
+  });
+});
+
+describe('handlesIn', () => {
+  it('finds the works and garlands a story links to, once each, in order', () => {
+    expect(
+      handlesIn(
+        '<a href="/products/two-fish">a</a> <a href="https://x.in/products/a-lotus?ref=1">b</a> <a href="/products/two-fish">c</a> <a href="/garlands/river">d</a> /products/not-a-link',
+      ),
+    ).toEqual({works: ['two-fish', 'a-lotus'], garlands: ['river']});
   });
 });

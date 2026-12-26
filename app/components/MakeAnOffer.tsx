@@ -77,11 +77,7 @@ export function MakeAnOffer({
 
   return (
     <>
-      <button
-        className="btn btn-quiet"
-        type="button"
-        onClick={() => setOpen(true)}
-      >
+      <button className="btn ghost" type="button" onClick={() => setOpen(true)}>
         Make an offer
       </button>
 

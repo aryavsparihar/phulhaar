@@ -14,7 +14,7 @@
  *   3. `Frame set` -- a reusable group. Used when there is no override, so a gallery-wide set of
  *      mouldings is named once and pointed at, and changing the set changes every work using it.
  *
- * "No frame" is not one of the entries. It is always the first choice and always selected to
+ * "Unframed" is not one of the entries. It is always the first choice and always selected to
  * begin with, because an unframed original is the thing being sold and a frame is an addition to
  * it. A buyer who wants no frame should not have to find that option.
  */
@@ -121,15 +121,15 @@ function readFrame(raw: RawFrame): FrameChoice | null {
   };
 }
 
-/** The "no frame" choice, which every work that offers framing at all begins on. */
+/** The unframed choice, which every work that offers framing at all begins on. */
 export const NO_FRAME: FrameChoice = {
   id: 'none',
-  name: 'No frame',
+  name: 'Unframed',
   price: null,
 };
 
 /**
- * The frames a buyer may choose for this work, "No frame" first.
+ * The frames a buyer may choose for this work, "Unframed" first.
  *
  * Returns an empty list when the work offers no framing, which is the signal to the page to show
  * no chooser at all rather than a chooser with one entry in it.

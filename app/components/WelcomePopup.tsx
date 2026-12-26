@@ -107,51 +107,64 @@ export function WelcomePopup({
   return (
     <dialog
       ref={dialogRef}
-      className="welcome"
+      className="welcome welc"
       aria-labelledby="welcome-heading"
       onClose={() => setOpen(false)}
     >
       <button
         type="button"
-        className="welcome-close"
+        className="welx"
         onClick={() => setOpen(false)}
         aria-label="Close"
       >
-        ×
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
       </button>
 
       {done ? (
-        <div className="welcome-done">
-          <h2 id="welcome-heading">{copy.thanksHeading}</h2>
-          <p>{copy.thanksText}</p>
-          <button type="button" className="btn" onClick={() => setOpen(false)}>
-            Back to the works
+        <>
+          <WelcomeMark />
+          <span className="weye">Thank you</span>
+          <h2 id="welcome-heading" className="whead">
+            {copy.thanksHeading}
+          </h2>
+          <p className="wbody">{copy.thanksText}</p>
+          <button
+            type="button"
+            className="btn wdone"
+            onClick={() => setOpen(false)}
+          >
+            Start browsing
           </button>
-        </div>
+        </>
       ) : (
         <fetcher.Form method="post" action="/newsletter">
           {/* Tells the server which wording was on screen, since the two places differ. */}
           <input type="hidden" name="source" value="welcome" />
+          <WelcomeMark />
+          <span className="weye">{copy.eyebrow}</span>
+          <h2 id="welcome-heading" className="whead">
+            {copy.heading}
+          </h2>
+          <p className="wbody">{copy.text}</p>
 
-          <img
-            className="welcome-mark"
-            src="/brand/phulhaar-logo.png"
-            alt="Phulhaar"
-            width="260"
-            height="105"
-          />
-          <hr className="welcome-rule" />
-
-          <p className="eyebrow">{copy.eyebrow}</p>
-          <h2 id="welcome-heading">{copy.heading}</h2>
-          <p className="welcome-text">{copy.text}</p>
-
-          <div className="welcome-row">
+          <div className="wform">
             <label className="visually-hidden" htmlFor="welcome-email">
               Email address
             </label>
             <input
               id="welcome-email"
+              className="field"
               name="email"
               type="email"
               autoComplete="email"
@@ -167,14 +180,14 @@ export function WelcomePopup({
           </div>
 
           {fetcher.data?.problem ? (
-            <p className="field-problem" role="alert">
+            <p className="werr" role="alert">
               {fetcher.data.problem}
             </p>
           ) : null}
 
           <button
             type="button"
-            className="welcome-dismiss"
+            className="welno"
             onClick={() => setOpen(false)}
           >
             {copy.dismissLabel}
@@ -184,9 +197,23 @@ export function WelcomePopup({
             No tick box here, as the design has it (C06) and the brief separates the two: the band
             before the footer asks for one, the welcome card carries this line instead.
           */}
-          <p className="welcome-fine">{WELCOME_NOTICE}</p>
+          <p className="wfine">{WELCOME_NOTICE}</p>
         </fetcher.Form>
       )}
     </dialog>
+  );
+}
+
+function WelcomeMark() {
+  return (
+    <>
+      <img
+        className="wlogo"
+        src="/brand/phulhaar-lockup.png"
+        alt="Phulhaar"
+        height="128"
+      />
+      <span className="wrule" aria-hidden="true" />
+    </>
   );
 }

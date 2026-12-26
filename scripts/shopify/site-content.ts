@@ -382,6 +382,41 @@ export const SITE_METAOBJECTS: SiteMetaobject[] = [
     ],
   },
   {
+    type: 'phulhaar_close_look',
+    name: 'Journal · Close look',
+    description:
+      'The "One work, five minutes" band on the Journal: a work with numbered spots on its ' +
+      'picture, and a short note for each. The newest entry is the one shown.',
+    displayNameKey: 'title',
+    fields: [
+      {
+        key: 'title',
+        name: 'Title',
+        description:
+          'A name for this entry, so you can find it again. Not shown on the site.',
+        type: 'single_line_text_field',
+        required: true,
+      },
+      {
+        key: 'work',
+        name: 'Work',
+        description: 'The work to look at closely. Its first photo is used.',
+        type: 'product_reference',
+        required: true,
+      },
+      {
+        key: 'spots',
+        name: 'Spots',
+        description:
+          'One spot to a line, up to six, with bars between: how far across in per cent, how ' +
+          'far down in per cent, a title, then a note. For example: ' +
+          '30 | 45 | The first line | Drawn in one stroke, without lifting the pen.',
+        type: 'multi_line_text_field',
+        required: true,
+      },
+    ],
+  },
+  {
     type: 'phulhaar_page_section',
     name: 'Page · Section text',
     description:

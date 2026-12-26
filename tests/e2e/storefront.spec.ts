@@ -182,7 +182,7 @@ test('artwork filters show as pills with a way to clear them', async ({
   await expect(
     pills.getByRole('link', {name: 'Remove Small, under 45 cm'}),
   ).toBeVisible();
-  await pills.getByRole('link', {name: 'Clear filters'}).click();
+  await pills.getByRole('link', {name: 'Clear all'}).click();
   await expect(page).toHaveURL(/\/collections\/all$/);
   await expect(page.getByRole('list', {name: 'Filters in use'})).toHaveCount(0);
 });
@@ -365,7 +365,7 @@ test('the Paintings dropdown carries the columns the brief lists', async ({
 });
 
 test('the map draws every tradition as a labelled button', async ({page}) => {
-  await page.goto('/traditions');
+  await page.goto('/collections/all?map=open');
   const flowers = page.locator('.map-flower');
   await expect(flowers).toHaveCount(27);
 
@@ -374,7 +374,7 @@ test('the map draws every tradition as a labelled button', async ({page}) => {
 });
 
 test('choosing two places strings a garland between them', async ({page}) => {
-  await page.goto('/traditions');
+  await page.goto('/collections/all?map=open');
   await expect(page.locator('.map-garland')).toHaveCount(0);
 
   await page.locator('.map-flower').nth(1).click();
@@ -383,11 +383,11 @@ test('choosing two places strings a garland between them', async ({page}) => {
   await expect(page.locator('.map-garland')).toBeVisible();
   // One bead per chosen place.
   await expect(page.locator('.map-garland circle')).toHaveCount(2);
-  await expect(page.getByText('2 places chosen')).toBeVisible();
+  await expect(page.locator('.map-panel .plchip')).toHaveCount(2);
 });
 
 test('the map keeps the credit its licences require', async ({page}) => {
-  await page.goto('/traditions');
+  await page.goto('/collections/all?map=open');
   const credit = page.locator('.map-credit');
   await expect(credit).toContainText('Survey of India');
   await expect(credit).toContainText('CC BY-SA 2.5');
@@ -429,12 +429,57 @@ test('a Help request comes back with a ticket number that reads cleanly', async 
   expect(ticket).not.toMatch(/[OIL01]/);
 });
 
+test('My account says what it keeps before asking anyone to sign in', async ({
+  page,
+}) => {
+  const response = await page.goto('/account');
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole('heading', {name: 'Sign in, or make an account'}),
+  ).toBeVisible();
+  await expect(page.getByText('Your orders, work by work')).toBeVisible();
+  // The test shop has no customer accounts, so the page must say so rather than offer a dead form.
+  await expect(page.getByText('Accounts are not open yet.')).toBeVisible();
+});
+
+test('a commission takes two steps and ends in an email to the gallery', async ({
+  page,
+}) => {
+  await page.goto('/commissions');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('button', {name: /Help me choose/}).click();
+  await page.getByRole('button', {name: 'Next'}).click();
+  await page
+    .getByLabel('What would you love to see?')
+    .fill('A portrait of our old house, in Pahari style.');
+  const card = page.locator('.commission-page');
+  await card.getByLabel('Your name').fill('Ananya Sharma');
+  await card.getByLabel('Email').fill('ananya@example.com');
+  await card.getByRole('button', {name: 'Send my request'}).click();
+
+  // The request leaves from the visitor's own email, addressed and written out.
+  const letter = card.locator('a[href^="mailto:hello@pjk.co.in"]');
+  await expect(letter).toBeVisible();
+  expect(
+    decodeURIComponent((await letter.getAttribute('href')) ?? ''),
+  ).toContain('A portrait of our old house');
+});
+
+test('the old lists of collections and blogs lead to the pages that replaced them', async ({
+  page,
+}) => {
+  await page.goto('/collections');
+  await expect(page).toHaveURL(/\/collections\/all$/);
+  await page.goto('/blogs');
+  await expect(page).toHaveURL(/\/journal$/);
+});
+
 test('Verify reads a SKU and says plainly what it cannot answer yet', async ({
   page,
 }) => {
   await page.goto('/verify');
-  await page.getByLabel('Look up any work by its SKU').fill('phu-ac-sr-4k7px');
-  await page.getByRole('button', {name: 'Check this work'}).click();
+  await page.locator('#sku').fill('phu-ac-sr-4k7px');
+  await page.getByRole('button', {name: 'Verify'}).click();
 
   await expect(
     page.getByRole('heading', {name: 'PHU-AC-SR-4K7PX'}),
@@ -447,8 +492,8 @@ test('Verify reads a SKU and says plainly what it cannot answer yet', async ({
 
 test('Verify refuses something that is not a SKU', async ({page}) => {
   await page.goto('/verify');
-  await page.getByLabel('Look up any work by its SKU').fill('hello');
-  await page.getByRole('button', {name: 'Check this work'}).click();
+  await page.locator('#sku').fill('hello');
+  await page.getByRole('button', {name: 'Verify'}).click();
 
   await expect(page.getByRole('alert')).toContainText('not a Phulhaar SKU');
 });
@@ -459,18 +504,21 @@ test('the cm and in switch changes measurements across the page', async ({
   await page.goto('/find?mode=wall');
   await page.waitForLoadState('networkidle');
   await page.getByRole('tab', {name: 'Fits a wall'}).click();
-  await page.getByLabel(/How wide is the/).fill('180');
+  const width = page.getByLabel(/Width of the sofa/);
+  await width.fill('180');
+  const advice = page.getByRole('status').filter({hasText: 'two-thirds'});
 
-  await expect(page.getByText('119 cm')).toBeVisible();
+  await expect(advice).toContainText('120 cm');
 
   // The switch lives in the footer and must reach the whole page. The wall is still 180 cm
   // wide after it is flipped: only how the number reads changes.
   await page
+    .getByRole('contentinfo')
     .getByRole('group', {name: 'Measurements'})
     .getByRole('button', {name: 'in'})
     .click();
-  await expect(page.getByText('46.9 in')).toBeVisible();
-  await expect(page.getByLabel(/How wide is the/)).toHaveValue('70.9');
+  await expect(advice).toContainText('47.2 in');
+  await expect(width).toHaveValue('180');
 });
 
 test('llms.txt describes the gallery for the tools that read it', async ({
@@ -490,27 +538,33 @@ test('llms.txt describes the gallery for the tools that read it', async ({
  * The sculpture view (ticket #18, section 4.3)
  * ------------------------------------------------------------------------ */
 
-test('the sculpture view swaps Medium for Material and offers its own two groups', async ({
+test('the sculpture view offers its own two groups and drops Orientation', async ({
   page,
 }) => {
   await page.goto('/collections/all?kind=sculpture');
 
-  await expect(page.getByLabel('Material')).toBeVisible();
-  await expect(page.getByLabel('Where it sits')).toBeVisible();
-  await expect(page.getByLabel('Indoors or out')).toBeVisible();
+  // The groups are closed until opened, so each is found by the heading that opens it. The test
+  // shop holds no works, and Material and Medium are only offered once a work has one.
+  const group = (name: string) =>
+    page.getByLabel('Filters').locator('summary', {hasText: name});
+  await expect(group('Where it sits')).toBeVisible();
+  await expect(group('Indoors or out')).toBeVisible();
+  await expect(group('Medium')).toHaveCount(0);
 
   // A terracotta pot has no orientation on a wall.
-  await expect(page.getByLabel('Orientation')).toHaveCount(0);
+  await expect(group('Orientation')).toHaveCount(0);
 });
 
-test('every other kind keeps Medium and Orientation, and never sees the sculpture groups', async ({
+test('every other kind keeps Orientation, and never sees the sculpture groups', async ({
   page,
 }) => {
   await page.goto('/collections/all?kind=paintings');
 
-  await expect(page.getByLabel('Medium')).toBeVisible();
-  await expect(page.getByLabel('Orientation')).toBeVisible();
-  await expect(page.getByLabel('Where it sits')).toHaveCount(0);
+  const group = (name: string) =>
+    page.getByLabel('Filters').locator('summary', {hasText: name});
+  await expect(group('Orientation')).toBeVisible();
+  await expect(group('Where it sits')).toHaveCount(0);
+  await expect(group('Material')).toHaveCount(0);
 });
 
 test('a filter the kind cannot describe is dropped rather than emptying the gallery', async ({
@@ -608,6 +662,50 @@ test('Find a work reads Hinglish, which half the buyers will type', async ({
   await page.getByLabel(/What should it feel like/).fill('barsaat ki shaam');
 
   await expect(page.locator('.find-read-chips')).toContainText('Varsha');
+});
+
+test('Find a work lets a visitor nudge the answer with four chips', async ({
+  page,
+}) => {
+  await page.goto('/find');
+  await page.waitForLoadState('networkidle');
+  await page.getByLabel(/What should it feel like/).fill('calm');
+
+  const asked = page.waitForRequest((request) =>
+    /\/api\/feeling(\.data)?\?.*refine=Warmer/.test(request.url()),
+  );
+  const warmer = page.getByRole('button', {name: 'Warmer'});
+  await warmer.click();
+  await asked;
+  await expect(warmer).toHaveAttribute('aria-pressed', 'true');
+  for (const name of ['Larger', 'Under ₹30,000', 'More abstract']) {
+    await expect(page.getByRole('button', {name})).toBeVisible();
+  }
+
+  // The test shop holds no works, so nothing is close, and the page says what to do instead.
+  await expect(
+    page.getByRole('link', {name: 'ask an artist to make it'}),
+  ).toBeVisible();
+});
+
+test('on a photo of your own wall she stands, and sits once the seat is marked', async ({
+  page,
+}) => {
+  await page.goto('/find?mode=wall');
+  await page.waitForLoadState('networkidle');
+  const stage = page.locator('.fit-stage');
+  await expect(stage.locator('.kd').first()).toBeVisible();
+
+  await page
+    .locator('.fit-own input[type=file]')
+    .first()
+    .setInputFiles('public/art/lamp.svg');
+  const line = stage.locator('.seatln');
+  await expect(line).toContainText('Drag this line onto your sofa’s seat');
+  await expect(stage.locator('.kS')).toHaveCount(0);
+
+  await page.getByRole('button', {name: 'Move the seat line up'}).click();
+  await expect(stage.locator('.kS')).toBeVisible();
 });
 
 test('the gallery offers the four kinds with a count on each', async ({

@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useId, useRef, useState} from 'react';
 import {Link, useLocation, useRouteLoaderData} from 'react-router';
 import {NAV_NAMES, visibleNames, type NavName} from '~/lib/navigation';
+import {Fray, Knot, Swag} from '~/components/Ornaments';
 import type {RootLoader} from '~/root';
 import type {NewestByKind} from '~/lib/newest.server';
 
@@ -27,68 +28,6 @@ import type {NewestByKind} from '~/lib/newest.server';
 const OPEN_DELAY_MS = 90;
 /** How long the panel waits after the pointer leaves, so the gap can be crossed. */
 const CLOSE_DELAY_MS = 260;
-
-/** The swag of gold thread that hangs under every name. */
-function Swag() {
-  return (
-    <svg
-      className="gn-swag"
-      aria-hidden="true"
-      viewBox="0 0 100 12"
-      preserveAspectRatio="none"
-      fill="none"
-    >
-      <path
-        d="M0 1 Q50 15 100 1"
-        stroke="var(--gold)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        vectorEffect="non-scaling-stroke"
-      />
-      <path
-        d="M0 1 Q50 15 100 1"
-        stroke="var(--gold-wash)"
-        strokeWidth="0.8"
-        strokeDasharray="1.5 2.5"
-        strokeLinecap="round"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
-
-/** The knot and bead that tie one swag to the next. */
-function Knot() {
-  return (
-    <svg
-      className="gn-knot"
-      aria-hidden="true"
-      viewBox="0 0 20 16"
-      fill="none"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path
-        d="M10 6 C6.5 0.5 1.5 2.5 3 6.5 C4.5 10 8.5 8.5 10 6 C11.5 3.5 15.5 2 17 6.5 C18.5 10 13.5 11.5 10 6 Z"
-        stroke="var(--gold)"
-        strokeWidth="1.3"
-      />
-      <path
-        d="M10 6 C9.2 9 8.4 11.5 7.6 14.5 M10 6 C10.8 9 11.6 11.5 12.4 14.5"
-        stroke="var(--gold)"
-        strokeWidth="1.1"
-      />
-      <circle
-        cx="10"
-        cy="6"
-        r="1.9"
-        fill="var(--gold-pale)"
-        stroke="var(--gold-deep)"
-        strokeWidth="0.6"
-      />
-    </svg>
-  );
-}
 
 export function GarlandNav({newest}: {newest?: NewestByKind}) {
   const [openKind, setOpenKind] = useState<string | null>(null);
@@ -176,7 +115,7 @@ export function GarlandNav({newest}: {newest?: NewestByKind}) {
           className="gn-row"
           style={{'--gn-count': names.length} as React.CSSProperties}
         >
-          {names.map((item) => {
+          {names.map((item, index) => {
             const hasPanel = Boolean(item.columns?.length);
             const isOpen = hasPanel && openKind === item.kind;
             const id = `${panelId}-${item.kind ?? item.label}`;
@@ -199,6 +138,7 @@ export function GarlandNav({newest}: {newest?: NewestByKind}) {
                   className={`gn-name${isOpen ? ' is-open' : ''}`}
                   to={item.to}
                   prefetch="intent"
+                  aria-current={pathname === item.to ? 'page' : undefined}
                   aria-expanded={hasPanel ? isOpen : undefined}
                   aria-controls={hasPanel ? id : undefined}
                   onFocus={() => hasPanel && setOpenKind(item.kind!)}
@@ -220,8 +160,18 @@ export function GarlandNav({newest}: {newest?: NewestByKind}) {
                     <span className="gn-chev" aria-hidden="true" />
                   ) : null}
                 </Link>
-                <Swag />
-                <Knot />
+                {/* The thread starts frayed, hangs between the names, and ends frayed. */}
+                {index === 0 ? (
+                  <Fray className="gn-fray gn-fray-start" />
+                ) : null}
+                {index < names.length - 1 ? (
+                  <>
+                    <Swag className="gn-swag" />
+                    <Knot className="gn-knot" />
+                  </>
+                ) : (
+                  <Fray className="gn-fray gn-fray-end" />
+                )}
               </div>
             );
           })}

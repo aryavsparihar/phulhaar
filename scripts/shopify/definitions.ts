@@ -199,6 +199,21 @@ export const TAXONOMIES: TaxonomyDefinition[] = [
         type: 'multi_line_text_field',
       },
       {
+        key: 'look_for',
+        name: 'Look for',
+        description:
+          'What to notice in a work of this tradition, in a sentence, for the Traditions page. ' +
+          'Fill it in and the tradition joins the list there.',
+        type: 'multi_line_text_field',
+      },
+      {
+        key: 'note',
+        name: 'Note',
+        description:
+          'A sentence or two of background, under "Look for" on the Traditions page.',
+        type: 'multi_line_text_field',
+      },
+      {
         key: 'latitude',
         name: 'Latitude',
         description:
