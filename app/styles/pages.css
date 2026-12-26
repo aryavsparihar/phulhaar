@@ -1014,7 +1014,8 @@
 @media (max-width: 900px) {
   .map-in {
     grid-template-columns: 1fr;
-    padding: 22px 16px;
+    /* Room above the map for the close button, which would sit on its title. */
+    padding: 66px 26px 22px;
   }
   .map-side {
     padding-top: 0;
