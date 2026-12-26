@@ -145,6 +145,12 @@ describe('passwordPage', () => {
     expect(html.status).toBe(401);
   });
 
+  it('carries the logo, and still says whose page it is without it', async () => {
+    const html = await passwordPage().text();
+    expect(html).toContain('src="/brand/phulhaar-lockup.png"');
+    expect(html).toContain('alt="Phulhaar Gallery"');
+  });
+
   it('shows the error only when there was one', async () => {
     expect(await passwordPage(false).text()).not.toContain('not right');
     expect(await passwordPage(true).text()).toContain('not right');

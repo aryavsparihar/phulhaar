@@ -50,9 +50,12 @@ export async function gateToken(
 
 /*
  * Brand colours, written out rather than taken from the stylesheet, because this page is served
- * by the worker before any asset is. The same reason it uses Georgia instead of Cormorant
- * Garamond: the gate blocks every request, the webfont included, so asking for one would leave
- * the page waiting on a file it is itself refusing to serve.
+ * by the worker before the app is. It uses Georgia instead of Cormorant Garamond so there is no
+ * webfont to wait for.
+ *
+ * The logo is the one file it does ask for. Oxygen serves what is in `public/brand` itself,
+ * without asking the worker, so it arrives without the password; its alt text is the page's
+ * heading if it ever does not.
  */
 const PAPER = '#fdfaf4';
 const PAPER_WARM = '#fffdf8';
@@ -61,6 +64,10 @@ const INK_MUTED = '#6e5f66';
 const GOLD_DEEP = '#c99a2e';
 const LINE_WARM = '#dccfb8';
 const ERROR = '#8d2135';
+/** The button wears the parent house's colours: the green, cream and hover green of pjk.co.in. */
+const PJK_GREEN = '#12291d';
+const PJK_CREAM = '#f6f3ec';
+const PJK_HOVER = '#2f5a42';
 
 export function passwordPage(wrong = false): Response {
   const html = `<!doctype html>
@@ -95,6 +102,15 @@ export function passwordPage(wrong = false): Response {
       font-size: 1.6rem;
       margin: 0 0 0.35rem;
     }
+    /* The logo is drawn on white; multiplied, the white takes the colour of the card. */
+    h1 img {
+      display: block;
+      width: 100%;
+      max-width: 210px;
+      height: auto;
+      margin: 0 auto;
+      mix-blend-mode: multiply;
+    }
     .rule {
       height: 1px;
       background: linear-gradient(90deg, ${GOLD_DEEP}, #e6c66e 55%, #d9b44a);
@@ -122,15 +138,18 @@ export function passwordPage(wrong = false): Response {
     button {
       min-height: 44px;
       padding: 0.75rem 1rem;
-      border: 1px solid ${INK};
-      background: ${INK};
-      color: ${PAPER};
+      border: 1px solid ${PJK_GREEN};
+      background: ${PJK_GREEN};
+      color: ${PJK_CREAM};
       font-family: inherit;
       font-size: 0.8rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
+    button:hover { background: ${PJK_HOVER}; border-color: ${PJK_HOVER}; }
+    button:focus-visible { outline: 2px solid ${GOLD_DEEP}; outline-offset: 2px; }
     .err { color: ${ERROR}; margin: 0 0 1rem; font-size: 0.92rem; }
     /* The input has a placeholder, but a placeholder is not a label to a screen reader. */
     .visually-hidden {
@@ -146,7 +165,7 @@ export function passwordPage(wrong = false): Response {
 </head>
 <body>
   <main>
-    <h1>Phulhaar Gallery</h1>
+    <h1><img src="/brand/phulhaar-lockup.png" alt="Phulhaar Gallery" width="338" height="136" /></h1>
     <div class="rule"></div>
     <p>The gallery is not open yet. If you have been given a password, it goes here.</p>
     ${wrong ? `<p class="err" role="alert">That password was not right.</p>` : ''}
