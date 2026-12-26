@@ -1980,10 +1980,13 @@ form.facets {
   background: var(--paper);
   border-radius: 4px;
 }
+/* The drawing runs 4% past the left of the map, which is where the Arabian Sea is written. */
 .map-land {
   display: block;
-  width: 100%;
-  height: auto;
+  width: 104%;
+  max-width: none;
+  margin-left: -4%;
+  height: 100%;
 }
 .map-garland {
   position: absolute;
@@ -2171,20 +2174,6 @@ form.facets {
   width: 0;
   height: 0;
   overflow: hidden;
-}
-
-/*
- * The change of light fades rather than snapping, as a still copy of the scene on the
- * compositor. Nothing inside the lit scene animates while it changes: an earlier version that
- * animated the filter itself showed rainbow banding on some graphics hardware.
- */
-.room {
-  transition: filter 0.7s ease;
-}
-@media (prefers-reduced-motion: reduce) {
-  .room {
-    transition: none;
-  }
 }
 
 .light-caption {

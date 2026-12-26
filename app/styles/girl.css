@@ -2322,3 +2322,14 @@
     animation: none !important;
   }
 }
+/* On a phone the words would cover her once she sits, so the line keeps only its handle. */
+@media (max-width: 45rem) {
+  .fit-stage.photo.pf .seatln span {
+    width: 26px;
+    height: 12px;
+    padding: 0;
+    overflow: hidden;
+    text-indent: 100%;
+    white-space: nowrap;
+  }
+}

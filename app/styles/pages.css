@@ -1100,6 +1100,51 @@
 .astage.light-lamp .lscene {
   background: var(--ground);
 }
+.lxfade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.lxfade:empty {
+  display: none;
+}
+/* While the lamp is being placed, the controls step aside; a click on the work, or Escape,
+   brings them back. */
+.astage > :not(.lscene, .stage-lamp, .lxfade) {
+  transition:
+    opacity 0.25s ease,
+    visibility 0.25s;
+}
+.site .astage.placing > :not(.lscene, .stage-lamp, .lxfade) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.astage.placing::after {
+  content: 'Click the work to bring the controls back';
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgb(255 253 248 / 92%);
+  color: #4b3a43;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 16px -10px rgb(38 22 31 / 50%);
+}
+/* The knot is drawn by its animation, so with motion off it has to be there already. */
+.site .knot-only .fk path {
+  stroke-dashoffset: 0;
+}
+.site .knot-only .fk .fkb {
+  transform: scale(1);
+}
 .work-open {
   display: flex;
   align-items: center;

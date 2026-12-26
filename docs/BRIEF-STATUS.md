@@ -286,3 +286,7 @@ they showed and the site did not is built: the girl in "Fits a wall" who climbs,
 sits, walks after the work and says "Hmph!" when it is hung too high, the line
 to drag onto your sofa's seat, and the suggested width drawn behind a chosen
 work.
+
+On the work page: the controls step aside while the lamp is moved, the old light
+fades out over the new one, the lamp is remembered on the device, and beside her
+it stands between her and the work.

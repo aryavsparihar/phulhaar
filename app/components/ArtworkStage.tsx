@@ -90,6 +90,33 @@ export function stageViews({
   ];
 }
 
+/**
+ * The old light, faded out over the new one as a still copy of the scene. Nothing inside the lit
+ * scene animates while the light changes: animating the filter itself showed rainbow banding on
+ * some graphics hardware.
+ */
+function fadeFrom(stage: HTMLElement | null, hold: HTMLElement | null) {
+  const scene = stage?.querySelector('.lscene');
+  if (!scene || !hold) return;
+  hold.replaceChildren();
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const copy = scene.cloneNode(true) as HTMLElement;
+  copy.inert = true;
+  for (const node of copy.querySelectorAll('[id]')) node.removeAttribute('id');
+  // A cloned canvas is blank, so the fall of light is painted across.
+  const from = scene.querySelector('canvas');
+  const to = copy.querySelector('canvas');
+  if (from?.width && to) to.getContext('2d')?.drawImage(from, 0, 0);
+  // The background of the scene comes from the light on the stage, which is about to change.
+  copy.style.background = getComputedStyle(scene).background;
+  hold.append(copy);
+  copy.animate([{opacity: 1}, {opacity: 0}], {
+    duration: 700,
+    easing: 'ease-in-out',
+    fill: 'forwards',
+  }).onfinish = () => copy.remove();
+}
+
 export function ArtworkStage({
   images,
   names,
@@ -136,6 +163,17 @@ export function ArtworkStage({
         ? widthCm / heightCm
         : 0.75;
   const stage = useRef<HTMLDivElement>(null);
+  const still = useRef<HTMLDivElement>(null);
+  // While the lamp is being placed, the controls on the stage step aside.
+  const [placing, setPlacing] = useState(false);
+  useEffect(() => {
+    if (!placing) return;
+    const back = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPlacing(false);
+    };
+    document.addEventListener('keydown', back);
+    return () => document.removeEventListener('keydown', back);
+  }, [placing]);
   const aspect = useAspect(stage);
   const {size} = useUnit();
   const filter = LIGHT_FILTER_ID[light];
@@ -161,8 +199,26 @@ export function ArtworkStage({
   return (
     <div className="work-stage">
       <LightFilterDefs />
-      <div className={`astage light-${light}`} ref={stage}>
-        <LightButtons light={light} onChange={setLight} />
+      {/* The click only brings back what stepped aside; Escape does the same from the keyboard. */}
+      <div
+        className={`astage light-${light}${placing ? ' placing' : ''}`}
+        ref={stage}
+        onClickCapture={(event) => {
+          if (!placing || (event.target as Element).closest('.stage-lamp')) {
+            return;
+          }
+          event.preventDefault();
+          event.stopPropagation();
+          setPlacing(false);
+        }}
+      >
+        <LightButtons
+          light={light}
+          onChange={(next) => {
+            if (next !== light) fadeFrom(stage.current, still.current);
+            setLight(next);
+          }}
+        />
         <div
           className="lscene"
           style={filter ? {filter: `url(#${filter})`} : undefined}
@@ -221,9 +277,11 @@ export function ArtworkStage({
             />
           )}
         </div>
+        <div className="lxfade" aria-hidden="true" ref={still} />
         {light === 'lamp' && wholeWork ? (
           <StageLamp
             lamp={lamp}
+            onGrab={() => setPlacing(true)}
             besideHer={shown.drawn === 'Beside her'}
             stage={stage}
             onMove={(x, y) => setLamp((at) => ({...at, x, y}))}
@@ -266,7 +324,10 @@ export function ArtworkStage({
                 className={entry === shown ? 'thumb on' : 'thumb'}
                 aria-pressed={entry === shown}
                 aria-label={entry.label}
-                onClick={() => onView(entry.label)}
+                onClick={() => {
+                  setPlacing(false);
+                  onView(entry.label);
+                }}
               >
                 <ThumbPicture
                   view={entry}
@@ -804,11 +865,14 @@ function StageLamp({
   besideHer,
   stage,
   onMove,
+  onGrab,
 }: {
   lamp: LampState;
   besideHer: boolean;
   stage: React.RefObject<HTMLDivElement | null>;
   onMove: (x: number, y: number) => void;
+  /** The visitor has taken hold of the lamp. */
+  onGrab: () => void;
 }) {
   const dragging = useRef(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -879,6 +943,7 @@ function StageLamp({
       aria-label="The lamp. Drag it, or use the arrow keys, to move it."
       onPointerDown={(event) => {
         dragging.current = true;
+        onGrab();
         speed.current = 0;
         event.currentTarget.setPointerCapture(event.pointerId);
       }}
@@ -938,7 +1003,9 @@ function LampDistance({
       />
       <output htmlFor="lampdist">{distance(lamp.distance)}</output>
       <span className="lamphint">
-        Drag the lamp, or use the arrow keys on it, to move it.
+        Drag the lamp, or use the arrow keys on it, to move it. Light leaves
+        through the top and bottom of the shade and glows softly through the
+        silk, so where it stands shapes the bright arcs on the wall.
       </span>
     </div>
   );
