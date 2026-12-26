@@ -1,5 +1,7 @@
 import {useState} from 'react';
 import {useFetcher} from 'react-router';
+import {Eyebrow} from '~/components/Ornaments';
+import {useSectionText} from '~/components/SectionHead';
 import {CONSENT_WORDING, type SubscribeResult} from '~/routes/newsletter';
 
 /**
@@ -16,19 +18,19 @@ import {CONSENT_WORDING, type SubscribeResult} from '~/routes/newsletter';
 export function Letters() {
   const fetcher = useFetcher<SubscribeResult>();
   const [consented, setConsented] = useState(false);
+  const written = useSectionText('Every page', 'Letters from the gallery');
   const sending = fetcher.state !== 'idle';
   const result = fetcher.data;
 
   return (
-    <section className="letters">
-      <div className="wrap letters-inner">
-        <div className="letters-words">
-          <p className="eyebrow">Letters from the gallery</p>
-          <h2>New works, and the stories of the hands that made them</h2>
-          <p>
-            A letter when something arrives that we think you would want to see.
-            Nothing else.
-          </p>
+    <section className="letters-band">
+      <div className="wrap letters-row">
+        <div className="letters-say">
+          <Eyebrow>{written?.eyebrow || 'Letters from the gallery'}</Eyebrow>
+          <h2 className="disp">
+            {written?.heading ||
+              'New works, the season’s garland and studio visits, by email'}
+          </h2>
         </div>
 
         {result?.ok ? (
@@ -41,32 +43,33 @@ export function Letters() {
             action="/newsletter"
             className="letters-form"
           >
-            <p className="field">
-              <label htmlFor="letters-email">Email address</label>
+            <div className="letters-line">
+              <label className="visually-hidden" htmlFor="letters-email">
+                Email address
+              </label>
               <input
                 id="letters-email"
+                className="field"
                 name="email"
                 type="email"
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder="Your email address"
                 aria-invalid={result?.problem ? true : undefined}
               />
-            </p>
+              <button className="btn" type="submit" disabled={sending}>
+                {sending ? 'Adding you…' : 'Subscribe'}
+              </button>
+            </div>
 
-            <p className="field tick">
+            <label className="letters-tick">
               <input
-                id="letters-consent"
                 name="consent"
                 type="checkbox"
                 checked={consented}
                 onChange={(event) => setConsented(event.target.checked)}
               />
-              <label htmlFor="letters-consent">{CONSENT_WORDING}</label>
-            </p>
-
-            <button className="btn" type="submit" disabled={sending}>
-              {sending ? 'Adding you…' : 'Subscribe'}
-            </button>
+              <span>{CONSENT_WORDING}</span>
+            </label>
 
             {result?.problem ? (
               <p className="field-problem" role="alert">

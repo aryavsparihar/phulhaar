@@ -69,7 +69,11 @@ describe('readGarland', () => {
       }),
     );
     expect(read?.strungBy).toBe('Meera Rao');
-    expect(read?.guest).toEqual({name: 'Meera Rao', line: 'Textile historian'});
+    expect(read?.guest).toEqual({
+      name: 'Meera Rao',
+      line: 'Textile historian',
+      photo: null,
+    });
   });
 
   it('falls back to the first work for a cover', () => {

@@ -1,6 +1,14 @@
-import {useEffect, useState} from 'react';
-import {Link} from 'react-router';
+import {useEffect} from 'react';
+import {Link, useFetcher, useRouteLoaderData} from 'react-router';
 import type {Route} from './+types/garland';
+import {Crumbs} from '~/components/Crumbs';
+import {HangingGarland, strungCount} from '~/components/HangingGarland';
+import {Arrow, Eyebrow, GarlandMark} from '~/components/Ornaments';
+import {SaveWork, useGarland} from '~/components/SaveWork';
+import {ShareGarland} from '~/components/ShareGarland';
+import {garlandEnquiry, shareHref} from '~/lib/garland-store';
+import type {RootLoader} from '~/root';
+import type {loader as sharedLoader} from '~/routes/garland_.shared';
 
 export const meta: Route.MetaFunction = () => [
   {title: 'Your garland — Phulhaar Gallery'},
@@ -12,142 +20,98 @@ export const meta: Route.MetaFunction = () => [
  * Your garland (brief 4.9): the works a visitor has saved by tapping the flower on them.
  *
  * It lives on the device until there is an account to attach it to, which is why this page reads
- * it in the browser rather than from a loader. On the live site the list moves to the customer
- * once they sign in and the device's list is merged into it, so that saving something before
- * signing in is never lost.
- *
- * Removing asks first. That is a deliberate small friction: a garland is built up over several
- * visits and an accidental tap on a phone would otherwise quietly undo that work.
+ * it in the browser rather than from a loader.
  */
-
-const STORE_KEY = 'phGarland';
-
-interface SavedWork {
-  handle: string;
-  title: string;
-  artist?: string;
-  image?: string;
-}
-
-function readGarland(): SavedWork[] {
-  try {
-    const raw = window.localStorage.getItem(STORE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    // Anything stored by an older version of the site is skipped rather than trusted.
-    return parsed.filter(
-      (entry): entry is SavedWork =>
-        typeof entry === 'object' &&
-        entry !== null &&
-        typeof (entry as SavedWork).handle === 'string' &&
-        typeof (entry as SavedWork).title === 'string',
-    );
-  } catch {
-    // Private browsing, cleared data, or a blocked store: an empty garland, not a broken page.
-    return [];
-  }
-}
-
 export default function Garland() {
-  const [works, setWorks] = useState<SavedWork[] | null>(null);
-  const [removing, setRemoving] = useState<string | null>(null);
-
-  // null until the browser has been read, so the page never flashes "empty" at someone who has
-  // saved a dozen works.
-  useEffect(() => setWorks(readGarland()), []);
-
-  const remove = (handle: string) => {
-    const next = (works ?? []).filter((work) => work.handle !== handle);
-    setWorks(next);
-    setRemoving(null);
-    try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify(next));
-    } catch {
-      // Nothing to do: the list is still right on screen for this visit.
-    }
-  };
+  const {works: kept} = useGarland();
+  // What was saved may be months old, so today's price and whether it has sold are asked for.
+  const now = useFetcher<typeof sharedLoader>();
+  const {load} = now;
+  const asked = kept?.length ? shareHref(kept) : null;
+  useEffect(() => {
+    if (asked) void load(asked);
+  }, [asked, load]);
+  const works =
+    kept?.map((work) => ({
+      ...work,
+      price: now.data?.works.find(({handle}) => handle === work.handle)?.price,
+    })) ?? null;
+  const email =
+    useRouteLoaderData<RootLoader>('root')?.enquiryEmail ?? 'hello@pjk.co.in';
 
   return (
-    <div className="wrap">
-      <header className="section trad-head">
-        <p className="eyebrow">Your garland</p>
-        <h1>The works you have strung together</h1>
-        <p className="lede">
-          Tap the flower on any work to add it here. Your garland is kept on
-          this device until you sign in, and then it follows your account.
-        </p>
-      </header>
+    <>
+      <Crumbs here="Your garland" />
+      <section>
+        <div className="wrap sec stack saved">
+          <div className="shead">
+            <div className="shead-words">
+              <Eyebrow>Your garland</Eyebrow>
+              <h1 className="disp h2">Works you have strung together</h1>
+              <p className="lede">
+                Tap the flower on any work and it joins your garland, so you can
+                come back to it, compare and decide in your own time.
+              </p>
+            </div>
+            {works?.length ? (
+              <div className="saved-side">
+                <span className="disp" aria-live="polite">
+                  {strungCount(works.length)}
+                </span>
+                <ShareGarland works={works} />
+              </div>
+            ) : null}
+          </div>
 
-      {works === null ? (
-        <p className="fine">Reading your garland…</p>
-      ) : works.length === 0 ? (
-        <div className="section prose">
-          <p>Nothing strung yet.</p>
-          <p>
-            <Link className="btn" to="/collections/all">
-              See the works
-            </Link>
-          </p>
-        </div>
-      ) : (
-        <ul className="garland-list">
-          {works.map((work) => (
-            <li key={work.handle}>
-              <Link to={`/products/${work.handle}`}>
-                {work.image ? (
-                  <img src={work.image} alt="" loading="lazy" />
-                ) : (
-                  <span className="garland-noimage" aria-hidden="true" />
+          <div className="gwrap">
+            {works === null ? (
+              // Until the device has been read, so nobody who saved a dozen sees "empty".
+              <p className="lede">Reading your garland…</p>
+            ) : works.length ? (
+              <HangingGarland
+                works={works}
+                under={(work) => (
+                  <div className="gact">
+                    <Link
+                      className="btn ghost"
+                      to={`/products/${work.handle}`}
+                      prefetch="intent"
+                    >
+                      See the work
+                    </Link>
+                    <SaveWork work={work} />
+                  </div>
                 )}
-                <strong>{work.title}</strong>
-                {work.artist ? <span>{work.artist}</span> : null}
-              </Link>
-
-              {removing === work.handle ? (
-                <p className="garland-confirm" role="alert">
-                  Remove this work from your garland?
-                  <button
-                    type="button"
-                    className="chip"
-                    onClick={() => remove(work.handle)}
-                  >
-                    Remove
-                  </button>
-                  <button
-                    type="button"
-                    className="chip"
-                    onClick={() => setRemoving(null)}
-                  >
-                    Keep it
-                  </button>
+              />
+            ) : (
+              <div className="gempty">
+                <GarlandMark size={56} />
+                <h2 className="disp">Nothing strung yet</h2>
+                <p>
+                  Tap the little flower on any painting and it will hang here,
+                  waiting for you.
                 </p>
-              ) : (
-                <button
-                  type="button"
-                  className="garland-remove"
-                  onClick={() => setRemoving(work.handle)}
-                >
-                  Remove
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+                <Link className="btn" to="/collections/all">
+                  Browse the gallery
+                </Link>
+              </div>
+            )}
+          </div>
 
-      <section className="section prose">
-        <h2>Share it with family</h2>
-        <p>
-          Sharing a garland gives whoever you send it to a view-only page: they
-          can see the works and say which they love, and nothing can be changed
-          or bought from it.
-        </p>
-        <p className="fine">
-          Sharing needs the garland saved to an account, so it arrives with
-          customer accounts.
-        </p>
+          <div className="gnote">
+            <span>Your garland is kept on this device.</span>
+            {works?.length ? (
+              <a className="more" href={garlandEnquiry(email, works)}>
+                Ask about these works <Arrow />
+              </a>
+            ) : (
+              <Link className="more" to="/garlands">
+                See the gallery’s own garlands <Arrow />
+              </Link>
+            )}
+          </div>
+        </div>
       </section>
-    </div>
+    </>
   );
 }

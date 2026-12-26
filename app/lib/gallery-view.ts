@@ -123,14 +123,16 @@ export function clearFiltersForKind(
   const next: CatalogueFilters = {...filters, kind};
 
   if (isSculpture(kind)) {
-    // A sculpture has no surface it was painted on, and no orientation on a wall.
-    next.surface = '';
-    next.orientation = null;
-    next.framed = null;
-    next.readyToHang = null;
+    // A sculpture has no surface it was painted on, no orientation or framing, and nothing to
+    // hang above.
+    next.surface = [];
+    next.orientation = [];
+    next.framing = [];
+    next.above = 'wall';
+    next.aboveWidth = null;
   } else {
-    next.whereItSits = '';
-    next.indoorsOutdoors = '';
+    next.whereItSits = [];
+    next.indoorsOutdoors = [];
   }
 
   return next;
@@ -143,16 +145,6 @@ export const SCULPTURE_MATERIALS = [
   'Stone',
   'Bamboo and wood',
 ] as const;
-
-/** Where a piece sits, sculpture only. */
-export const WHERE_IT_SITS = [
-  'Table or shelf',
-  'Floor',
-  'Plinth or stand',
-  'On a wall',
-] as const;
-
-export const INDOORS_OUTDOORS = ['Indoors', 'Outdoors as well'] as const;
 
 /** The kind a slug names, or null for "All works". */
 export function kindFromSlug(slug: string): (typeof KINDS)[number] | null {

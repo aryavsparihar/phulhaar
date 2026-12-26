@@ -1,4 +1,7 @@
 import {Link} from 'react-router';
+import {Crumbs} from '~/components/Crumbs';
+import {Arrow, Eyebrow} from '~/components/Ornaments';
+import {SectionHead, useSectionText} from '~/components/SectionHead';
 import type {Route} from './+types/guides';
 
 export const meta: Route.MetaFunction = () => [
@@ -20,70 +23,181 @@ export const meta: Route.MetaFunction = () => [
  */
 const GUIDES = [
   {
-    title: 'Reading a certificate',
-    line: 'What each line on the certificate means, and how to check it against the work.',
-    to: '/verify',
+    id: 'certificate',
+    kind: 'Buying',
+    title: 'Reading a certificate of authenticity',
+    line: 'What each line on the certificate means, and what to keep with it.',
+    body: [
+      'The SKU is the work’s own number. It is printed on the certificate and written on the back of the work by the artist, and the two should match letter for letter.',
+      'The certificate names the artist, the medium and the size, and carries the artist’s signature and the date it was issued. It never carries the price, your address or your owner’s key.',
+      'Keep it flat, dry and apart from the work itself, and keep a photograph of it too. If the work changes hands one day, the certificate goes with it.',
+    ],
   },
   {
-    title: 'Hanging a work',
-    line: 'The usual rule is the centre of the work at about 150 cm, and about two-thirds the width of the furniture below it.',
-    to: '/collections/all',
+    id: 'hanging',
+    kind: 'At home',
+    title: 'Hanging a work at home',
+    line: 'A common guide is to hang the centre of a work about 145 to 152 cm from the floor. Then spacing, walls and fixings.',
+    body: [
+      'Measure to the centre of the work, not to its top edge: about 145 to 152 cm from the floor suits most rooms.',
+      'Above a sofa, bed or console, look for a work around two-thirds the width of the furniture, and leave 15 to 25 cm between the two.',
+      'Two fixings hold a work level better than one. Use a fixing rated for more than the work’s weight, and the right plug for your wall.',
+    ],
   },
   {
-    title: 'Caring for paper and cloth',
-    line: 'Out of direct sun, away from damp, and never cleaned with anything wet.',
-    to: '/help',
+    id: 'care',
+    kind: 'Care',
+    title: 'Looking after works on paper and cloth',
+    line: 'Light, damp and handling: what to watch for at home.',
+    body: [
+      'Keep paper and cloth out of direct sun, which fades natural colours first.',
+      'Avoid damp walls, bathrooms and the space above a cooker. A little air behind the work helps.',
+      'Hold a work by its edges with clean, dry hands, and never clean it with anything wet. A soft, dry brush is enough for dust.',
+    ],
+  },
+];
+
+const NEXT = [
+  'Choosing a size for your wall',
+  'What one of one means',
+  'Buying art for a project, a note for designers',
+  'Caring for a work on canvas',
+];
+
+const POLICIES = [
+  {
+    title: 'Shipping and returns',
+    line: 'Every work ships from the studio of the artist who made it, packed by them and sent with its certificate. If you buy from more than one artist, each work travels on its own and has its own tracking.',
+    links: [
+      {label: 'Shipping', to: '/policies/shipping-policy'},
+      {label: 'Returns', to: '/policies/refund-policy'},
+    ],
+  },
+  {
+    title: 'Terms of sale',
+    line: 'What you and the gallery agree to when you buy a work.',
+    links: [{label: 'Terms of sale', to: '/policies/terms-of-service'}],
+  },
+  {
+    title: 'Privacy policy',
+    line: 'What we keep, why we keep it, and how to ask us to remove it.',
+    links: [{label: 'Privacy policy', to: '/policies/privacy-policy'}],
+  },
+  {
+    title: 'Cookies',
+    line: 'What this site stores on your device, in plain words.',
+    links: [{label: 'What we store', to: '/cookies'}],
   },
 ];
 
 export default function Guides() {
+  const word = useSectionText('Guides', 'Word of the month');
   return (
-    <div className="wrap">
-      <header className="section trad-head">
-        <p className="eyebrow">Guides</p>
-        <h1>Buying, hanging and looking after original work</h1>
-        <p className="lede">
-          Short notes on the things that are worth knowing before and after a
-          work arrives.
-        </p>
-      </header>
-
-      <ul className="help-quick">
-        {GUIDES.map((guide) => (
-          <li key={guide.title}>
-            <Link to={guide.to}>
-              <strong>{guide.title}</strong>
-              <span>{guide.line}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-
-      <section className="section prose">
-        <h2>Word of the month</h2>
-        <p>
-          <strong>Pichwai</strong> — literally “that which hangs at the back”.
-          Cloth paintings hung behind the image of Shrinathji in the temples of
-          Nathdwara, filled with lotuses, cows and the night of Sharad Purnima.
-        </p>
-
-        <h2>More guides on the way</h2>
-        <p>
-          We are writing these as the questions come in. If something you want
-          to know is not here, <Link to="/help">ask us</Link> and it will
-          probably become the next one.
-        </p>
-
-        <h2>Shipping, returns and terms</h2>
-        <p>
-          <Link to="/policies/shipping-policy">Shipping</Link>,{' '}
-          <Link to="/policies/refund-policy">returns</Link>,{' '}
-          <Link to="/policies/terms-of-service">terms of sale</Link> and{' '}
-          <Link to="/policies/privacy-policy">privacy</Link> are kept in one
-          place rather than summarised here, so there is only ever one version
-          of them.
-        </p>
+    <>
+      <Crumbs here="Guides" />
+      <section className="wrap sec">
+        <SectionHead
+          page="Guides"
+          section="Guides"
+          eyebrow="Guides"
+          heading="Buying original art for the first time?"
+          as="h1"
+        >
+          <a href="#guides-next" className="more">
+            More guides <Arrow />
+          </a>
+        </SectionHead>
+        <div className="guides-row">
+          <ul className="guide-cards plain">
+            {GUIDES.map((guide, index) => (
+              <li key={guide.id}>
+                <a className="card guide-card" href={`#${guide.id}`}>
+                  <span className="rk">{guide.kind}</span>
+                  <span className="guide-n disp" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="guide-t disp">{guide.title}</span>
+                  <span className="guide-l">{guide.line}</span>
+                  <span className="more">
+                    Read the guide <Arrow />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <aside className="word-card">
+            <div>
+              <p className="eyebrow">{word?.eyebrow || 'Word of the month'}</p>
+              <p className="word it">{word?.heading || 'Tarpa'}</p>
+              {word?.heading ? null : (
+                <p className="word-from">From Warli painting</p>
+              )}
+              <p>
+                {word?.intro ||
+                  'A trumpet-like instrument, played in turns by the men of a Warli village. In Warli paintings, the dancers move in a ring around the tarpa player.'}
+              </p>
+              <Link
+                to={word?.buttonLink || '/traditions?t=warli'}
+                className="more"
+              >
+                {word?.buttonLabel || 'More on Warli'} <Arrow />
+              </Link>
+            </div>
+          </aside>
+        </div>
       </section>
-    </div>
+
+      <section className="wrap guides-read">
+        {GUIDES.map((guide) => (
+          <article className="acrow guide-row" id={guide.id} key={guide.id}>
+            <h2 className="disp">{guide.title}</h2>
+            <div>
+              {guide.body.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+              {guide.id === 'certificate' ? (
+                <Link to="/verify" className="more">
+                  Look up a work <Arrow />
+                </Link>
+              ) : null}
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section className="wrap sec" id="guides-next">
+        <h2 className="disp h3 above-list">More guides on the way</h2>
+        <ul className="plain ruled">
+          {NEXT.map((title) => (
+            <li className="acrow" key={title}>
+              <span className="disp soon-t">{title}</span>
+              <span className="rk">Coming soon</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="wrap sec" id="policies">
+        <Eyebrow>Policies</Eyebrow>
+        <h2 className="disp h2 above-list">Buying from Phulhaar</h2>
+        <div className="ruled">
+          {POLICIES.map((policy) => (
+            <div className="acrow guide-row" key={policy.title}>
+              <h3 className="disp">{policy.title}</h3>
+              <div>
+                <p>{policy.line}</p>
+                <p className="actions">
+                  {policy.links.map((link) => (
+                    <Link className="more" to={link.to} key={link.to}>
+                      {link.label} <Arrow />
+                    </Link>
+                  ))}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

@@ -38,7 +38,7 @@ describe('framesFor', () => {
     ).toEqual([]);
   });
 
-  it('puts "No frame" first, always selected to begin with', () => {
+  it('puts "Unframed" first, always selected to begin with', () => {
     const frames = framesFor({
       framingAvailable: field('true'),
       frameOverride: {
@@ -104,7 +104,7 @@ describe('framesFor', () => {
       },
     });
     expect(frames.map((f) => f.name)).toEqual([
-      'No frame',
+      'Unframed',
       'Natural teak',
       'Black wood',
     ]);
@@ -120,7 +120,7 @@ describe('framesFor', () => {
         },
       },
     });
-    expect(frames.map((f) => f.name)).toEqual(['No frame', 'Gilt']);
+    expect(frames.map((f) => f.name)).toEqual(['Unframed', 'Gilt']);
   });
 
   it('shows a moulding named in both the set and the override only once', () => {
@@ -141,7 +141,7 @@ describe('framesFor', () => {
         references: {nodes: [frame('teak', ''), frame('black', 'Black wood')]},
       },
     });
-    expect(frames.map((f) => f.name)).toEqual(['No frame', 'Black wood']);
+    expect(frames.map((f) => f.name)).toEqual(['Unframed', 'Black wood']);
   });
 
   it('keeps a frame whose price did not save, rather than dropping the work', () => {
@@ -156,7 +156,7 @@ describe('framesFor', () => {
   });
 
   it('offers no chooser when the set is empty', () => {
-    // A chooser with "No frame" as its only entry is a question with one answer.
+    // A chooser with "Unframed" as its only entry is a question with one answer.
     expect(
       framesFor({frameSet: {reference: {frames: {references: {nodes: []}}}}}),
     ).toEqual([]);
@@ -176,7 +176,7 @@ describe('chosenFrame', () => {
     expect(chosenFrame(frames, 'teak')?.name).toBe('Natural teak');
   });
 
-  it('falls back to "No frame" for a choice that is not on offer', () => {
+  it('falls back to "Unframed" for a choice that is not on offer', () => {
     // A stale link or a hand-edited query string should not price a frame nobody sells.
     expect(chosenFrame(frames, 'solid-gold')?.id).toBe('none');
     expect(chosenFrame(frames, null)?.id).toBe('none');

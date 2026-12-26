@@ -10,6 +10,8 @@
  * Pure and synchronous, so it is tested directly (search-engine.test.ts) and runs in the worker.
  */
 
+import {LEXICON} from '~/lib/feeling';
+
 export type FieldName =
   | 'title'
   | 'artist'
@@ -49,9 +51,9 @@ const WEIGHTS: Record<FieldName, number> = {
 };
 
 const STOP = new Set(
-  'a an and the of in on with by for to from at is are was this that it its or as be my me i'.split(
-    ' ',
-  ),
+  'a an and the of in on with by for to from at is are was this that it its or as be my me i our gets something kuch ki ka ke ko ek aur hai mein liye wala wali का की के को एक और है में लिए कुछ'
+    .split(' ')
+    .map((word) => normalize(word)),
 );
 
 /** Spellings and names that mean the same thing to a buyer. Each group is searched as one. */
@@ -127,6 +129,21 @@ const SYNONYM_INDEX = (() => {
       index.set(term, set);
     }
   }
+  return index;
+})();
+
+/**
+ * What a word means to the catalogue, for words the gallery itself never uses: "barsaat" is Varsha
+ * and "laal" is Sindoor red. The same words the feeling search reads by.
+ */
+const MEANINGS = (() => {
+  const index = new Map<string, string[]>();
+  for (const [means, words] of LEXICON)
+    for (const word of words.split(' ').flatMap(tokenize))
+      index.set(word, [
+        ...(index.get(word) ?? []),
+        ...means.flatMap(([, value]) => tokenize(value)),
+      ]);
   return index;
 })();
 
@@ -218,6 +235,9 @@ function expand(
 
   add(word, 1);
   for (const synonym of SYNONYM_INDEX.get(word) ?? []) add(synonym, 0.9);
+  // Only when no work says the word itself: "ganesha" should find Ganeshas, not every god.
+  if (matches.size === 0)
+    for (const meaning of MEANINGS.get(word) ?? []) add(meaning, 0.7);
 
   const candidates = [
     ...(index.byInitial.get(word[0]) ?? []),

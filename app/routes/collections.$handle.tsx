@@ -2,6 +2,8 @@ import {Link, redirect, useLoaderData} from 'react-router';
 import {Analytics, getPaginationVariables} from '@shopify/hydrogen';
 import type {Route} from './+types/collections.$handle';
 import {ArtworkGrid} from '~/components/ArtworkCard';
+import {Crumbs} from '~/components/Crumbs';
+import {Eyebrow} from '~/components/Ornaments';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {ARTWORK_CARD_FRAGMENT, type ArtworkCardData} from '~/lib/catalogue';
 import {KINDS} from '~/lib/navigation';
@@ -45,32 +47,55 @@ export default function Collection() {
   const {collection} = useLoaderData<typeof loader>();
   const {pageInfo} = collection.products;
 
+  const works = collection.products.nodes as ArtworkCardData[];
+
   return (
-    <div className="wrap">
-      <header className="page-head">
-        <p className="eyebrow">Collection</p>
-        <h1>{collection.title}</h1>
-        {collection.description ? (
-          <p className="lede">{collection.description}</p>
-        ) : null}
-      </header>
-      <hr className="gold-rule" style={{marginBottom: '2rem'}} />
-      <ArtworkGrid
-        products={collection.products.nodes as ArtworkCardData[]}
-        eager={8}
+    <>
+      <Crumbs
+        trail={[{label: 'All artworks', to: '/collections/all'}]}
+        here={collection.title}
       />
-      <nav className="pagination" aria-label="More artworks">
-        {pageInfo.hasNextPage ? (
-          <Link to={`?cursor=${pageInfo.endCursor}&direction=next`}>
-            More artworks
-          </Link>
-        ) : null}
-      </nav>
-      <div style={{height: '3rem'}} />
+      <section>
+        <div className="wrap sec">
+          <div className="shead">
+            <div className="shead-words">
+              <Eyebrow>Collection</Eyebrow>
+              <h1 className="disp h2">{collection.title}</h1>
+              {collection.description ? (
+                <p className="lede">{collection.description}</p>
+              ) : null}
+            </div>
+          </div>
+          {works.length ? (
+            <ArtworkGrid
+              products={works}
+              eager={8}
+              className={works.length > 5 ? 'mas' : 'mrow'}
+            />
+          ) : (
+            <div className="search-none">
+              <p className="lede">Nothing is hanging here just now.</p>
+              <Link className="btn" to="/collections/all">
+                Browse the gallery
+              </Link>
+            </div>
+          )}
+          {pageInfo.hasNextPage ? (
+            <nav className="more-works" aria-label="More artworks">
+              <Link
+                className="btn ghost"
+                to={`?cursor=${pageInfo.endCursor}&direction=next`}
+              >
+                More artworks
+              </Link>
+            </nav>
+          ) : null}
+        </div>
+      </section>
       <Analytics.CollectionView
         data={{collection: {id: collection.id, handle: collection.handle}}}
       />
-    </div>
+    </>
   );
 }
 

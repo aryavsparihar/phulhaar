@@ -20,6 +20,7 @@ lines already written.
 | The welcome card on Home                        | Content → Metaobjects → **Site · Welcome pop-up**                           |
 | The Home banner, slide by slide                 | Content → Metaobjects → **Home · Banner slide**                             |
 | The three studio notes on Home                  | Content → Metaobjects → **Home · In the studio note**                       |
+| "One work, five minutes" on the Journal         | Content → Metaobjects → **Journal · Close look**                            |
 | Any section's eyebrow, heading, intro or button | Content → Metaobjects → **Page · Section text**                             |
 | The order of a page's sections, or hiding one   | Content → Metaobjects → **Page · Section order**                            |
 | The garlands, and whose they are                | Content → Metaobjects → **Garland**, **Guest curator**                      |
@@ -166,6 +167,10 @@ added.
 9. Link the works: open each under **Products → Metafields → Tradition**. The count on the card
    updates by itself.
 
+The Traditions page is a shorter list: the traditions with something to say for themselves. Fill
+in **Look for** (what to notice in a work, in a sentence) and the tradition joins it, with **Note**
+as the background underneath. The pictures beside it are works in that tradition.
+
 To take a flower off, turn **Show on map** off. Deleting the entry would unlink every work that
 points at it.
 
@@ -259,6 +264,16 @@ The cards under "Notes from where the work is made". Three to begin with; more a
 | Photo      | The picture at the top of the card. At least 1,200 px wide.           | file         |
 | Link label | For example "Meet the artist".                                        | text         |
 | Link       | Where the card goes: a work, an artist, or any address.               | url          |
+
+### Journal · Close look
+
+The "One work, five minutes" band on the Journal: a work with numbered spots on its picture, and a short note for each. The newest entry is the one shown, and with no entry the band is not on the page.
+
+| Field | What it is                                                                                                                       | Type      |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| Title | A name for this entry, so you can find it again. Not shown on the site.                                                          | text      |
+| Work  | The work to look at closely. Its first photo is used.                                                                            | product   |
+| Spots | One spot to a line, up to six: per cent across, per cent down, title, note. `30 \| 45 \| The first line \| Drawn in one stroke.` | long text |
 
 ### Page · Section text
 

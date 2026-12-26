@@ -3,6 +3,8 @@ import type {Route} from './+types/cart';
 import type {CartQueryDataReturn} from '@shopify/hydrogen';
 import {CartForm} from '@shopify/hydrogen';
 import {CartMain} from '~/components/CartMain';
+import {Crumbs} from '~/components/Crumbs';
+import {Eyebrow} from '~/components/Ornaments';
 import {withTradePricing} from '~/lib/trade.server';
 
 export const meta: Route.MetaFunction = () => {
@@ -121,9 +123,17 @@ export default function Cart() {
   const cart = useLoaderData<typeof loader>();
 
   return (
-    <div className="cart">
-      <h1>Cart</h1>
-      <CartMain layout="page" cart={cart} />
-    </div>
+    <>
+      <Crumbs here="Cart" />
+      <section>
+        <div className="wrap sec cart-view">
+          <div>
+            <Eyebrow>Cart</Eyebrow>
+            <h1 className="disp h2">Your cart</h1>
+          </div>
+          <CartMain layout="page" cart={cart} />
+        </div>
+      </section>
+    </>
   );
 }

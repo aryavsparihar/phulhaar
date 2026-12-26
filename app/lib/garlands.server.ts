@@ -30,6 +30,7 @@ interface RawField {
     image?: {url?: string | null} | null;
     handle?: string | null;
     fields?: Array<{key: string; value: string | null}> | null;
+    photo?: {reference?: {image?: {url?: string | null} | null} | null} | null;
   } | null;
   references?: {nodes?: unknown[]} | null;
 }
@@ -41,6 +42,7 @@ type RawGarland = {
 export interface Curator {
   name: string;
   line: string;
+  photo: string | null;
 }
 
 export interface Garland {
@@ -90,7 +92,13 @@ export function readGarland(raw: RawGarland): Garland | null {
 
   const guestFields = fieldsOf(raw.guest_curator);
   const guest = guestFields.name
-    ? {name: guestFields.name, line: guestFields.one_line ?? ''}
+    ? {
+        name: guestFields.name,
+        line: guestFields.one_line ?? '',
+        photo:
+          (raw.guest_curator as RawField).reference?.photo?.reference?.image
+            ?.url ?? null,
+      }
     : null;
 
   const order = Number.parseInt(text(raw.order), 10);
@@ -127,6 +135,86 @@ export function readGarlands(raws: RawGarland[]): Garland[] {
     });
 }
 
+/** A garland as a band on another page shows it: a name, a line and a few beads. */
+export interface SeasonGarland {
+  handle: string;
+  name: string;
+  intro: string;
+  cover: string | null;
+  beads: string[];
+  strungBy: string;
+  /** The first three works at their own shapes, for the season's card. */
+  pieces: GarlandPiece[];
+}
+
+export interface GarlandPiece {
+  url: string;
+  ratio: number;
+}
+
+/** The first few works of a garland as pictures, each with its own shape. */
+export function piecesOf(garland: Garland, count = 3): GarlandPiece[] {
+  return garland.works
+    .flatMap(({featuredImage: image}) =>
+      image
+        ? [
+            {
+              url: image.url,
+              ratio:
+                image.width && image.height ? image.width / image.height : 0.8,
+            },
+          ]
+        : [],
+    )
+    .slice(0, count);
+}
+
+/** A garland as a small tile: its name, a few words and its cover. */
+export interface GarlandTile {
+  handle: string;
+  name: string;
+  line: string;
+  cover: string | null;
+  ratio: number;
+}
+
+export function garlandTile(garland: Garland): GarlandTile {
+  const [first] = piecesOf(garland, 1);
+  return {
+    handle: garland.handle,
+    name: garland.name,
+    line: garland.intro,
+    cover: garland.cover,
+    // The cover's own shape is not known, so a tile takes the shape of the first work in it.
+    ratio: Math.min(1.3, Math.max(0.66, first?.ratio ?? 1)),
+  };
+}
+
+/** This season's garland, or the one the gallery features when the season has none. */
+export function seasonGarland(
+  garlands: Garland[],
+  season: string,
+): SeasonGarland | null {
+  const wanted = season.toLowerCase();
+  const found =
+    garlands.find((garland) =>
+      garland.season.toLowerCase().startsWith(wanted),
+    ) ?? garlands.find((garland) => garland.featured);
+  if (!found) return null;
+  return {
+    handle: found.handle,
+    name: found.name,
+    intro: found.intro,
+    cover: found.cover,
+    beads: found.works
+      .map((work) => work.featuredImage?.url)
+      .filter((url): url is string => !!url)
+      .slice(0, 5),
+    strungBy: found.strungBy,
+    pieces: piecesOf(found),
+  };
+}
+
 // The same card fragment the rest of the site uses. A second, hand-written one would drift,
 // and it already had: it left out the artist reference that decides whether a product counts
 // as a work at all, so every garland came back empty.
@@ -149,6 +237,9 @@ const GARLAND_FIELDS = `#graphql
       reference {
         ... on Metaobject {
           fields { key value }
+          photo: field(key: "photo") {
+            reference { ... on MediaImage { image { url } } }
+          }
         }
       }
     }

@@ -1,8 +1,9 @@
 import {Form, Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/search';
-import {ArtworkCard} from '~/components/ArtworkCard';
+import {ArtworkGrid} from '~/components/ArtworkCard';
+import {Crumbs} from '~/components/Crumbs';
+import {Eyebrow} from '~/components/Ornaments';
 import {searchGallery} from '~/lib/search-index.server';
-import {initialOf} from '~/lib/gallery';
 
 export const meta: Route.MetaFunction = ({data}) => [
   {
@@ -21,66 +22,84 @@ export async function loader({request, context}: Route.LoaderArgs) {
   return {q, works, artists};
 }
 
+const counted = (count: number, one: string) =>
+  count ? `${count} ${one}${count === 1 ? '' : 's'}` : null;
+
 export default function SearchPage() {
   const {q, works, artists} = useLoaderData<typeof loader>();
+  const found = [
+    counted(works.length, 'work'),
+    counted(artists.length, 'artist'),
+  ]
+    .filter(Boolean)
+    .join(' and ');
   return (
-    <div className="wrap search-page">
-      <h1 className="eyebrow">Search the gallery</h1>
-      <Form method="get" className="search-big" role="search">
-        <input
-          type="search"
-          name="q"
-          defaultValue={q}
-          placeholder="A colour, a creature, a story, an artist, a half-remembered word"
-          aria-label="Search the gallery"
-        />
-        <button className="btn" type="submit">
-          Search
-        </button>
-      </Form>
-
-      {q ? (
-        <p className="muted">
-          {works.length + artists.length === 0
-            ? `Nothing in the gallery matches “${q}”. Try fewer words, or one word from the work.`
-            : `${works.length} ${works.length === 1 ? 'work' : 'works'}${artists.length ? ` and ${artists.length} ${artists.length === 1 ? 'artist' : 'artists'}` : ''} for “${q}”`}
-        </p>
-      ) : null}
-
-      {artists.length ? (
-        <div className="artist-list" style={{margin: '1.5rem 0 2.5rem'}}>
-          {artists.map((artist) => (
-            <Link
-              key={artist.handle}
-              className="artist-card"
-              to={`/artists/${artist.handle}`}
-            >
-              <span className="avatar" aria-hidden="true">
-                {initialOf(artist.name)}
-              </span>
-              <span>
-                <strong>{artist.name}</strong>
-                <span className="muted">{artist.place}</span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      ) : null}
-
-      {works.length ? (
-        <div className="art-grid">
-          {works.map(({work, snippet}, index) => (
-            <div key={work.id}>
-              <ArtworkCard
-                product={work}
-                loading={index < 8 ? 'eager' : 'lazy'}
+    <>
+      <Crumbs here="Search" />
+      <section>
+        <div className="wrap sec stack search-page">
+          <div className="search-head">
+            <Eyebrow>Search the gallery</Eyebrow>
+            <h1 className="disp h2">
+              {q ? `“${q}”` : 'What are you looking for?'}
+            </h1>
+            <p className="lede" aria-live="polite">
+              {!q
+                ? 'A colour, a creature, a story, an artist or a half-remembered word.'
+                : found
+                  ? `${found} in the gallery.`
+                  : 'Nothing in the gallery matches those words. Try fewer, or tell us how it should feel instead.'}
+            </p>
+            <Form method="get" className="find-ask" role="search">
+              <input
+                key={q}
+                type="search"
+                name="q"
+                className="field"
+                defaultValue={q}
+                aria-label="Search the gallery"
+                placeholder="Artist, tradition, or how it should feel"
               />
-              {snippet ? <p className="snippet">{snippet}</p> : null}
+              <button className="btn" type="submit">
+                Search
+              </button>
+            </Form>
+          </div>
+
+          {artists.length ? (
+            <div>
+              <h2 className="rk">Artists</h2>
+              <ul className="search-artists plain">
+                {artists.map((artist) => (
+                  <li key={artist.handle}>
+                    <Link to={`/artists/${artist.handle}`} prefetch="intent">
+                      <b className="disp">{artist.name}</b>
+                      {artist.place ? <span>{artist.place}</span> : null}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-          ))}
+          ) : null}
+
+          {works.length ? (
+            <ArtworkGrid
+              products={works.map(({work}) => work)}
+              eager={8}
+              className={works.length > 5 ? 'mas' : 'mrow'}
+            />
+          ) : q ? (
+            <div className="search-none">
+              <Link className="btn" to="/find">
+                Find a work by feeling
+              </Link>
+              <Link className="btn ghost" to="/collections/all">
+                Browse the gallery
+              </Link>
+            </div>
+          ) : null}
         </div>
-      ) : null}
-      <div style={{height: '4rem'}} />
-    </div>
+      </section>
+    </>
   );
 }

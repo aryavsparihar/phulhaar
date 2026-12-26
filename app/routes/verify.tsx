@@ -1,5 +1,15 @@
-import {Form, Link, useActionData, useNavigation} from 'react-router';
+import {
+  Form,
+  Link,
+  useActionData,
+  useNavigation,
+  useSearchParams,
+} from 'react-router';
 import type {Route} from './+types/verify';
+import {Crumbs} from '~/components/Crumbs';
+import {Arrow, Eyebrow, Flower} from '~/components/Ornaments';
+import {useSectionText} from '~/components/SectionHead';
+import {WithEveryWork} from '~/components/Steps';
 import {
   isOwnerKey,
   isSku,
@@ -84,128 +94,187 @@ export async function action({
 export default function Verify() {
   const result = useActionData<typeof action>();
   const navigation = useNavigation();
+  const [params] = useSearchParams();
   const checking = navigation.state === 'submitting';
 
+  const words = useSectionText('Verify', 'Every work has a record');
+
   return (
-    <div className="wrap">
-      <header className="section verify-head">
-        <p className="eyebrow">Verify a work</p>
-        <h1>Every work has a record</h1>
-        <p className="lede">
-          Every work Phulhaar sells is one of a kind, sent by the artist who
-          made it, with a certificate and a record anyone can check. Look up any
-          work by its SKU.
-        </p>
-      </header>
+    <>
+      <Crumbs here="Verify a work" />
+      <section className="wrap sec">
+        <div className="split split-wide">
+          <div className="split-say">
+            <Eyebrow>{words?.eyebrow || 'Every work has a record'}</Eyebrow>
+            <h1 className="disp h2">
+              {words?.heading || 'Look up any work by its SKU'}
+            </h1>
+            <p className="lede">
+              {words?.intro ||
+                'Each work carries its own SKU on its certificate. Anyone can enter it to see what the work is and that it is genuine. The owner’s private key, sent with the order, opens the full record.'}
+            </p>
 
-      <div className="verify-body">
-        <Form method="post" className="verify-form" noValidate>
-          <p className="field">
-            <label htmlFor="sku">Look up any work by its SKU</label>
-            <input
-              id="sku"
-              name="sku"
-              placeholder="PHU-AC-SR-4K7PX"
-              autoCapitalize="characters"
-              spellCheck={false}
-              defaultValue={result?.sku ?? ''}
-              aria-invalid={result?.problem ? true : undefined}
-            />
-            <span className="fine">
-              It is printed on the certificate and written on the back of the
-              work by the artist.
-            </span>
+            <Form method="post" className="sku-form" noValidate>
+              <label htmlFor="sku" className="rk">
+                SKU
+              </label>
+              <div className="sku-line">
+                <input
+                  id="sku"
+                  className="skufield"
+                  name="sku"
+                  placeholder="Enter SKU"
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  spellCheck={false}
+                  // A work's own page links here with its SKU already filled in.
+                  defaultValue={result?.sku ?? params.get('sku') ?? ''}
+                  aria-invalid={result?.problem ? true : undefined}
+                />
+                <button className="btn" type="submit" disabled={checking}>
+                  {checking ? 'Checking…' : 'Verify'}
+                </button>
+              </div>
+              {result?.problem ? (
+                <p className="field-problem" role="alert">
+                  {result.problem}
+                </p>
+              ) : null}
+              <details className="key-more">
+                <summary className="more">
+                  Bought this work? Add your owner’s key <Arrow />
+                </summary>
+                <label htmlFor="key" className="rk">
+                  Owner’s key
+                </label>
+                <input
+                  id="key"
+                  className="skufield"
+                  name="key"
+                  placeholder="15 characters"
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                <p className="fine">
+                  Sent with your order and inside your certificate. Enter it,
+                  then press Verify.
+                </p>
+              </details>
+            </Form>
+          </div>
+
+          <div className="split-side coa-side">
+            <Certificate result={result} />
+          </div>
+        </div>
+
+        <WithEveryWork />
+      </section>
+    </>
+  );
+}
+
+/**
+ * The certificate, as it comes in the parcel, filled in with what can honestly be read from the
+ * SKU. Everything else stays blank until PJK can answer, and the line at the foot says so.
+ */
+function Certificate({result}: {result?: LookupResult}) {
+  const read = result?.sku && !result.problem ? result : undefined;
+  const rows = [
+    ['Work', 'One of one'],
+    ['Medium', read?.medium],
+    ['Artist’s initials', read?.initials],
+    ['Record', read ? (read.withKey ? 'Owner’s' : 'Public') : null],
+  ] as const;
+
+  return (
+    <div className="coa">
+      <div className="coa-in">
+        {['tl', 'tr', 'bl', 'br'].map((corner) => (
+          <span className={`coc coc-${corner}`} key={corner}>
+            <Flower size={16} />
+          </span>
+        ))}
+        <Guilloche />
+        <div className="coa-top">
+          <p className="rk">Certificate of authenticity</p>
+          <img
+            src="/brand/phulhaar-wordmark.svg"
+            alt="Phulhaar"
+            width="175"
+            height="34"
+          />
+          <p className="ser">
+            This certifies that the work below is an original, made by hand by
+            the artist named.
           </p>
-
-          <p className="field">
-            <label htmlFor="key">
-              Bought this work? Add your owner’s key (optional)
-            </label>
-            <input
-              id="key"
-              name="key"
-              placeholder="4K7PX-R2MWD-H8NQT"
-              autoCapitalize="characters"
-              spellCheck={false}
-              autoComplete="off"
-            />
-            <span className="fine">
-              It came with your order email and is inside your certificate. It
-              unlocks the full record.
-            </span>
-          </p>
-
-          <button className="btn" type="submit" disabled={checking}>
-            {checking ? 'Checking…' : 'Check this work'}
-          </button>
-        </Form>
-
-        <div className="verify-aside">
-          <h2>With every work</h2>
-          <ul className="verify-list">
-            <li>A certificate from the artist, signed, in the parcel</li>
-            <li>The Phulhaar digital certificate in your account</li>
-            <li>Its own SKU, written and signed on the back of the work</li>
-            <li>Packed by the artist and sent with tracking</li>
-          </ul>
-          <hr className="gold-rule" />
-          <p className="fine">
-            The certificate carries a QR code, the SKU and a hash of each
-            photograph. It never carries the price, your address or your key.
-          </p>
+          {read ? <h2 className="disp coa-sku">{read.sku}</h2> : null}
+        </div>
+        <dl className="coa-rows">
+          {rows.map(([label, value]) => (
+            <div key={label}>
+              <dt className="rk">{label}</dt>
+              <dd className="rv">{value ?? '—'}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="coa-sign">
+          <span className="rk">Artist’s signature</span>
+          <img
+            className="wax"
+            src="/brand/phulhaar-seal.webp"
+            alt="Phulhaar wax seal"
+            width="132"
+            height="132"
+          />
+          <span className="rk">Date of issue</span>
+        </div>
+        <div className="coa-foot" role="status">
+          {read ? (
+            <>
+              {/*
+                Said plainly rather than dressed up as a result. Somebody checking a work they have
+                just unwrapped needs to know whether this page has answered them, and it has not.
+              */}
+              <p>
+                <strong>The record itself is not available yet.</strong> This is
+                a well-formed Phulhaar SKU, and the full record will open here
+                once our register is connected.{' '}
+                {read.withKey ? 'Your key is the right shape too. ' : null}
+                Worried about a work now?{' '}
+                <Link to="/help">Raise a request</Link> and we will check it by
+                hand.
+              </p>
+            </>
+          ) : (
+            <p>The record appears here once you verify.</p>
+          )}
         </div>
       </div>
-
-      {result?.problem ? (
-        <p className="verify-problem" role="alert">
-          {result.problem}
-        </p>
-      ) : null}
-
-      {result?.sku && !result.problem ? (
-        <div className="verify-result" role="status">
-          <p className="eyebrow">{result.withKey ? 'Full record' : 'Record'}</p>
-          <h2>{result.sku}</h2>
-          <dl className="verify-rows">
-            <div>
-              <dt>Format</dt>
-              <dd>A Phulhaar SKU</dd>
-            </div>
-            {result.medium ? (
-              <div>
-                <dt>Medium</dt>
-                <dd>{result.medium}</dd>
-              </div>
-            ) : null}
-            <div>
-              <dt>Artist initials</dt>
-              <dd>{result.initials}</dd>
-            </div>
-            <div>
-              <dt>One of one</dt>
-              <dd>Every work Phulhaar sells is unique</dd>
-            </div>
-          </dl>
-
-          {/*
-            Said plainly rather than dressed up as a result. Somebody checking a work they have
-            just unwrapped needs to know whether this page has answered them, and it has not yet.
-          */}
-          <p className="verify-pending">
-            <strong>The record itself is not available yet.</strong> Records,
-            owner’s keys and certificates are held in the PJK back end, which is
-            still being built. This page reads the SKU and will show the full
-            record as soon as it can.{' '}
-            {result.withKey
-              ? 'Your key is the right shape and will unlock the full record once it is connected.'
-              : null}
-          </p>
-          <p className="fine">
-            Worried about a work now? <Link to="/help">Raise a request</Link>{' '}
-            and we will check it by hand.
-          </p>
-        </div>
-      ) : null}
     </div>
+  );
+}
+
+/** The fine woven line across the head of the certificate. */
+function Guilloche() {
+  const wave = (phase: number) =>
+    Array.from({length: 201}, (_, i) => {
+      const y = 7 + 5 * Math.sin((i * 2 * Math.PI) / 11 + phase);
+      return `${i ? 'L' : 'M'}${i * 2} ${y.toFixed(2)}`;
+    }).join(' ');
+  return (
+    <svg
+      className="guilloche"
+      viewBox="0 0 400 14"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <g fill="none" stroke="var(--gold)" strokeWidth="0.7" opacity="0.8">
+        {[0, 1.05, 2.1, 3.14].map((phase) => (
+          <path key={phase} d={wave(phase)} />
+        ))}
+      </g>
+    </svg>
   );
 }

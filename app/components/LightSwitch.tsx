@@ -1,10 +1,8 @@
-import {useCallback, useState} from 'react';
-import {useUnit} from '~/components/Units';
+import {useCallback, useEffect, useState} from 'react';
 import {
   clampDistance,
   colourMatrixValues,
-  LAMP,
-  lampLux,
+  shadedLampLux,
   LIGHT_FILTERS,
   LIGHT_LABELS,
   type Light,
@@ -61,30 +59,49 @@ export interface LampState {
   distance: number;
 }
 
-export const INITIAL_LAMP: LampState = {
-  x: LAMP.defaultX,
-  y: LAMP.defaultY,
-  distance: LAMP.defaultDistance,
-};
+/** Where the lamp stands until it is moved: at the left, clear of the middle of the work. */
+export const INITIAL_LAMP: LampState = {x: 0.22, y: 0.24, distance: 0.6};
+
+const LAMP_KEY = 'phLamp';
+
+/** Where this visitor last left the lamp, on this device, or null. */
+function rememberedLamp(): LampState | null {
+  try {
+    const {x, y, distance} = JSON.parse(
+      localStorage.getItem(LAMP_KEY) ?? 'null',
+    ) as LampState;
+    return [x, y].every((at) => at > 0 && at < 1)
+      ? {x, y, distance: clampDistance(distance)}
+      : null;
+  } catch {
+    // Nothing kept, storage refused, or something else's value: the lamp starts where it starts.
+    return null;
+  }
+}
 
 export function useLight(initial: Light = 'day') {
   const [light, setLight] = useState<Light>(initial);
   const [lamp, setLamp] = useState<LampState>(INITIAL_LAMP);
 
-  const nudge = useCallback((dx: number, dy: number) => {
-    setLamp((current) => ({
-      ...current,
-      // Kept inside the stage: a lamp half off the wall is not a lamp.
-      x: Math.min(0.96, Math.max(0.04, current.x + dx)),
-      y: Math.min(0.96, Math.max(0.2, current.y + dy)),
-    }));
+  // Read after the first draw, which has to match what the server sent.
+  useEffect(() => {
+    const kept = rememberedLamp();
+    if (kept) setLamp(kept);
   }, []);
+  useEffect(() => {
+    if (lamp === INITIAL_LAMP) return;
+    try {
+      localStorage.setItem(LAMP_KEY, JSON.stringify(lamp));
+    } catch {
+      // A full or refused store only means the lamp starts again on the next work.
+    }
+  }, [lamp]);
 
   const setDistance = useCallback((metres: number) => {
     setLamp((current) => ({...current, distance: clampDistance(metres)}));
   }, []);
 
-  return {light, setLight, lamp, setLamp, nudge, setDistance};
+  return {light, setLight, lamp, setLamp, setDistance};
 }
 
 /** The three buttons. A radio group, so a screen reader hears which light is on. */
@@ -96,15 +113,15 @@ export function LightButtons({
   onChange: (light: Light) => void;
 }) {
   return (
-    <div className="lightsw" role="group" aria-label="Light">
+    <div className="lsw" role="group" aria-label="See it in different light">
       {(['day', 'evening', 'lamp'] as const).map((option) => (
         <button
           key={option}
           type="button"
-          className={light === option ? 'is-on' : undefined}
           aria-pressed={light === option}
           onClick={() => onChange(option)}
         >
+          <LightIcon light={option} />
           {LIGHT_LABELS[option]}
         </button>
       ))}
@@ -112,76 +129,39 @@ export function LightButtons({
   );
 }
 
-/**
- * The lamp itself, and the slider that sets how far from the wall it stands.
- *
- * It can be dragged, and it can be focused and moved with the arrow keys — Shift for bigger
- * steps. The keyboard is not an afterthought here: the lamp is how the page answers "what will
- * this look like in my room at night", and that question is not only asked by people using a
- * mouse.
- */
-export function Lamp({
-  lamp,
-  onNudge,
-  onDistance,
-  stageAspect,
-}: {
-  lamp: LampState;
-  onNudge: (dx: number, dy: number) => void;
-  onDistance: (metres: number) => void;
-  stageAspect: number;
-}) {
-  const {distance} = useUnit();
+const LIGHT_PATHS: Record<Light, string[]> = {
+  day: [
+    'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z',
+    'M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8',
+  ],
+  evening: [
+    'M5 16a7 7 0 0 1 14 0',
+    'M2.5 19.5h19M12 5v2.5M4.6 9.1l1.7 1.2M19.4 9.1l-1.7 1.2',
+  ],
+  lamp: [
+    'M12 3c1.8 2.2 2.4 3.9 1.6 5.4-.5 1-1.1 1.4-1.6 1.4s-1.1-.4-1.6-1.4C9.6 6.9 10.2 5.2 12 3z',
+    'M3.5 13.5c1.5 3.6 4.7 5.5 8.5 5.5s7-1.9 8.5-5.5H3.5z',
+    'M9 21h6',
+  ],
+};
 
-  const lux = lampLux({
-    x: 0.5,
-    y: 0.5,
-    lampX: lamp.x,
-    lampY: lamp.y,
-    distanceM: lamp.distance,
-    stageAspect,
-  });
-
-  const onKeyDown = (event: React.KeyboardEvent) => {
-    const step = event.shiftKey ? 0.06 : 0.015;
-    const moves: Record<string, [number, number]> = {
-      ArrowLeft: [-step, 0],
-      ArrowRight: [step, 0],
-      ArrowUp: [0, -step],
-      ArrowDown: [0, step],
-    };
-    const move = moves[event.key];
-    if (!move) return;
-    event.preventDefault();
-    onNudge(move[0], move[1]);
-  };
-
+function LightIcon({light}: {light: Light}) {
   return (
-    <>
-      <button
-        type="button"
-        className="lamp"
-        style={{left: `${lamp.x * 100}%`, top: `${lamp.y * 100}%`}}
-        onKeyDown={onKeyDown}
-        aria-label={`The lamp. Move it with the arrow keys. ${Math.round(lux)} lux at the centre of the work.`}
-      >
-        <img src="/art/lamp.svg" alt="" />
-      </button>
-
-      <div className="lamp-controls">
-        <label htmlFor="lamp-distance">Lamp distance from the wall</label>
-        <input
-          id="lamp-distance"
-          type="range"
-          min={LAMP.minDistance}
-          max={LAMP.maxDistance}
-          step={0.05}
-          value={lamp.distance}
-          onChange={(event) => onDistance(Number(event.target.value))}
-        />
-        <output htmlFor="lamp-distance">{distance(lamp.distance)}</output>
-      </div>
-    </>
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {LIGHT_PATHS[light].map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
   );
 }
 
@@ -197,7 +177,7 @@ export function LightCaption({
 }) {
   const lux =
     light === 'lamp'
-      ? lampLux({
+      ? shadedLampLux({
           x: 0.5,
           y: 0.5,
           lampX: lamp.x,
@@ -207,5 +187,9 @@ export function LightCaption({
         })
       : undefined;
 
-  return <p className="light-caption">{lightCaption(light, lux)}</p>;
+  return (
+    <p className="light-caption" aria-live="polite">
+      {lightCaption(light, lux)}
+    </p>
+  );
 }

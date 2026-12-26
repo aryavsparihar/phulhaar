@@ -1,0 +1,2335 @@
+/*
+ * The girl's small moments in "Fits a wall": climbing up to sit, waving, hearts, a twirl, running
+ * after the work, and "Hmph!" when it hangs too high. The design's own animations, kept to the
+ * wall drawing (`.fit-stage`), and loaded with her drawings rather than with every page.
+ *
+ *   kS sits   kW stands   kC climbs (kCs to a sofa, kCw on an open wall)   kP beside a photo
+ *   m-…  what she is doing   sL/sR  which side of the work she is on   dL/dR  which way she runs
+ */
+.fit-stage .kd > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fit-stage .kS {
+  bottom: 12.6%;
+  width: 13%;
+  height: 35%;
+}
+.fit-stage .kC,
+.fit-stage .kW,
+.fit-stage .kP {
+  bottom: 0;
+  width: 12%;
+  height: 42%;
+}
+.fit-stage .kCs {
+  bottom: 24.4%;
+}
+.fit-stage .kd {
+  position: absolute;
+  overflow: visible;
+  transition: left 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  filter: drop-shadow(0 4px 5px rgba(38, 22, 31, 0.18));
+  shape-rendering: geometricPrecision;
+}
+.fit-stage .kd .kna {
+  transform-origin: 44px 98px;
+}
+.fit-stage .kd .kfa {
+  transform-origin: 76px 98px;
+}
+.fit-stage .kd .kh {
+  transform-origin: 60px 90px;
+}
+.fit-stage .kd .keyes {
+  transform-origin: 60px 59px;
+  animation: kd-blink 4.4s ease-in-out infinite;
+}
+.fit-stage .kd .kceyes {
+  transform-origin: 60px 59px;
+  animation: kd-blink 3.8s ease-in-out infinite;
+}
+.fit-stage .kd .km2,
+.fit-stage .kd .kcm2,
+.fit-stage .kd .kht,
+.fit-stage .kd .kcmag,
+.fit-stage .kd .kchf,
+.fit-stage .kd .kcpalm,
+.fit-stage .kd .kcsmear,
+.fit-stage .kd .kcpoof,
+.fit-stage .kd .kcwink,
+.fit-stage .kd .kwink {
+  opacity: 0;
+}
+.fit-stage .kd .kcurl {
+  transform-origin: 60px 15px;
+  animation: kd-curl 1.6s ease-in-out infinite alternate;
+}
+.fit-stage .kC .kcna {
+  transform-origin: 44px 98px;
+}
+.fit-stage .kC .kcfa {
+  transform-origin: 76px 98px;
+}
+.fit-stage .kC .kcl1 {
+  transform-origin: 53.6px 152px;
+}
+.fit-stage .kC .kcl2 {
+  transform-origin: 66.4px 152px;
+}
+.fit-stage .kC .kchf {
+  transform-origin: 60px 88px;
+}
+.fit-stage .kC .kcpoof {
+  transform-origin: 14px 70px;
+}
+.fit-stage .kW {
+  animation: kw2-vis 14s linear infinite both;
+}
+.fit-stage .kW .kb {
+  transform-origin: 60px 196px;
+  animation: kw2-body 14s ease-in-out infinite both;
+}
+.fit-stage .kW .ksh {
+  transform-origin: 60px 198.8px;
+  animation: kw2-shadow 14s ease-in-out infinite both;
+}
+.fit-stage .kW .kh {
+  animation: kw2-head 14s ease-in-out infinite both;
+}
+.fit-stage .kW .kpup {
+  animation: kw2-pup 14s ease-in-out infinite both;
+}
+.fit-stage .kW .kna {
+  animation: kw2-near 14s ease-in-out infinite both;
+}
+.fit-stage .kW .kfa {
+  animation: kw2-far 14s ease-in-out infinite both;
+}
+.fit-stage .kW .kht {
+  animation: kw2-heart 14s ease-out infinite both;
+}
+.fit-stage .kW .km1 {
+  animation: kw2-m1 14s ease-in-out infinite both;
+}
+.fit-stage .kW .km2 {
+  animation: kw2-m2 14s ease-in-out infinite both;
+}
+.fit-stage .kCw {
+  animation: kc2-vis 14s linear infinite both;
+}
+.fit-stage .kCw .kcb {
+  animation: kc2-body 14s ease-in-out infinite both;
+}
+.fit-stage .kCw .kcna {
+  animation: kc2-near 14s ease-in-out infinite both;
+}
+.fit-stage .kCw .kcfa {
+  animation: kc2-far 14s ease-in-out infinite both;
+}
+.fit-stage .kCw .kcmag {
+  animation: kc2-mag 14s linear infinite both;
+}
+.fit-stage .kCw .kcl1 {
+  animation: kc2-l1 14s ease-in-out infinite both;
+}
+.fit-stage .kCw .kcl2 {
+  animation: kc2-l2 14s ease-in-out infinite both;
+}
+.fit-stage .kCw .kchb {
+  animation: kc2-hb 14s linear infinite both;
+}
+.fit-stage .kCw .kchf {
+  animation: kc2-hf 14s ease-in-out infinite both;
+}
+.fit-stage .kCw .kcpup {
+  animation: kc2-pup 14s ease-in-out infinite both;
+}
+.fit-stage .kCw .kcm1 {
+  animation: kc2-m1 14s linear infinite both;
+}
+.fit-stage .kCw .kcm2 {
+  animation: kc2-m2 14s linear infinite both;
+}
+.fit-stage .kCw .kcpalm {
+  animation: kc2-palm 14s linear infinite both;
+}
+.fit-stage .kCw .kcfist {
+  animation: kc2-fist 14s linear infinite both;
+}
+.fit-stage .kCw .kcsmear {
+  animation: kc2-smear 14s linear infinite both;
+}
+.fit-stage .kCw .kcpoof {
+  animation: kc2-poof 14s ease-out infinite both;
+}
+.fit-stage .kCw .kcwink {
+  animation: kc2-wink 14s linear infinite both;
+}
+.fit-stage .kCw .kceL {
+  animation: kc2-eyeL 14s linear infinite both;
+}
+.fit-stage .kCs {
+  animation: kcs-vis 5s linear both;
+}
+.fit-stage .kCs .kcb {
+  animation: kcs-body 5s ease-in-out both;
+}
+.fit-stage .kCs .kcna {
+  animation: kcs-near 5s ease-in-out both;
+}
+.fit-stage .kCs .kcfa {
+  animation: kcs-far 5s ease-in-out both;
+}
+.fit-stage .kCs .kcl1 {
+  animation: kcs-l1 5s ease-in-out both;
+}
+.fit-stage .kCs .kcl2 {
+  animation: kcs-l2 5s ease-in-out both;
+}
+.fit-stage .kCs .kchb {
+  animation: kcs-hb 5s linear both;
+}
+.fit-stage .kCs .kchf {
+  animation: kcs-hf 5s ease-in-out both;
+}
+.fit-stage .kCs .kcpalm {
+  animation: kcs-palm 5s linear both;
+}
+.fit-stage .kCs .kcfist {
+  animation: kcs-fist 5s linear both;
+}
+.fit-stage .kCs .kcsmear {
+  animation: kcs-smear 5s linear both;
+}
+.fit-stage .kCs .kcpoof {
+  animation: kcs-poof 5s ease-out both;
+}
+.fit-stage .kCs .kcwink {
+  animation: kcs-wink 5s linear both;
+}
+.fit-stage .kCs .kceL {
+  animation: kcs-eyeL 5s linear both;
+}
+.fit-stage .kS {
+  animation: kd-appear 0.5s ease-out 4.35s both;
+}
+.fit-stage .kS .kb {
+  transform-origin: 60px 148px;
+  animation: ks-body 10s ease-in-out 4.9s infinite both;
+}
+.fit-stage .kS .kh {
+  animation: ks-head 10s ease-in-out 4.9s infinite both;
+}
+.fit-stage .kS .kpup {
+  animation: ks-pup 10s ease-in-out 4.9s infinite both;
+}
+.fit-stage .kS .kfa {
+  animation: ks-far 10s ease-in-out 4.9s infinite both;
+}
+.fit-stage .kS .kna {
+  animation: ks-near 10s ease-in-out 4.9s infinite both;
+}
+.fit-stage .kS .km1 {
+  animation: ks-m1 10s ease-in-out 4.9s infinite both;
+}
+.fit-stage .kS .km2 {
+  animation: ks-m2 10s ease-in-out 4.9s infinite both;
+}
+.fit-stage .kS .kll1 {
+  transform-origin: 91px 145px;
+  animation: ks-swing 1.5s ease-in-out infinite alternate;
+}
+.fit-stage .kS .kll2 {
+  transform-origin: 95px 140px;
+  animation: ks-swing 1.5s ease-in-out 0.75s infinite alternate;
+}
+.fit-stage .kCw .kchold {
+  animation: kc2-hold 14s linear infinite both;
+}
+.fit-stage .kCs .kchold {
+  animation: kcs-hold 5s linear both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fit-stage .kd,
+  .fit-stage .kd * {
+    animation: none !important;
+  }
+  .fit-stage .kC {
+    display: none;
+  }
+}
+.fit-stage .kd.kC {
+  filter: none;
+}
+.fit-stage.photo .kd {
+  z-index: 3;
+  pointer-events: none;
+}
+.fit-stage .kP {
+  display: none;
+}
+.fit-stage.photo .kP {
+  display: block;
+}
+.fit-stage.photo .kW,
+.fit-stage.photo .kC {
+  display: none !important;
+}
+.fit-stage.photo.pf .kP {
+  display: none;
+}
+.fit-stage.photo .kS {
+  animation: none !important;
+  opacity: 1 !important;
+}
+.fit-stage.photo.pseat .kS {
+  display: none !important;
+}
+.fit-stage.photo.pseat .seatln span {
+  animation: kp-seatpulse 1.4s ease-in-out infinite;
+}
+.fit-stage.photo .kS .kb,
+.fit-stage.photo .kS .kh,
+.fit-stage.photo .kS .kpup,
+.fit-stage.photo .kS .kfa,
+.fit-stage.photo .kS .kna,
+.fit-stage.photo .kS .km1,
+.fit-stage.photo .kS .km2 {
+  animation-delay: 0s !important;
+}
+.fit-stage .seatln {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 26px;
+  margin-bottom: -13px;
+  cursor: ns-resize;
+  touch-action: none;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.fit-stage .seatln::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  border-top: 2px dashed #03311a;
+}
+.fit-stage .seatln span {
+  position: relative;
+  margin-right: 8px;
+  background: #03311a;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 8px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.fit-stage .kd.kP {
+  filter: none;
+  transition: left 1.6s linear;
+}
+.fit-stage .kP .kb {
+  transform-origin: 60px 196px;
+}
+.fit-stage .kP .kblush,
+.fit-stage .kP .kpout,
+.fit-stage .kP .ksw,
+.fit-stage .kP .kfrus,
+.fit-stage .kP .kspark,
+.fit-stage .kP .khm,
+.fit-stage .kP .kh2,
+.fit-stage .kP .kwbrow,
+.fit-stage .kP .ktear,
+.fit-stage .kP .kwm,
+.fit-stage .kP .kpuff {
+  opacity: 0;
+}
+.fit-stage .kP .khm {
+  transform-origin: 86px 28px;
+}
+@media (min-width: 900px) {
+  .fit-stage .kP .khs {
+    transform: scale(1.45);
+    transform-origin: 98px 30px;
+  }
+}
+.fit-stage .kP.m-wave .kna {
+  animation: kp-wave 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-wave .keL {
+  animation: kp-out 3.2s both;
+}
+.fit-stage .kP.m-wave .kwink {
+  animation: kp-in 3.2s both;
+}
+.fit-stage .kP.m-hearts .kna {
+  animation: kp-clasp-n 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-hearts .kfa {
+  animation: kp-clasp-f 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-hearts .kh {
+  animation: kp-tilt 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-hearts .kht {
+  animation: kp-hearts 3.2s ease-out both;
+}
+.fit-stage .kP.m-hearts .kblush {
+  animation: kp-in 3.2s both;
+}
+.fit-stage .kP.m-point.sL .kfa {
+  animation: kp-point-f 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-point.sR .kna {
+  animation: kp-point-n 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-point .km1 {
+  animation: kp-out 3.2s both;
+}
+.fit-stage .kP.m-point .km2 {
+  animation: kp-in 3.2s both;
+}
+.fit-stage .kP.m-point.sL .kpup {
+  animation: kp-look-r 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-point.sR .kpup {
+  animation: kp-look-l 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-twirl .kb {
+  animation: kp-twirl 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-twirl .kspark {
+  animation: kp-in 3.2s both;
+}
+.fit-stage .kP.m-hop .kb {
+  animation: kp-hop 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-hop .kna {
+  animation: kp-hop-n 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-hop .kfa {
+  animation: kp-hop-f 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-peek.sL .kb {
+  animation: kp-lean-r 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-peek.sR .kb {
+  animation: kp-lean-l 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-peek.sL .kpup {
+  animation: kp-look-r 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-peek.sR .kpup {
+  animation: kp-look-l 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-peek .kh {
+  animation: kp-tilt 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-climbup .kb {
+  animation: kp-climbup 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-climbup .kfa {
+  animation: kp-climb-f 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-climbup .kna {
+  animation: kp-climb-n 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-climbup.sL .kfa {
+  animation: kp-climb-f 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-climbup .kspark {
+  animation: kp-in 3.2s both;
+}
+.fit-stage .kP.m-reach .kb {
+  animation: kp-tiptoe 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-reach .kna {
+  animation: kp-reach-n 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-reach .kfa {
+  animation: kp-reach-f 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-reach .kfrus {
+  animation: kp-in 3.2s both;
+}
+.fit-stage .kP.m-reach .km1 {
+  animation: kp-out 3.2s both;
+}
+.fit-stage .kP.m-reach .km2 {
+  animation: kp-in 3.2s both;
+}
+.fit-stage .kP.m-climb .kb {
+  animation: kp-climb 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-climb .kna {
+  animation: kp-climb-n 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-climb .kfa {
+  animation: kp-climb-f 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-climb .ksw {
+  animation: kp-in 3.2s both;
+}
+.fit-stage .kP.m-tsun .kna,
+.fit-stage .kP.m-tsun2 .kna {
+  animation: kp-cross-n 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-tsun .kfa,
+.fit-stage .kP.m-tsun2 .kfa {
+  animation: kp-cross-f 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-tsun.sL .kh,
+.fit-stage .kP.m-tsun2.sR .kh {
+  animation: kp-away-l 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-tsun.sR .kh,
+.fit-stage .kP.m-tsun2.sL .kh {
+  animation: kp-away-r 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-tsun .keyes,
+.fit-stage .kP.m-tsun2 .keyes {
+  animation: kp-shut 3.2s ease-in-out both;
+}
+.fit-stage .kP.m-tsun .km1,
+.fit-stage .kP.m-tsun2 .km1 {
+  animation: kp-grin-off 3.2s both;
+}
+.fit-stage .kP.m-tsun .kpout,
+.fit-stage .kP.m-tsun2 .kpout {
+  animation: kp-pout 3.2s both;
+}
+.fit-stage .kP.m-tsun .kblush,
+.fit-stage .kP.m-tsun2 .kblush {
+  animation: kp-in 3.2s both;
+}
+.fit-stage .kP.m-tsun .khm,
+.fit-stage .kP.m-tsun2 .khm {
+  animation: kp-pop 3.2s ease-out both;
+}
+.fit-stage .kP.m-tsun2 .kh1 {
+  opacity: 0;
+}
+.fit-stage .kP.m-tsun2 .kh2 {
+  opacity: 1;
+}
+.fit-stage .kP.m-tsun2 .kb {
+  animation: kp-stomp 3.2s ease-out both;
+}
+.fit-stage .kP.m-run .kbrow,
+.fit-stage .kP.m-run .km1,
+.fit-stage .kP.m-run .km2,
+.fit-stage .kP.m-huff .km1 {
+  opacity: 0;
+}
+.fit-stage .kP.m-run .kwbrow,
+.fit-stage .kP.m-run .ktear,
+.fit-stage .kP.m-run .kwm,
+.fit-stage .kP.m-huff .km2,
+.fit-stage .kP.m-huff .ksw {
+  opacity: 1;
+}
+.fit-stage .kd.kP.m-run.dL {
+  transform: scaleX(-1);
+}
+.fit-stage .kP.m-run .kb {
+  animation: kp-run-r 0.11s ease-in-out infinite alternate;
+}
+.fit-stage .kP.m-run .kna {
+  animation: kp-armr-n 0.12s ease-in-out infinite alternate;
+}
+.fit-stage .kP.m-run .kfa {
+  animation: kp-armr-f 0.12s ease-in-out 0.06s infinite alternate;
+}
+.fit-stage .kP.m-run .kh {
+  animation: kp-run-head 0.22s ease-in-out infinite alternate;
+}
+.fit-stage .kP.m-huff .kb {
+  animation: kp-breathe 0.7s ease-in-out infinite;
+}
+.fit-stage .kP.m-huff .kpuff {
+  opacity: 1;
+}
+.fit-stage .kP.m-huff .kpf1,
+.fit-stage .kP.m-huff .kpf2,
+.fit-stage .kP.m-huff .kpf3 {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kp-puff 0.7s ease-out infinite;
+}
+.fit-stage .kP.m-huff .kpf2 {
+  animation-delay: 0.23s;
+}
+.fit-stage .kP.m-huff .kpf3 {
+  animation-delay: 0.46s;
+}
+.fit-stage .kP.m-huff .keyes {
+  animation: none;
+  transform: scaleY(0.6);
+}
+.fit-stage .kP.m-huff .kna {
+  transform: rotate(-24deg);
+}
+.fit-stage .kP.m-huff .kfa {
+  transform: rotate(24deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fit-stage .kP * {
+    animation: none !important;
+  }
+}
+@keyframes kd-curl {
+  0% {
+    transform: rotate(-9deg);
+  }
+  100% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes kd-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes kw2-vis {
+  0%,
+  7.4% {
+    opacity: 1;
+  }
+  7.6%,
+  57.6% {
+    opacity: 0;
+  }
+  57.8%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes kw2-body {
+  0%,
+  3% {
+    transform: none;
+  }
+  5.5% {
+    transform: translateY(3px) scaleY(0.92);
+  }
+  7.5%,
+  57.6% {
+    transform: translateY(-14px);
+  }
+  59% {
+    transform: translateY(2px) scaleY(0.9);
+  }
+  61%,
+  82% {
+    transform: none;
+  }
+  85% {
+    transform: translateY(-10px);
+  }
+  88% {
+    transform: none;
+  }
+  91% {
+    transform: translateY(-10px);
+  }
+  94%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kw2-shadow {
+  0%,
+  3%,
+  61%,
+  82%,
+  88%,
+  94%,
+  100% {
+    transform: scale(1);
+  }
+  7.5%,
+  57.6%,
+  85%,
+  91% {
+    transform: scale(0.75);
+  }
+}
+@keyframes kw2-head {
+  0%,
+  61% {
+    transform: none;
+  }
+  64%,
+  70% {
+    transform: rotate(6deg) translateY(-1px);
+  }
+  73% {
+    transform: rotate(-6deg);
+  }
+  76% {
+    transform: rotate(6deg);
+  }
+  79%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kw2-pup {
+  0%,
+  5% {
+    transform: translate(1.4px, -1.6px);
+  }
+  7%,
+  61% {
+    transform: none;
+  }
+  64%,
+  79% {
+    transform: translate(1.4px, -1.6px);
+  }
+  82%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kw2-near {
+  0%,
+  82% {
+    transform: none;
+  }
+  85%,
+  92% {
+    transform: rotate(128deg);
+  }
+  96%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kw2-far {
+  0%,
+  82% {
+    transform: none;
+  }
+  85%,
+  92% {
+    transform: rotate(-128deg);
+  }
+  96%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kw2-heart {
+  0%,
+  63% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  66% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+@keyframes kw2-m1 {
+  0%,
+  65.2% {
+    opacity: 1;
+  }
+  65.6%,
+  72.4% {
+    opacity: 0;
+  }
+  72.8%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes kw2-m2 {
+  0%,
+  65.2% {
+    opacity: 0;
+  }
+  65.6%,
+  72.4% {
+    opacity: 1;
+  }
+  72.8%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kc2-vis {
+  0%,
+  7.4% {
+    opacity: 0;
+  }
+  7.6%,
+  57.6% {
+    opacity: 1;
+  }
+  57.8%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kc2-body {
+  0%,
+  7.6% {
+    transform: translateY(-14px);
+  }
+  10% {
+    transform: translateY(-32px);
+  }
+  12% {
+    transform: translateY(-38px);
+  }
+  15% {
+    transform: translateY(-58px);
+  }
+  17% {
+    transform: translateY(-63px);
+  }
+  20% {
+    transform: translateY(-82px);
+  }
+  22.5%,
+  52% {
+    transform: translateY(-90px);
+  }
+  57.6%,
+  100% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes kc2-near {
+  0%,
+  8% {
+    transform: none;
+  }
+  10% {
+    transform: rotate(10deg);
+  }
+  12% {
+    transform: none;
+  }
+  15% {
+    transform: rotate(10deg);
+  }
+  17% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(10deg);
+  }
+  22.5%,
+  27.4% {
+    transform: none;
+  }
+  28% {
+    transform: rotate(-24deg);
+  }
+  29% {
+    transform: rotate(2deg);
+  }
+  30% {
+    transform: rotate(-24deg);
+  }
+  31% {
+    transform: rotate(2deg);
+  }
+  32% {
+    transform: rotate(-24deg);
+  }
+  33% {
+    transform: rotate(2deg);
+  }
+  34% {
+    transform: rotate(-24deg);
+  }
+  35% {
+    transform: rotate(2deg);
+  }
+  36% {
+    transform: rotate(-22deg);
+  }
+  37%,
+  38.4% {
+    transform: rotate(-11deg);
+  }
+  40%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kc2-far {
+  0%,
+  8% {
+    transform: none;
+  }
+  11% {
+    transform: rotate(-10deg);
+  }
+  13.5% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(-10deg);
+  }
+  18.5% {
+    transform: none;
+  }
+  21% {
+    transform: rotate(-8deg);
+  }
+  23%,
+  41.5% {
+    transform: none;
+  }
+  44%,
+  50% {
+    transform: rotate(46deg);
+  }
+  52.5%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kc2-mag {
+  0%,
+  42.5% {
+    opacity: 0;
+  }
+  44.5%,
+  49.5% {
+    opacity: 1;
+  }
+  51.5%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kc2-l1 {
+  0%,
+  8% {
+    transform: none;
+  }
+  10% {
+    transform: rotate(14deg);
+  }
+  12% {
+    transform: none;
+  }
+  15% {
+    transform: rotate(14deg);
+  }
+  17% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(14deg);
+  }
+  22.5%,
+  52% {
+    transform: none;
+  }
+  55% {
+    transform: rotate(-10deg);
+  }
+  57.6%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kc2-l2 {
+  0%,
+  8% {
+    transform: none;
+  }
+  11% {
+    transform: rotate(-14deg);
+  }
+  13.5% {
+    transform: none;
+  }
+  16% {
+    transform: rotate(-14deg);
+  }
+  18.5% {
+    transform: none;
+  }
+  21% {
+    transform: rotate(-12deg);
+  }
+  23%,
+  52% {
+    transform: none;
+  }
+  55% {
+    transform: rotate(10deg);
+  }
+  57.6%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kc2-hb {
+  0%,
+  24.6% {
+    opacity: 1;
+  }
+  25%,
+  51.6% {
+    opacity: 0;
+  }
+  52%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes kc2-hf {
+  0%,
+  24.6% {
+    opacity: 0;
+    transform: none;
+  }
+  25% {
+    opacity: 1;
+    transform: none;
+  }
+  29% {
+    opacity: 1;
+    transform: rotate(-6deg);
+  }
+  33% {
+    opacity: 1;
+    transform: rotate(5deg);
+  }
+  37% {
+    opacity: 1;
+    transform: rotate(-5deg);
+  }
+  41%,
+  51.6% {
+    opacity: 1;
+    transform: none;
+  }
+  52%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes kc2-pup {
+  0%,
+  42.5% {
+    transform: none;
+  }
+  44.5%,
+  50% {
+    transform: translate(2.2px, -0.6px);
+  }
+  52%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kc2-m1 {
+  0%,
+  43.6% {
+    opacity: 1;
+  }
+  44%,
+  50% {
+    opacity: 0;
+  }
+  50.4%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes kc2-m2 {
+  0%,
+  43.6% {
+    opacity: 0;
+  }
+  44%,
+  50% {
+    opacity: 1;
+  }
+  50.4%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kc2-palm {
+  0%,
+  27.4% {
+    opacity: 0;
+  }
+  27.8%,
+  38.6% {
+    opacity: 1;
+  }
+  39.2%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kc2-fist {
+  0%,
+  27.4% {
+    opacity: 1;
+  }
+  27.8%,
+  38.6% {
+    opacity: 0;
+  }
+  39.2%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes kc2-smear {
+  0%,
+  27.8% {
+    opacity: 0;
+  }
+  28.4% {
+    opacity: 0.9;
+  }
+  29.4% {
+    opacity: 0.5;
+  }
+  30.4% {
+    opacity: 0.9;
+  }
+  31.4% {
+    opacity: 0.5;
+  }
+  32.4% {
+    opacity: 0.9;
+  }
+  33.4% {
+    opacity: 0.5;
+  }
+  34.4% {
+    opacity: 0.9;
+  }
+  35.6% {
+    opacity: 0.6;
+  }
+  36.6%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kc2-poof {
+  0%,
+  36.6% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  37.4% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  39.6%,
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+@keyframes kc2-wink {
+  0%,
+  27.8% {
+    opacity: 0;
+  }
+  28.2%,
+  37.6% {
+    opacity: 1;
+  }
+  38%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kc2-eyeL {
+  0%,
+  27.8% {
+    opacity: 1;
+  }
+  28.2%,
+  37.6% {
+    opacity: 0;
+  }
+  38%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes kcs-vis {
+  0%,
+  82% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kcs-body {
+  0% {
+    transform: none;
+  }
+  6% {
+    transform: translateY(-16px);
+  }
+  9% {
+    transform: translateY(-20px);
+  }
+  14% {
+    transform: translateY(-36px);
+  }
+  17% {
+    transform: translateY(-40px);
+  }
+  22%,
+  72% {
+    transform: translateY(-50px);
+  }
+  78% {
+    transform: translate(20px, -62px);
+  }
+  90%,
+  100% {
+    transform: translate(63px, 46px);
+  }
+}
+@keyframes kcs-near {
+  0% {
+    transform: none;
+  }
+  4% {
+    transform: rotate(10deg);
+  }
+  7% {
+    transform: none;
+  }
+  12% {
+    transform: rotate(10deg);
+  }
+  15% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(10deg);
+  }
+  23%,
+  29% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(-24deg);
+  }
+  32.5% {
+    transform: rotate(2deg);
+  }
+  35% {
+    transform: rotate(-24deg);
+  }
+  37.5% {
+    transform: rotate(2deg);
+  }
+  40% {
+    transform: rotate(-24deg);
+  }
+  42.5% {
+    transform: rotate(2deg);
+  }
+  45% {
+    transform: rotate(-24deg);
+  }
+  47.5% {
+    transform: rotate(2deg);
+  }
+  50%,
+  55% {
+    transform: rotate(-11deg);
+  }
+  60%,
+  72% {
+    transform: none;
+  }
+  78%,
+  100% {
+    transform: rotate(-40deg);
+  }
+}
+@keyframes kcs-far {
+  0% {
+    transform: none;
+  }
+  5% {
+    transform: rotate(-10deg);
+  }
+  8% {
+    transform: none;
+  }
+  13% {
+    transform: rotate(-10deg);
+  }
+  16% {
+    transform: none;
+  }
+  21% {
+    transform: rotate(-8deg);
+  }
+  24%,
+  72% {
+    transform: none;
+  }
+  78%,
+  100% {
+    transform: rotate(40deg);
+  }
+}
+@keyframes kcs-l1 {
+  0% {
+    transform: none;
+  }
+  4% {
+    transform: rotate(14deg);
+  }
+  7% {
+    transform: none;
+  }
+  12% {
+    transform: rotate(14deg);
+  }
+  15% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(14deg);
+  }
+  23%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kcs-l2 {
+  0% {
+    transform: none;
+  }
+  5% {
+    transform: rotate(-14deg);
+  }
+  8% {
+    transform: none;
+  }
+  13% {
+    transform: rotate(-14deg);
+  }
+  16% {
+    transform: none;
+  }
+  21% {
+    transform: rotate(-12deg);
+  }
+  24%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kcs-hb {
+  0%,
+  25% {
+    opacity: 1;
+  }
+  26%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kcs-hf {
+  0%,
+  25% {
+    opacity: 0;
+    transform: none;
+  }
+  26% {
+    opacity: 1;
+    transform: none;
+  }
+  32% {
+    transform: rotate(-6deg);
+  }
+  40% {
+    transform: rotate(5deg);
+  }
+  48% {
+    transform: rotate(-5deg);
+  }
+  56%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kcs-palm {
+  0%,
+  29% {
+    opacity: 0;
+  }
+  29.6%,
+  55.4% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kcs-fist {
+  0%,
+  29% {
+    opacity: 1;
+  }
+  29.6%,
+  55.4% {
+    opacity: 0;
+  }
+  56%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes kcs-smear {
+  0%,
+  29.6% {
+    opacity: 0;
+  }
+  30.6% {
+    opacity: 0.9;
+  }
+  33% {
+    opacity: 0.5;
+  }
+  35.6% {
+    opacity: 0.9;
+  }
+  38% {
+    opacity: 0.5;
+  }
+  40.6% {
+    opacity: 0.9;
+  }
+  43% {
+    opacity: 0.5;
+  }
+  45.6% {
+    opacity: 0.9;
+  }
+  48.6% {
+    opacity: 0.6;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kcs-poof {
+  0%,
+  50% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  51.6% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  56.4%,
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+@keyframes kcs-wink {
+  0%,
+  29.6% {
+    opacity: 0;
+  }
+  30%,
+  52% {
+    opacity: 1;
+  }
+  52.6%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kcs-eyeL {
+  0%,
+  29.6% {
+    opacity: 1;
+  }
+  30%,
+  52% {
+    opacity: 0;
+  }
+  52.6%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes kd-appear {
+  0% {
+    opacity: 0;
+    transform: translateY(-10%);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(2%);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ks-swing {
+  0% {
+    transform: rotate(-16deg);
+  }
+  100% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes ks-body {
+  0%,
+  38% {
+    transform: none;
+  }
+  42% {
+    transform: translateY(-2.5px);
+  }
+  46% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+  54%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes ks-head {
+  0% {
+    transform: none;
+  }
+  6%,
+  32% {
+    transform: rotate(6deg) translateY(-1px);
+  }
+  38%,
+  55% {
+    transform: none;
+  }
+  61% {
+    transform: rotate(-7deg);
+  }
+  67% {
+    transform: rotate(7deg);
+  }
+  73% {
+    transform: rotate(-5deg);
+  }
+  79%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes ks-pup {
+  0% {
+    transform: none;
+  }
+  6%,
+  32% {
+    transform: translate(1.6px, -1.9px);
+  }
+  38%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes ks-far {
+  0%,
+  3% {
+    transform: none;
+  }
+  9%,
+  30% {
+    transform: rotate(-118deg);
+  }
+  36%,
+  82% {
+    transform: none;
+  }
+  85% {
+    transform: rotate(30deg);
+  }
+  88% {
+    transform: rotate(12deg);
+  }
+  91% {
+    transform: rotate(30deg);
+  }
+  94% {
+    transform: rotate(12deg);
+  }
+  97%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes ks-near {
+  0%,
+  82% {
+    transform: none;
+  }
+  85% {
+    transform: rotate(-34deg);
+  }
+  88% {
+    transform: rotate(-16deg);
+  }
+  91% {
+    transform: rotate(-34deg);
+  }
+  94% {
+    transform: rotate(-16deg);
+  }
+  97%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes ks-m1 {
+  0%,
+  10.2% {
+    opacity: 1;
+  }
+  10.6%,
+  31% {
+    opacity: 0;
+  }
+  31.4%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ks-m2 {
+  0%,
+  10.2% {
+    opacity: 0;
+  }
+  10.6%,
+  31% {
+    opacity: 1;
+  }
+  31.4%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kc2-hold {
+  0%,
+  52% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kcs-hold {
+  0%,
+  72% {
+    opacity: 1;
+  }
+  78%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kp-seatpulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes kp-pout {
+  0%,
+  12% {
+    opacity: 0;
+  }
+  16%,
+  80% {
+    opacity: 1;
+  }
+  84%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kp-grin-off {
+  0%,
+  8% {
+    opacity: 1;
+  }
+  11%,
+  88% {
+    opacity: 0;
+  }
+  93%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes kp-in {
+  0%,
+  6% {
+    opacity: 0;
+  }
+  12%,
+  86% {
+    opacity: 1;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kp-out {
+  0%,
+  6% {
+    opacity: 1;
+  }
+  12%,
+  86% {
+    opacity: 0;
+  }
+  94%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes kp-wave {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: rotate(150deg);
+  }
+  20% {
+    transform: rotate(168deg);
+  }
+  28% {
+    transform: rotate(148deg);
+  }
+  36% {
+    transform: rotate(168deg);
+  }
+  44% {
+    transform: rotate(148deg);
+  }
+  52% {
+    transform: rotate(168deg);
+  }
+  60% {
+    transform: rotate(148deg);
+  }
+  80% {
+    transform: rotate(150deg);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-tilt {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(7deg);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes kp-clasp-n {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  86% {
+    transform: rotate(-56deg);
+  }
+}
+@keyframes kp-clasp-f {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  86% {
+    transform: rotate(56deg);
+  }
+}
+@keyframes kp-hearts {
+  0%,
+  10% {
+    opacity: 0;
+    transform: none;
+  }
+  24% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-14px);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+@keyframes kp-point-f {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  84% {
+    transform: rotate(-128deg);
+  }
+}
+@keyframes kp-point-n {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  84% {
+    transform: rotate(128deg);
+  }
+}
+@keyframes kp-look-r {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  84% {
+    transform: translate(1.8px, -2px);
+  }
+}
+@keyframes kp-look-l {
+  0%,
+  100% {
+    transform: none;
+  }
+  14%,
+  84% {
+    transform: translate(-1.8px, -2px);
+  }
+}
+@keyframes kp-twirl {
+  0%,
+  8% {
+    transform: none;
+  }
+  22% {
+    transform: scaleX(-1);
+  }
+  36% {
+    transform: none;
+  }
+  50% {
+    transform: scaleX(-1);
+  }
+  64%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-hop {
+  0%,
+  8% {
+    transform: none;
+  }
+  16% {
+    transform: translateY(-13px);
+  }
+  24% {
+    transform: translateY(1px) scaleY(0.96);
+  }
+  32% {
+    transform: translateY(-13px);
+  }
+  40% {
+    transform: translateY(1px) scaleY(0.96);
+  }
+  48% {
+    transform: translateY(-13px);
+  }
+  56%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-hop-n {
+  0%,
+  8%,
+  60%,
+  100% {
+    transform: none;
+  }
+  16%,
+  48% {
+    transform: rotate(40deg);
+  }
+}
+@keyframes kp-hop-f {
+  0%,
+  8%,
+  60%,
+  100% {
+    transform: none;
+  }
+  16%,
+  48% {
+    transform: rotate(-40deg);
+  }
+}
+@keyframes kp-lean-r {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  80% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes kp-lean-l {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  80% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes kp-reach-n {
+  0% {
+    transform: none;
+  }
+  14%,
+  40% {
+    transform: rotate(146deg);
+  }
+  48% {
+    transform: rotate(138deg);
+  }
+  56%,
+  80% {
+    transform: rotate(148deg);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-reach-f {
+  0% {
+    transform: none;
+  }
+  14%,
+  40% {
+    transform: rotate(-146deg);
+  }
+  48% {
+    transform: rotate(-148deg);
+  }
+  56% {
+    transform: rotate(-138deg);
+  }
+  64%,
+  80% {
+    transform: rotate(-148deg);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-tiptoe {
+  0%,
+  8% {
+    transform: none;
+  }
+  18%,
+  38% {
+    transform: translateY(-5px);
+  }
+  46% {
+    transform: translateY(-12px);
+  }
+  54% {
+    transform: translateY(-4px);
+  }
+  62% {
+    transform: translateY(-13px);
+  }
+  70%,
+  84% {
+    transform: translateY(-5px);
+  }
+  94%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-climb {
+  0%,
+  6% {
+    transform: none;
+  }
+  18% {
+    transform: translateY(-10px);
+  }
+  30% {
+    transform: translateY(-20px);
+  }
+  42% {
+    transform: translateY(-27px);
+  }
+  52% {
+    transform: translateY(-27px) rotate(-2deg);
+  }
+  58% {
+    transform: translateY(-26px) rotate(2deg);
+  }
+  70% {
+    transform: translateY(-6px);
+  }
+  78% {
+    transform: translateY(1px) scaleY(0.94);
+  }
+  86% {
+    transform: translateY(-2px);
+  }
+  94%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-climb-n {
+  0%,
+  6%,
+  94%,
+  100% {
+    transform: none;
+  }
+  14%,
+  30% {
+    transform: rotate(140deg);
+  }
+  22%,
+  38% {
+    transform: rotate(152deg);
+  }
+  46%,
+  62% {
+    transform: rotate(146deg);
+  }
+}
+@keyframes kp-climb-f {
+  0%,
+  6%,
+  94%,
+  100% {
+    transform: none;
+  }
+  14%,
+  30% {
+    transform: rotate(-152deg);
+  }
+  22%,
+  38% {
+    transform: rotate(-140deg);
+  }
+  46%,
+  62% {
+    transform: rotate(-146deg);
+  }
+}
+@keyframes kp-cross-n {
+  0% {
+    transform: none;
+  }
+  12%,
+  90% {
+    transform: rotate(-70deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-cross-f {
+  0% {
+    transform: none;
+  }
+  12%,
+  90% {
+    transform: rotate(70deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-away-l {
+  0% {
+    transform: none;
+  }
+  14%,
+  48% {
+    transform: rotate(-12deg) translateX(-2px);
+  }
+  56% {
+    transform: rotate(-4deg);
+  }
+  62% {
+    transform: rotate(-13deg) translateX(-2px);
+  }
+  90% {
+    transform: rotate(-12deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-away-r {
+  0% {
+    transform: none;
+  }
+  14%,
+  48% {
+    transform: rotate(12deg) translateX(2px);
+  }
+  56% {
+    transform: rotate(4deg);
+  }
+  62% {
+    transform: rotate(13deg) translateX(2px);
+  }
+  90% {
+    transform: rotate(12deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-shut {
+  0%,
+  8% {
+    transform: none;
+  }
+  14%,
+  48% {
+    transform: scaleY(0.12);
+  }
+  52%,
+  58% {
+    transform: none;
+  }
+  62%,
+  90% {
+    transform: scaleY(0.12);
+  }
+  96%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-stomp {
+  0%,
+  10% {
+    transform: none;
+  }
+  14% {
+    transform: translateY(-3px);
+  }
+  18% {
+    transform: none;
+  }
+  22% {
+    transform: translateY(-3px);
+  }
+  26%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-climbup {
+  0%,
+  6% {
+    transform: none;
+  }
+  16% {
+    transform: translateY(calc(var(--kpRise) * 0.3));
+  }
+  28% {
+    transform: translateY(calc(var(--kpRise) * 0.6));
+  }
+  40%,
+  70% {
+    transform: translateY(var(--kpRise));
+  }
+  82% {
+    transform: translateY(calc(var(--kpRise) * 0.4));
+  }
+  90% {
+    transform: translateY(1px) scaleY(0.95);
+  }
+  96%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes kp-pop {
+  0%,
+  12% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  26%,
+  86% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes kp-run-r {
+  from {
+    transform: rotate(5deg) translateY(0);
+  }
+  to {
+    transform: rotate(7.5deg) translateY(-1.2px);
+  }
+}
+@keyframes kp-run-head {
+  from {
+    transform: rotate(2deg);
+  }
+  to {
+    transform: rotate(5deg) translateY(0.6px);
+  }
+}
+@keyframes kp-armr-n {
+  from {
+    transform: rotate(-68deg);
+  }
+  to {
+    transform: rotate(-84deg);
+  }
+}
+@keyframes kp-armr-f {
+  from {
+    transform: rotate(-92deg);
+  }
+  to {
+    transform: rotate(-108deg);
+  }
+}
+@keyframes kp-breathe {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(2.5px) scaleY(0.965);
+  }
+}
+@keyframes kp-puff {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -6px) scale(1.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fit-stage .kd,
+  .fit-stage .seatln span {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+/* On a phone the words would cover her once she sits, so the line keeps only its handle. */
+@media (max-width: 45rem) {
+  .fit-stage.photo.pf .seatln span {
+    width: 26px;
+    height: 12px;
+    padding: 0;
+    overflow: hidden;
+    text-indent: 100%;
+    white-space: nowrap;
+  }
+}

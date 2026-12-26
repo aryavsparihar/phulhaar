@@ -72,6 +72,68 @@ export const DEFAULT_SLIDE: BannerSlide = {
   orbitLatest: false,
 };
 
+/**
+ * The design's other three slides, shown with the first until the gallery writes its own. Their
+ * paintings are works from the gallery, chosen in `dressSlides`, never pictures of our own.
+ */
+export const DEFAULT_SLIDES: BannerSlide[] = [
+  DEFAULT_SLIDE,
+  {
+    ...DEFAULT_SLIDE,
+    id: 'default-new',
+    order: 2,
+    eyebrow: 'Newly strung',
+    headline: 'New works, sent straight from the studio',
+    text: 'The latest paintings, drawings and textiles to arrive, each one sent by the artist who made it.',
+    buttons: [{label: 'See new works', link: '/collections/all?sort=newest'}],
+  },
+  {
+    ...DEFAULT_SLIDE,
+    id: 'default-garland',
+    order: 3,
+    eyebrow: 'The season’s garland',
+    headline: 'Works chosen to hang together',
+    text: 'A small set of pieces picked to sit side by side on one wall, around a season or a feeling.',
+    buttons: [{label: 'See the garlands', link: '/garlands'}],
+    orbitLatest: true,
+  },
+  {
+    ...DEFAULT_SLIDE,
+    id: 'default-verify',
+    order: 4,
+    eyebrow: 'Verify a work',
+    headline: 'Every work has a record you can check',
+    text: 'Each piece comes with a certificate from the artist and an SKU you can look up whenever you like.',
+    buttons: [{label: 'How it works', link: '/verify'}],
+    showVerified: true,
+  },
+];
+
+/**
+ * Hang the newest works on slides that have no picture of their own, so no slide is ever half
+ * empty. A slide the gallery gave a painting, a picture or its own three works keeps them.
+ *
+ * The design's own orbit slide waits until there are three works to turn; one the gallery asked
+ * for shows whatever there is.
+ */
+export function dressSlides(
+  slides: BannerSlide[],
+  newest: BannerWork[],
+): BannerSlide[] {
+  const pictured = newest.filter((work) => work.image);
+  return slides
+    .filter((slide) => slide.id !== 'default-garland' || pictured.length >= 3)
+    .map((slide, index) => {
+      if (slide.orbitLatest) return {...slide, orbit: pictured.slice(0, 3)};
+      if (slide.orbit.length || slide.front?.image || slide.backgroundImage)
+        return slide;
+      return {
+        ...slide,
+        front: pictured.length ? pictured[index % pictured.length] : null,
+      };
+    });
+}
+
 interface RawProduct {
   handle?: string | null;
   title?: string | null;
@@ -182,7 +244,7 @@ export function readSlides(raws: RawSlide[]): BannerSlide[] {
     .filter((slide): slide is BannerSlide => slide !== null)
     .sort((a, b) => a.order - b.order);
 
-  return slides.length > 0 ? slides : [DEFAULT_SLIDE];
+  return slides.length > 0 ? slides : DEFAULT_SLIDES;
 }
 
 const BANNER_QUERY = `#graphql
@@ -216,7 +278,7 @@ const BANNER_QUERY = `#graphql
               artist: metafield(namespace: "phulhaar", key: "artist") {
                 reference {
                   ... on Metaobject {
-                    name: field(key: "name") { value }
+                    name: field(key: "display_name") { value }
                   }
                 }
               }
@@ -235,6 +297,13 @@ const BANNER_QUERY = `#graphql
                 handle
                 title
                 featuredImage { url }
+                artist: metafield(namespace: "phulhaar", key: "artist") {
+                  reference {
+                    ... on Metaobject {
+                      name: field(key: "display_name") { value }
+                    }
+                  }
+                }
               }
             }
           }

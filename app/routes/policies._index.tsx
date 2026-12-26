@@ -1,4 +1,5 @@
 import {useLoaderData, Link} from 'react-router';
+import {Crumbs} from '~/components/Crumbs';
 import type {Route} from './+types/policies._index';
 import type {PoliciesQuery, PolicyItemFragment} from 'storefrontapi.generated';
 
@@ -25,16 +26,23 @@ export default function Policies() {
   const {policies} = useLoaderData<typeof loader>();
 
   return (
-    <div className="policies">
-      <h1>Policies</h1>
-      <div>
-        {policies.map((policy) => (
-          <fieldset key={policy.id}>
-            <Link to={`/policies/${policy.handle}`}>{policy.title}</Link>
-          </fieldset>
-        ))}
-      </div>
-    </div>
+    <>
+      <Crumbs here="Policies" />
+      <section>
+        <div className="wrap sec prose">
+          <h1 className="disp h2">Policies</h1>
+          <ul className="search-artists plain">
+            {policies.map((policy) => (
+              <li key={policy.id}>
+                <Link to={`/policies/${policy.handle}`}>
+                  <b className="disp">{policy.title}</b>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </>
   );
 }
 

@@ -23,3 +23,30 @@ export const CUSTOMER_UPDATE_MUTATION = `#graphql
     }
   }
 ` as const;
+
+/** The "Emails from Phulhaar" switch in My account. */
+export const EMAIL_SUBSCRIBE_MUTATION = `#graphql
+  mutation customerEmailSubscribe {
+    customerEmailMarketingSubscribe {
+      emailAddress {
+        marketingState
+      }
+      userErrors {
+        message
+      }
+    }
+  }
+` as const;
+
+export const EMAIL_UNSUBSCRIBE_MUTATION = `#graphql
+  mutation customerEmailUnsubscribe {
+    customerEmailMarketingUnsubscribe {
+      emailAddress {
+        marketingState
+      }
+      userErrors {
+        message
+      }
+    }
+  }
+` as const;

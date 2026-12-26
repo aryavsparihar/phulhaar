@@ -192,48 +192,63 @@ export function jsonForScript(value: unknown): string {
     .replace(/\u2029/g, '\\u2029');
 }
 
-/** Everything in a room view, in centimetres from the wall's top-left corner. */
-export interface RoomLayout {
-  wall: {width: number; height: number};
+/** The wall the work is drawn on, in centimetres from the top-left corner. */
+export interface WallScene {
+  room: {width: number; height: number};
+  /** How far down the wall meets the floor. */
+  floor: number;
   art: {x: number; y: number; width: number; height: number};
-  bench: {x: number; y: number; width: number; height: number};
-  person: {x: number; height: number};
+  sofa: {x: number; y: number; width: number; height: number};
 }
 
-const WALL = {width: 300, height: 240};
-/** Galleries hang to a common centre line, about eye height. */
-const CENTRE_LINE = 145;
-const BENCH = {width: 120, height: 45};
-const PERSON = 170;
+const SOFA = {width: 210, height: 82};
+/** A work over a sofa hangs a hand's width above its back. */
+const ABOVE_SOFA = 22;
 
 /**
- * The work at its true size on a 300 × 240 cm wall, centred on the gallery's eye line, with a
- * bench and a 1.7 m figure for scale. A work too big for that wall gets a bigger wall rather
- * than being shrunk, so the scale is always true.
+ * The work at its true size above a 210 cm sofa. A work too big for the room gets a bigger room
+ * rather than being shrunk, so the scale is always true.
  */
-export function roomLayout(heightCm: number, widthCm: number): RoomLayout {
-  const margin = 30;
-  const wallWidth = Math.max(WALL.width, widthCm + 2 * margin + 70);
-  const wallHeight = Math.max(WALL.height, heightCm + 2 * margin);
-  const floor = wallHeight;
-  // Centre on the eye line, but never closer than 20 cm to the floor or 15 cm to the ceiling.
-  let centreFromFloor = Math.max(CENTRE_LINE, heightCm / 2 + 20);
-  centreFromFloor = Math.min(centreFromFloor, wallHeight - heightCm / 2 - 15);
-  const artX = (wallWidth - widthCm) / 2;
-  const artY = floor - centreFromFloor - heightCm / 2;
-  const benchWidth = Math.min(BENCH.width, Math.max(60, widthCm));
+export function wallScene(heightCm: number, widthCm: number): WallScene {
+  const skirting = 38;
+  const sofaTop = SOFA.height;
+  // From the floor up: the sofa, the gap, the work, and some wall above it.
+  const wallHeight = Math.max(
+    250,
+    sofaTop + ABOVE_SOFA + heightCm + 40,
+    (widthCm + 60) / 1.2,
+  );
+  const height = wallHeight + skirting;
+  const width = height * 1.2;
+  // Centred at eye level when there is room, and never touching the sofa.
+  const centre = Math.max(150, sofaTop + ABOVE_SOFA + heightCm / 2);
   return {
-    wall: {width: wallWidth, height: wallHeight},
-    art: {x: artX, y: artY, width: widthCm, height: heightCm},
-    bench: {
-      x: (wallWidth - benchWidth) / 2,
-      y: floor - BENCH.height,
-      width: benchWidth,
-      height: BENCH.height,
+    room: {width, height},
+    floor: wallHeight,
+    art: {
+      x: (width - widthCm) / 2,
+      y: wallHeight - centre - heightCm / 2,
+      width: widthCm,
+      height: heightCm,
     },
-    // To the left of the work, clear of it.
-    person: {x: Math.max(15, artX - 55), height: PERSON},
+    sofa: {
+      x: (width - SOFA.width) / 2,
+      y: wallHeight - sofaTop + 12,
+      width: SOFA.width,
+      height: sofaTop,
+    },
   };
+}
+
+/** The width of a wall in somebody's own photograph, kept to something a room can be. */
+export function clampWall(cm: number): number {
+  if (!Number.isFinite(cm) || cm <= 0) return 300;
+  return Math.min(2000, Math.max(60, cm));
+}
+
+/** How much of that photograph's width the work covers, per cent. */
+export function workShareOfWall(widthCm: number, wallCm: number): number {
+  return Math.min(90, (widthCm / clampWall(wallCm)) * 100);
 }
 
 export interface RecentWork {
@@ -479,7 +494,7 @@ export function viewsFor(kind: string | null): string[] {
     ? ['The work', 'Close up', "Maker's mark"]
     : [
         'The work',
-        'Close-up',
+        'Brushwork',
         'Signature',
         'The back',
         'On a wall',
@@ -490,7 +505,7 @@ export function viewsFor(kind: string | null): string[] {
 /**
  * What to call each view on the stage.
  *
- * The brief names them (4.4 and 4.7): The work, Close-up, Signature, The back, On a wall, Beside
+ * The brief names them (4.4 and 4.7): The work, Brushwork, Signature, The back, On a wall, Beside
  * her — and for a sculpture, The work, Close up, Maker's mark. Naming them matters most to
  * somebody who cannot see the thumbnails: "View image 3" tells them nothing, "The back" tells
  * them what they would be looking at.

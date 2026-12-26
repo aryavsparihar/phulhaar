@@ -7,7 +7,7 @@ import {
 } from 'react';
 import {useId} from 'react';
 
-type AsideType = 'search' | 'cart' | 'mobile' | 'closed';
+type AsideType = 'cart' | 'closed';
 type AsideContextValue = {
   type: AsideType;
   open: (mode: AsideType) => void;
@@ -18,8 +18,7 @@ type AsideContextValue = {
  * A side bar component with Overlay
  * @example
  * ```jsx
- * <Aside type="search" heading="SEARCH">
- *  <input type="search" />
+ * <Aside type="cart" heading="Your cart">
  *  ...
  * </Aside>
  * ```

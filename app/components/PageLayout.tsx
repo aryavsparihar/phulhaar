@@ -3,9 +3,9 @@ import {Suspense} from 'react';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {Aside} from '~/components/Aside';
 import {Footer} from '~/components/Footer';
-import {Header, HeaderMenu} from '~/components/Header';
+import {Header} from '~/components/Header';
+import {CommissionDialog} from '~/components/CommissionCard';
 import {CartMain} from '~/components/CartMain';
-import {SearchPanel} from '~/components/SearchPanel';
 import {UnitProvider} from '~/components/Units';
 import {Letters} from '~/components/Letters';
 import type {Unit} from '~/lib/measure';
@@ -45,28 +45,31 @@ export function PageLayout({
   }
   return (
     <UnitProvider initial={unit}>
-      <Aside.Provider>
-        <CartAside cart={cart} />
-        <SearchAside />
-        <Aside type="mobile" heading="Menu">
-          <HeaderMenu viewport="mobile" />
-        </Aside>
-        <Header
-          cart={cart}
-          announcement={announcement}
-          topLine={site.topLine}
-          newest={newest}
-        />
-        <main id="content">{children}</main>
-        {/* The last band before the footer, on every page (brief 4.1). */}
-        <Letters />
-        <Footer
-          enquiryEmail={enquiryEmail}
-          settings={site.footer}
-          social={social}
-          columns={footer}
-        />
-      </Aside.Provider>
+      {/* The design's styles apply inside .site, which is how the admin keeps its own look. */}
+      <div className="site" id="top">
+        <Aside.Provider>
+          <CartAside cart={cart} />
+          <a className="skip" href="#content">
+            Skip to the page
+          </a>
+          <Header
+            cart={cart}
+            announcement={announcement}
+            topLine={site.topLine}
+            newest={newest}
+          />
+          <main id="content">{children}</main>
+          {/* The last band before the footer, on every page (brief 4.1). */}
+          <Letters />
+          <Footer
+            enquiryEmail={enquiryEmail}
+            settings={site.footer}
+            social={social}
+            columns={footer}
+          />
+          <CommissionDialog />
+        </Aside.Provider>
+      </div>
     </UnitProvider>
   );
 }
@@ -79,14 +82,6 @@ function CartAside({cart}: {cart: PageLayoutProps['cart']}) {
           {(cart) => <CartMain cart={cart} layout="aside" />}
         </Await>
       </Suspense>
-    </Aside>
-  );
-}
-
-function SearchAside() {
-  return (
-    <Aside type="search" heading="Search">
-      <SearchPanel />
     </Aside>
   );
 }

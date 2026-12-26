@@ -91,8 +91,8 @@ function filesUnder(dir: string): string[] {
 checks.push({
   name: 'No placeholder artwork is served (Appendix A)',
   problems: filesUnder('public')
-    // Only pictures, and only whole words: "girl-standing.svg" is the design's own vector art,
-    // not a stand-in, and an earlier version of this check said it was.
+    // Only pictures, and only whole words: a drawing called "standing" is not a "stand-in", and an
+    // earlier version of this check said it was.
     .filter((path) => /\.(jpe?g|png|webp|avif|gif|svg)$/i.test(path))
     .filter((path) =>
       /(^|[/_-])(placeholder|placeholders|stand-in|cleveland|museum|lorem)([/_.-]|$)/i.test(

@@ -42,18 +42,18 @@ table of where each part is edited.
 
 ### 2. Total control from Shopify
 
-| #    | What the brief asks                                                                    | State                              |
-| ---- | -------------------------------------------------------------------------------------- | ---------------------------------- |
-| 2.1  | Welcome pop-up: on/off, delay, every line                                              | Done                               |
-| 2.2  | Banner slides: colour, picture, dimming, text, buttons, order                          | Done **except the front painting** |
-| 2.3  | Three rotating orbit works                                                             | **Not built**                      |
-| 2.4  | In the studio: three notes                                                             | Done                               |
-| 2.5  | Every heading, intro and button, with rich text                                        | Done                               |
-| 2.6  | Order, whether shown, and space per section                                            | Done on Home                       |
-| 2.7  | Garlands, artists, traditions, journal, guides, top line, quick links, trade questions | Done                               |
-| 2.8  | Every work: photos, words, sizes, tags, framing, care                                  | Done                               |
-| 2.9  | Filter options and their order                                                         | Done                               |
-| 2.10 | A kind appears only while it has an available work                                     | Done                               |
+| #    | What the brief asks                                                                    | State        |
+| ---- | -------------------------------------------------------------------------------------- | ------------ |
+| 2.1  | Welcome pop-up: on/off, delay, every line                                              | Done         |
+| 2.2  | Banner slides: colour, picture, dimming, text, buttons, order                          | Done         |
+| 2.3  | Three rotating orbit works                                                             | Done         |
+| 2.4  | In the studio: three notes                                                             | Done         |
+| 2.5  | Every heading, intro and button, with rich text                                        | Done         |
+| 2.6  | Order, whether shown, and space per section                                            | Done on Home |
+| 2.7  | Garlands, artists, traditions, journal, guides, top line, quick links, trade questions | Done         |
+| 2.8  | Every work: photos, words, sizes, tags, framing, care                                  | Done         |
+| 2.9  | Filter options and their order                                                         | Done         |
+| 2.10 | A kind appears only while it has an available work                                     | Done         |
 
 On **2.6**: the admin has had `Shown`, `Space above`, `Space below` and a whole
 `Page · Section order` entry since the schema was written, and nothing read any
@@ -99,8 +99,13 @@ silently did nothing would be worse than either.
 On **3.4**: Phulhaar's half of the contract is built — the same alphabet, the
 same length, and a check that a number PJK issued is well formed. The shared
 store that guarantees no number is issued twice across the two sites is PJK's,
-and PJK's Help Center back end is not built yet. **The form records but does not
-send.** `pnpm pre-launch` lists it, with `/commissions` and `/newsletter`.
+and PJK's Help Center back end is not built yet. Until it is, **the form writes
+the email and the visitor sends it**: the last step opens their own mail with
+the ticket number, the address and everything they typed already in it, copied to
+the technical address when it is about the site. `/commissions` works the same
+way, and nothing a visitor types on either is kept or logged here. That is also
+why neither form takes attachments: they are added to the email. `/newsletter`
+still records without sending.
 
 ### 4. Sharp at every size
 
@@ -118,16 +123,24 @@ now share their own picture; everything else shares a card made for the purpose.
 
 ### 5. The pages
 
-Everything in section 5 is built and reachable except:
+Every page in the design folder is built to its design: Home, the gallery and
+its sculpture view, the work page, Find a work, Traditions, Garlands, a shared
+garland, Artists, the Journal, a story, Guides, Verify, Trade, the Help centre,
+Your garland, Cart and My account. The lamp's fringe sways when it is moved. Where the site differs from the drawing, it
+is for one of these reasons:
 
-- **The orbit slide** on the banner, whose works come forward on hover (2.3).
-- **"One work, five minutes"** — the numbered close-look on a work (preview 08).
-  It needs per-work annotations and there is nowhere in the admin to put them.
-- **The designed story page** (preview 09). `/blogs/news/$handle` works and is
-  correctly titled, but it is scaffold, not the design.
-
-The light model, the lamp, the map, the nine rasas, the garlands, Verify a work,
-Trade, Guides, My account, Cart, Your garland and the feeling search are all in.
+- **No record exists to show.** Commission tracking, owner's keys, certificate
+  downloads and a garland that follows a customer between devices are drawn in
+  My account. Each needs a PJK or Shopify record that is not kept yet, so each is
+  left out rather than faked.
+- **A switch belongs to someone else.** "Continue with Google" and "Facebook" are
+  settings in Shopify's customer accounts. Signing in is Shopify's own emailed
+  code, which is what the design describes.
+- **The gallery decided otherwise.** Cart is hidden in the header while the site
+  is enquiry only, and the row of colour swatches over All artworks was removed.
+- **It needs content.** "One work, five minutes" on the Journal appears with the
+  first **Journal · Close look** entry, the studio film with the first story
+  tagged `Film` or `Studio visit`, and the AR view with the first 3D model.
 
 ### 6. Sculpture
 
@@ -143,7 +156,9 @@ built** (see 10), and each piece will need a real 3D scan.
 **Done.** Lambert conformal conic, standard parallels 12° N and 28° N, centred
 on 80° E 22° N, the brief's own constants, with a test value. Adding a flower is
 the seven steps in the ticket. The corrections of 8 December are in: Patangarh,
-27 dots, the Manjusha and Mysore lines, and the licence credit.
+27 dots, the Manjusha and Mysore lines, and the licence credit. Checked against
+the pack's own `place_data.py`: all 27 traditions, their words, colours and
+positions, and the size of the map, are the same.
 
 **Still owed:** the outline checked against the current Survey of India political
 map before launch. That needs a person.
@@ -151,16 +166,20 @@ map before launch. That needs a person.
 ### 8. Find by feeling
 
 **Partly built.** The page, the reading-back ("How we read it"), the labels, the
-"why it matched" lines, the refine chips and the scoring all work, against an
-index built in the worker from the catalogue.
+"why it matched" lines, the refine chips (Warmer, Larger, Under ₹30,000, More
+abstract) and the scoring all work, against an index built in the worker from
+the catalogue.
+
+The reading in `app/lib/feeling.ts` is the pack's own rule reader, word list and
+all, so Hindi script, Hinglish, rooms, occasions and "30 hazaar tak" are read as
+its reference reads them. `app/lib/feeling-search.ts` scores with its weights,
+and the pack's own eight test phrases against its twelve sample works are now
+unit tests: each finds a right work in the first three.
 
 **What is not there:** the shared text-and-picture model, the vision
 descriptions of each photo, the Postgres index with pgvector, and the weekly
-learning. Those are the PJK service in brief section 7, and this site is written
-to call it: `app/lib/feeling.ts` returns the shape the service will return and
-says so. The reference implementation in
-`Phulhaar-design-files-and-scripts.zip` has not reached us (see the note at the
-end).
+learning. Those are the PJK service in brief section 7. Until it exists, the
+word match in our own search stands in for the picture model.
 
 ### 9. Verify a work and the certificate
 
@@ -184,7 +203,7 @@ or textile, `floor` for a sculpture. Shopify's `ModelViewer` does pass arbitrary
 
 The band renders nothing when a work has no 3D model, which today is every
 work: the models are generated when a work is uploaded, and that is PJK's side.
-Until then the page keeps the room view and the visitor's own wall photo, which
+Until then Find a work keeps "On a wall" and the visitor's own wall photo, which
 is the fallback the brief names.
 
 Answering the brief's question about what is possible where:
@@ -213,7 +232,7 @@ per work per frame style has to be generated at upload, which is PJK's side.
 | 11.1 | Customer accounts; garland, follows and cart merged at sign-in | Accounts done; garland and follows live on the device and merge **when the account side exists** |
 | 11.2 | Trade pricing: 10% code limited to a `trade` segment           | Done, dormant until the code is made                                                             |
 | 11.3 | GST 5% on paintings, one rate in-state, IGST elsewhere         | Priced in code; **Settings → Taxes must be set to tax-exclusive by a person**                    |
-| 11.4 | Commissions: request card, tracker                             | Card done; **records but does not send**                                                         |
+| 11.4 | Commissions: request card, tracker                             | Card done, sent from the visitor's own email; no tracker, as no record exists yet                |
 | 11.5 | Make an offer: to the inbox and the back end                   | The dialog is built and sends by email; the back-end offer record is not                         |
 | 11.6 | Following artists, and emailing followers                      | Follow is built; the emails are Shopify Flow's job and are not set up                            |
 | 11.7 | Structured data, `llms.txt`, Core Web Vitals, WCAG 2.2 AA      | Structured data and `llms.txt` done; accessibility is checked by axe in the e2e suite            |
@@ -254,30 +273,20 @@ sent:
   `phulhaar_feeling_search.py`, a working offline reference for section 7 with
   a `selftest` command.
 
-The light model, the map projection and the feeling search were built from the
-numbers quoted in the brief itself, and can now be checked against the scripts
-they came from. That check has not been done yet.
+All three have been checked against the site:
 
-### The lamp does not sway yet
+- **Light:** the filters, the 31 evening stops, the lamp's constants and the
+  figure in lux are the same numbers.
+- **Map:** the same, see section 7.
+- **Feeling search:** ours read far fewer words and scored differently. It now
+  follows the reference, see section 8.
 
-The work page's lamp is real: it stands in the room view, it can be dragged and
-moved with the arrow keys, and the light model behind it is the brief's own.
-What it does not do is the one thing the design calls out — the fringe under
-the shade swaying as the lamp is moved.
+The page previews were gone through too, close-ups and videos included. What
+they showed and the site did not is built: the girl in "Fits a wall" who climbs,
+sits, walks after the work and says "Hmph!" when it is hung too high, the line
+to drag onto your sofa's seat, and the suggested width drawn behind a chosen
+work.
 
-The reason is worth writing down, because it looks like a small CSS job and is
-not. `public/art/lamp.svg` is the still export from `vector-art/`, flattened
-with every class stripped, and the room draws it with `<image href=...>`, which
-CSS cannot reach into. The swaying lamp in `Artwork.dc.html` is a different
-thing: an HTML button composing three separate SVGs (the finial, the base, the
-shade with 34 fringe strands) over two styled spans for the glow and the
-column, with each strand carrying a `--k` index that staggers its delay.
-
-Doing it properly means lifting the lamp out of the room's SVG and overlaying
-it as HTML, which is how the design has it. The coordinate mapping is simple —
-the lamp's position is already in wall centimetres, so it is a percentage of
-the stage — but it moves a tested, working component, and **it cannot be looked
-at today**: the room view only opens on a work with a height and a width, and
-the store has no listed artwork, so the page 404s. That is the catalogue
-problem at the top of this document reaching into the build. It should be done
-with a real work on screen, not from the markup alone.
+On the work page: the controls step aside while the lamp is moved, the old light
+fades out over the new one, the lamp is remembered on the device, and beside her
+it stands between her and the work.

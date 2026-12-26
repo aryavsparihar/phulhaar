@@ -62,10 +62,8 @@ export function SeeItOnYourWall({
   if (!model?.sources?.length) return null;
 
   return (
-    <section className="ar-band">
-      <p className="eyebrow">On your wall</p>
-      <h2>{sculpture ? 'See it in your room' : 'See it on your wall'}</h2>
-      <p className="lede">
+    <div className="ar-box">
+      <p>
         {sculpture
           ? 'Point your phone at the floor and the piece stands there at its real size.'
           : 'Point your phone at the wall and the work appears at its real size, hanging flush.'}
@@ -109,6 +107,6 @@ export function SeeItOnYourWall({
           is <span className="ar-url">{url}</span>.
         </p>
       ) : null}
-    </section>
+    </div>
   );
 }
