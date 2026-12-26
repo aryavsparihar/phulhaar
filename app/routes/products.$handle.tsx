@@ -494,7 +494,10 @@ export default function Artwork() {
           ) : null}
 
           {facts.sku ? (
-            <Link className="vrec" to={`/verify?sku=${encodeURIComponent(facts.sku)}`}>
+            <Link
+              className="vrec"
+              to={`/verify?sku=${encodeURIComponent(facts.sku)}`}
+            >
               <span>
                 <span className="rk">Verified record</span>
                 <span className="vrec-sku">SKU {facts.sku}</span>
