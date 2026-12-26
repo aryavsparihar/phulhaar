@@ -1,3 +1,5 @@
+import {ARTWORK_CARD_FRAGMENT} from '~/lib/catalogue';
+
 // NOTE: https://shopify.dev/docs/api/storefront/latest/queries/cart
 export const CART_QUERY_FRAGMENT = `#graphql
   fragment Money on MoneyV2 {
@@ -47,6 +49,8 @@ export const CART_QUERY_FRAGMENT = `#graphql
           title
           id
           vendor
+          ...ArtworkCard
+          city: metafield(namespace: "phulhaar", key: "ships_from_city") { value }
         }
         selectedOptions {
           name
@@ -102,6 +106,8 @@ export const CART_QUERY_FRAGMENT = `#graphql
           title
           id
           vendor
+          ...ArtworkCard
+          city: metafield(namespace: "phulhaar", key: "ships_from_city") { value }
         }
         selectedOptions {
           name
@@ -169,6 +175,7 @@ export const CART_QUERY_FRAGMENT = `#graphql
       applicable
     }
   }
+  ${ARTWORK_CARD_FRAGMENT}
 ` as const;
 
 const MENU_FRAGMENT = `#graphql

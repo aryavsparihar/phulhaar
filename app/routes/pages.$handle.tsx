@@ -1,9 +1,10 @@
 import {useLoaderData} from 'react-router';
+import {Crumbs} from '~/components/Crumbs';
 import type {Route} from './+types/pages.$handle';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 
 export const meta: Route.MetaFunction = ({data}) => {
-  return [{title: `Hydrogen | ${data?.page.title ?? ''}`}];
+  return [{title: `${data?.page.title ?? 'Page'} — Phulhaar Gallery`}];
 };
 
 export async function loader(args: Route.LoaderArgs) {
@@ -58,12 +59,18 @@ export default function Page() {
   const {page} = useLoaderData<typeof loader>();
 
   return (
-    <div className="page">
-      <header>
-        <h1>{page.title}</h1>
-      </header>
-      <main dangerouslySetInnerHTML={{__html: page.body}} />
-    </div>
+    <>
+      <Crumbs here={page.title} />
+      <section>
+        <div className="wrap sec prose">
+          <h1 className="disp h2">{page.title}</h1>
+          <div
+            className="atext"
+            dangerouslySetInnerHTML={{__html: page.body}}
+          />
+        </div>
+      </section>
+    </>
   );
 }
 

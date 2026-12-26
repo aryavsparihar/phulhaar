@@ -1,4 +1,5 @@
 import {Link, useRouteLoaderData} from 'react-router';
+import {Eyebrow} from '~/components/Ornaments';
 import type {RootLoader} from '~/root';
 import type {SectionText} from '~/lib/lists.server';
 
@@ -37,14 +38,26 @@ export function SectionHead({
   section,
   eyebrow,
   heading,
+  intro,
+  as: Heading = 'h2',
+  small = false,
   children,
 }: {
+  /** `h1` when this head opens the page. */
+  as?: 'h1' | 'h2';
+  /** The design's smaller heading, for a band that supports the one before it. */
+  small?: boolean;
   /** The page, as the admin's own list names it: "Home", "The gallery". */
   page: string;
-  /** The section, in the site's own words: "On the wall". */
+  /** The section, in the site's own words: "The gallery". */
   section: string;
   eyebrow?: string;
   heading: string;
+  /**
+   * The line under the heading, in the page's own words. Written here as the default so a section
+   * reads properly on a store nobody has filled in yet; a `Page · Section text` entry replaces it.
+   */
+  intro?: string;
   /** Anything that belongs beside the heading, such as a "see all" link. */
   children?: React.ReactNode;
 }) {
@@ -52,18 +65,21 @@ export function SectionHead({
 
   const shownEyebrow = written?.eyebrow || eyebrow;
   const shownHeading = written?.heading || heading;
+  const shownIntro = written?.intro || intro;
 
   return (
-    <div className="section-head">
-      <div>
-        {shownEyebrow ? <p className="eyebrow">{shownEyebrow}</p> : null}
-        <h2>{shownHeading}</h2>
-        {written?.intro ? <p className="lede">{written.intro}</p> : null}
+    <div className="shead">
+      <div className="shead-words">
+        {shownEyebrow ? <Eyebrow>{shownEyebrow}</Eyebrow> : null}
+        <Heading className={small ? 'disp h3' : 'disp h2'}>
+          {shownHeading}
+        </Heading>
+        {shownIntro ? <p className="lede">{shownIntro}</p> : null}
       </div>
       {children}
       {/* A button only exists if the gallery wrote one; no page ships with one here. */}
       {written?.buttonLabel && written?.buttonLink ? (
-        <Link className="btn btn-quiet" to={written.buttonLink}>
+        <Link className="btn ghost" to={written.buttonLink}>
           {written.buttonLabel}
         </Link>
       ) : null}

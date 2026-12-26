@@ -8,8 +8,9 @@ import {
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {GarlandNav} from '~/components/GarlandNav';
+import {GarlandMark} from '~/components/Ornaments';
+import {useGarland} from '~/components/SaveWork';
 import {GALLERY} from '~/lib/gallery';
-import {NAV_NAMES} from '~/lib/navigation';
 import type {TopLine} from '~/lib/site-content.server';
 import type {NewestByKind} from '~/lib/newest.server';
 
@@ -21,8 +22,6 @@ interface HeaderProps {
   /** The newest available work of each kind, for the card closing each dropdown. */
   newest: NewestByKind;
 }
-
-type Viewport = 'desktop' | 'mobile';
 
 /**
  * Release 1 sells by enquiry, with Razorpay checkout in a later release, so there is no cart to
@@ -59,18 +58,10 @@ export function Header({cart, announcement, topLine, newest}: HeaderProps) {
             aria-label={`${GALLERY.name}, home`}
           >
             <img
-              className="brand-garland"
-              src="/brand/phulhaar-garland.webp"
-              alt=""
-              width="48"
-              height="72"
-            />
-            <img
-              className="brand-wordmark"
-              src="/brand/phulhaar-wordmark.svg"
+              src="/brand/phulhaar-lockup.png"
               alt="Phulhaar"
-              width="170"
-              height="30"
+              width="139"
+              height="56"
             />
           </Link>
 
@@ -120,14 +111,21 @@ function HeaderSearch() {
 
 /** Your garland, My account and Cart, in the design's order. */
 function HeaderCtas({cart}: Pick<HeaderProps, 'cart'>) {
+  // The flower turns red once there is something on the thread.
+  const strung = useGarland().works?.length ?? 0;
   return (
     <div className="header-ctas">
       <NavLink
         className="ic"
         to="/garland"
-        aria-label="Your garland, saved works"
+        data-gon={strung > 0 ? '1' : undefined}
+        aria-label={
+          strung > 0
+            ? `Your garland, ${strung} saved ${strung === 1 ? 'work' : 'works'}`
+            : 'Your garland, saved works'
+        }
       >
-        <GarlandIcon />
+        <GarlandMark />
         <span className="hide-small">Your garland</span>
       </NavLink>
       <NavLink className="ic" to="/account" aria-label="My account">
@@ -147,84 +145,7 @@ function HeaderCtas({cart}: Pick<HeaderProps, 'cart'>) {
         <span className="hide-small">My account</span>
       </NavLink>
       {SHOW_CART ? <CartToggle cart={cart} /> : null}
-      <HeaderMenuMobileToggle />
     </div>
-  );
-}
-
-/** The garland mark: a thread looping through flowers, with a marigold bead at its centre. */
-function GarlandIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M12 12 C11 15.2 9.6 16.6 7.4 18.2 S4.6 20.4 3.6 22"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M11.38 9.99 C6.63 2.16 19.56 3.72 13.08 10.20 Q13.83 10.12 13.77 10.88 C20.43 3.92 22.38 17.35 14.02 12.57 Q14.38 13.12 13.73 13.19 C22.10 16.30 11.21 22.95 12.27 14.08 Q11.70 14.61 11.26 13.97 C10.18 23.42 0.61 13.98 10.04 12.76 Q9.43 12.53 9.90 12.08 C1.22 14.59 6.05 2.64 10.54 10.49 Q10.67 9.74 11.38 9.99Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-      <circle cx="12" cy="12" r="2" fill="var(--marigold)" />
-    </svg>
-  );
-}
-
-export function HeaderMenu({viewport}: {viewport: Viewport}) {
-  const {close} = useAside();
-
-  return (
-    <nav className={`header-menu-${viewport}`} aria-label="Main">
-      {viewport === 'mobile' && (
-        <NavLink end onClick={close} prefetch="intent" to="/">
-          Home
-        </NavLink>
-      )}
-      {NAV_NAMES.map((item) => (
-        <NavLink
-          className={({isActive}) =>
-            `header-menu-item${isActive ? ' active' : ''}`
-          }
-          key={item.to}
-          onClick={close}
-          prefetch="intent"
-          to={item.to}
-        >
-          {item.label}
-        </NavLink>
-      ))}
-      {viewport === 'mobile' && (
-        <>
-          <NavLink onClick={close} prefetch="intent" to="/verify">
-            Verify a work
-          </NavLink>
-          <NavLink onClick={close} prefetch="intent" to="/trade">
-            Trade programme
-          </NavLink>
-          <NavLink onClick={close} prefetch="intent" to="/studio">
-            Artist sign-in
-          </NavLink>
-        </>
-      )}
-    </nav>
-  );
-}
-
-function HeaderMenuMobileToggle() {
-  const {open} = useAside();
-  return (
-    <button
-      className="header-menu-mobile-toggle reset"
-      onClick={() => open('mobile')}
-      aria-label="Open the menu"
-    >
-      ☰
-    </button>
   );
 }
 

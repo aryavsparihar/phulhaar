@@ -186,6 +186,7 @@ did not build the site, which is the whole reason it was set up before the pages
 | Site · Welcome pop-up     | `phulhaar_site_welcome`     | 10     |
 | Home · Banner slide       | `phulhaar_home_banner`      | 18     |
 | Home · In the studio note | `phulhaar_home_studio_note` | 7      |
+| Journal · Close look      | `phulhaar_close_look`       | 3      |
 | Page · Section text       | `phulhaar_page_section`     | 10     |
 | Page · Section order      | `phulhaar_page_order`       | 2      |
 | Garland                   | `phulhaar_garland`          | 11     |

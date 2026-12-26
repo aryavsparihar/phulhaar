@@ -93,36 +93,34 @@ describe('clearFiltersForKind', () => {
   const chosen: CatalogueFilters = {
     ...NO_FILTERS,
     kind: 'sculpture',
-    whereItSits: 'Floor',
-    indoorsOutdoors: 'Indoors',
-    surface: 'Canvas',
-    orientation: 'portrait',
-    framed: true,
-    readyToHang: true,
-    medium: 'Terracotta',
-    tradition: 'Gond',
-    colour: 'Indigo',
+    whereItSits: ['Floor'],
+    indoorsOutdoors: ['Indoors'],
+    surface: ['Canvas'],
+    orientation: ['portrait'],
+    framing: ['framed', 'ready'],
+    medium: ['Terracotta'],
+    tradition: ['Gond'],
+    colour: ['Indigo'],
   };
 
   it('drops what the kind being entered cannot describe', () => {
     // Leaving "Floor" on while showing paintings empties the gallery with no sign of why.
     const toPaintings = clearFiltersForKind(chosen, 'paintings');
-    expect(toPaintings.whereItSits).toBe('');
-    expect(toPaintings.indoorsOutdoors).toBe('');
+    expect(toPaintings.whereItSits).toEqual([]);
+    expect(toPaintings.indoorsOutdoors).toEqual([]);
 
     const toSculpture = clearFiltersForKind(chosen, 'sculpture');
-    expect(toSculpture.surface).toBe('');
-    expect(toSculpture.orientation).toBe(null);
-    expect(toSculpture.framed).toBe(null);
-    expect(toSculpture.readyToHang).toBe(null);
+    expect(toSculpture.surface).toEqual([]);
+    expect(toSculpture.orientation).toEqual([]);
+    expect(toSculpture.framing).toEqual([]);
   });
 
   it('keeps what means the same thing on either side', () => {
     // Mood, price, colour, tradition and place all survive the move.
     const moved = clearFiltersForKind(chosen, 'paintings');
-    expect(moved.tradition).toBe('Gond');
-    expect(moved.colour).toBe('Indigo');
-    expect(moved.medium).toBe('Terracotta');
+    expect(moved.tradition).toEqual(['Gond']);
+    expect(moved.colour).toEqual(['Indigo']);
+    expect(moved.medium).toEqual(['Terracotta']);
   });
 
   it('sets the kind it was asked for', () => {
@@ -132,7 +130,7 @@ describe('clearFiltersForKind', () => {
 
   it('clears the sculpture-only filters when moving to all works', () => {
     // "All works" shows paintings too, so a sculpture-only filter would hide them all.
-    expect(clearFiltersForKind(chosen, '').whereItSits).toBe('');
+    expect(clearFiltersForKind(chosen, '').whereItSits).toEqual([]);
   });
 
   it('changes nothing else about the filters it was given', () => {

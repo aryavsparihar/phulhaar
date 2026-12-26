@@ -4,11 +4,13 @@ import {
   colourMatrixValues,
   eveningGradient,
   LAMP,
+  lampColourAt,
   lampFalloff,
   lampLux,
   LIGHT_FILTERS,
   LIGHT_INFO,
   lightCaption,
+  shadeOpening,
   toneTable,
 } from '~/lib/light';
 import {EVENING_TONE, LAMP_TONE} from '~/lib/light-data';
@@ -97,6 +99,26 @@ describe('the SVG filters', () => {
     }
   });
 
+  it('keep a white wall warm, not purple', () => {
+    // White through the matrix is each row's sum. Red over blue is what warm light looks like;
+    // with the offsets read from the wrong places, blue came out on top.
+    for (const filter of LIGHT_FILTERS) {
+      const v = colourMatrixValues(filter.matrix).split(' ').map(Number);
+      const [r, g, b] = [0, 5, 10].map(
+        (i) => v[i] + v[i + 1] + v[i + 2] + v[i + 4],
+      );
+      expect(r).toBeGreaterThan(b);
+      expect(r).toBeGreaterThan(0.7);
+      expect(g).toBeGreaterThan(b);
+    }
+  });
+
+  it('match the design file number for number', () => {
+    expect(colourMatrixValues(LIGHT_FILTERS[0].matrix)).toBe(
+      '0.77401 -0.00452 0.00063 0 -0.01816 -0.05776 0.84463 -0.00919 0 -0.04641 -0.046 -0.11143 0.76039 0 -0.03264 0 0 0 1 0',
+    );
+  });
+
   it('carry a tone table per channel, all the same length', () => {
     for (const tone of [EVENING_TONE, LAMP_TONE]) {
       expect(tone.r.length).toBe(tone.g.length);
@@ -113,12 +135,33 @@ describe('the SVG filters', () => {
   });
 });
 
+describe('lampColourAt', () => {
+  const at = (x: number, y: number) =>
+    lampColourAt({x, y, lampX: 0.22, lampY: 0.24, distanceM: 0.6, stageAspect});
+
+  it('is brightest straight below the shade and dimmest across the room', () => {
+    expect(at(0.22, 0.75)[0]).toBeGreaterThan(at(0.95, 0.95)[0]);
+  });
+
+  it('warms the light that comes through the silk', () => {
+    const [r, g, b] = at(0.5, 0.24);
+    expect(r).toBeGreaterThan(g);
+    expect(g).toBeGreaterThan(b);
+  });
+
+  it('is open above and below the shade, and closed beside it', () => {
+    expect(shadeOpening(0, 3, 0.6)).toBe(1);
+    expect(shadeOpening(0, -3, 0.6)).toBe(1);
+    expect(shadeOpening(0, 0, 0.6)).toBe(0);
+  });
+});
+
 describe('eveningGradient', () => {
   it('runs from the window outwards, right to left', () => {
     const gradient = eveningGradient();
     expect(gradient.startsWith('linear-gradient(to left,')).toBe(true);
-    expect(gradient).toContain('0.0%');
-    expect(gradient).toContain('100.0%');
+    expect(gradient).toContain('calc(var(--sh) * 0.0)');
+    expect(gradient).toContain('calc(var(--sh) * 3.0)');
   });
 
   it('is darker away from the window than beside it', () => {
@@ -132,9 +175,11 @@ describe('eveningGradient', () => {
 
 describe('lightCaption', () => {
   it('always says the light is simulated', () => {
-    for (const light of ['day', 'evening', 'lamp'] as const) {
+    for (const light of ['evening', 'lamp'] as const) {
       expect(lightCaption(light)).toContain('Simulated');
     }
+    // Daylight is the photograph itself, with nothing done to it.
+    expect(lightCaption('day')).toBe('Daylight, as photographed.');
   });
 
   it('gives the lamp the level where the visitor is actually looking', () => {

@@ -95,3 +95,15 @@ describe('directoryHref', () => {
     expect(directoryHref(query(''))).toBe('/artists');
   });
 });
+
+describe('newest to Phulhaar', () => {
+  it('keeps the order the artists arrived in, still filtered by name', () => {
+    const [group] = directoryGroups(artists, query('view=new&name=s'));
+    expect(group.artists.map(({name}) => name)).toEqual([
+      'Sita Devi',
+      'Bhajju Shyam',
+      'Santosh Kumar',
+    ]);
+    expect(directoryHref(query('view=new'))).toBe('/artists?view=new');
+  });
+});

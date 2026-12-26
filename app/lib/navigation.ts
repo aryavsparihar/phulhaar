@@ -29,6 +29,25 @@ export const KINDS = [
 
 export type KindSlug = (typeof KINDS)[number]['slug'];
 
+/**
+ * Narrow a list of navigation names to the kinds that have an available work (brief 2.10),
+ * leaving everything that is not a kind -- Traditions, Garlands, Artists, Journal -- alone.
+ *
+ * Lives here rather than beside the query that answers the question, because the header renders
+ * on the client too and a `.server` module would never reach it.
+ *
+ * `shown` of null or undefined means we never found out: the query failed, or this is a context
+ * with no loader data. Then nothing is hidden, because a navigation that quietly loses half its
+ * names is worse than one that offers a name with nothing behind it.
+ */
+export function visibleNames<T extends {kind?: KindSlug}>(
+  names: T[],
+  shown: readonly KindSlug[] | null | undefined,
+): T[] {
+  if (!shown) return names;
+  return names.filter((name) => !name.kind || shown.includes(name.kind));
+}
+
 export interface NavLinkItem {
   label: string;
   to: string;
@@ -94,6 +113,26 @@ export const MOODS = [
   'Playful',
 ] as const;
 
+/**
+ * The nine rasas, which file the Journal's stories (brief 4.8).
+ *
+ * Not the same list as MOODS above, and deliberately so: MOODS is how a buyer picks a *work* and
+ * is in plain English because it is a shopping filter. The rasas are how a *story* is filed, and
+ * they keep their own names because they are the names the tradition uses. The gloss is there so
+ * nobody has to already know them, which is the same reason the Journal shows both.
+ */
+export const RASAS = [
+  {name: 'Shringara', gloss: 'love'},
+  {name: 'Hasya', gloss: 'laughter'},
+  {name: 'Karuna', gloss: 'compassion'},
+  {name: 'Raudra', gloss: 'anger'},
+  {name: 'Veera', gloss: 'courage'},
+  {name: 'Bhayanaka', gloss: 'fear'},
+  {name: 'Bibhatsa', gloss: 'disgust'},
+  {name: 'Adbhuta', gloss: 'wonder'},
+  {name: 'Shanta', gloss: 'peace'},
+] as const;
+
 /** What is in the work. "What's in the work" in the filters, "What is in it" in the menu. */
 export const SUBJECTS = [
   'Birds and creatures',
@@ -105,14 +144,65 @@ export const SUBJECTS = [
   'Pure colour',
 ] as const;
 
+/** What a buyer might be buying it for, from the metafield's own choices. */
+export const OCCASIONS = [
+  'A new home',
+  'A wedding',
+  'Festive gifting',
+  'A new baby',
+  'An anniversary',
+  'A retirement',
+  'The office',
+] as const;
+
+/** Where a piece sits, sculpture only. */
+export const WHERE_IT_SITS = [
+  'Table or shelf',
+  'Floor',
+  'Plinth or stand',
+  'On a wall',
+] as const;
+
+export const INDOORS_OUTDOORS = ['Indoors', 'Outdoors as well'] as const;
+
 /** The six ritus, in their order through the year. */
 export const SEASONS = [
-  {name: 'Vasant', from: 'mid-March'},
-  {name: 'Grishma', from: 'mid-May'},
-  {name: 'Varsha', from: 'mid-July'},
-  {name: 'Sharad', from: 'mid-September'},
-  {name: 'Hemant', from: 'mid-November'},
-  {name: 'Shishir', from: 'mid-January'},
+  {
+    name: 'Vasant',
+    gloss: 'spring',
+    from: 'mid-March',
+    months: 'Chaitra and Vaishakh',
+  },
+  {
+    name: 'Grishma',
+    gloss: 'summer',
+    from: 'mid-May',
+    months: 'Jyeshtha and Ashadh',
+  },
+  {
+    name: 'Varsha',
+    gloss: 'monsoon',
+    from: 'mid-July',
+    months: 'Shravan and Bhadrapad',
+  },
+  {
+    name: 'Sharad',
+    gloss: 'early autumn',
+    from: 'mid-September',
+    months: 'Ashwin and Kartik',
+  },
+  {
+    name: 'Hemant',
+    gloss: 'early winter',
+    from: 'mid-November',
+    months: 'Margashirsh and Paush',
+  },
+  {
+    name: 'Shishir',
+    gloss: 'late winter',
+    from: 'mid-January',
+    months: 'Magh and Phalgun',
+  },
 ] as const;
 
 /**

@@ -27,6 +27,28 @@ export interface BannerSlide {
   /** 0 to 60: a dark layer over a picture, so the text stays readable. */
   dimming: number;
   showVerified: boolean;
+  /**
+   * The painting standing in front of the background (brief 2.2). Either a work, which makes it
+   * a link to that work, or a plain picture when the gallery wants something that is not for
+   * sale in front.
+   */
+  front: BannerWork | null;
+  /**
+   * The orbit slide (brief 2.3): three works that come forward on hover. Empty on every other
+   * slide. Filled by the gallery's own three, or by the latest three when it has not chosen.
+   */
+  orbit: BannerWork[];
+  /** Whether this slide wants the latest three rather than the three it names. */
+  orbitLatest: boolean;
+}
+
+/** A work as the banner shows it: enough to draw it and to link to it. */
+export interface BannerWork {
+  handle: string | null;
+  title: string;
+  image: string | null;
+  /** The maker, for the caption under the painting. Absent on a plain picture. */
+  artist: string | null;
 }
 
 /** What Home shows before anybody has written a slide. */
@@ -45,11 +67,86 @@ export const DEFAULT_SLIDE: BannerSlide = {
   picturePosition: 'fill',
   dimming: 0,
   showVerified: false,
+  front: null,
+  orbit: [],
+  orbitLatest: false,
 };
+
+/**
+ * The design's other three slides, shown with the first until the gallery writes its own. Their
+ * paintings are works from the gallery, chosen in `dressSlides`, never pictures of our own.
+ */
+export const DEFAULT_SLIDES: BannerSlide[] = [
+  DEFAULT_SLIDE,
+  {
+    ...DEFAULT_SLIDE,
+    id: 'default-new',
+    order: 2,
+    eyebrow: 'Newly strung',
+    headline: 'New works, sent straight from the studio',
+    text: 'The latest paintings, drawings and textiles to arrive, each one sent by the artist who made it.',
+    buttons: [{label: 'See new works', link: '/collections/all?sort=newest'}],
+  },
+  {
+    ...DEFAULT_SLIDE,
+    id: 'default-garland',
+    order: 3,
+    eyebrow: 'The season’s garland',
+    headline: 'Works chosen to hang together',
+    text: 'A small set of pieces picked to sit side by side on one wall, around a season or a feeling.',
+    buttons: [{label: 'See the garlands', link: '/garlands'}],
+    orbitLatest: true,
+  },
+  {
+    ...DEFAULT_SLIDE,
+    id: 'default-verify',
+    order: 4,
+    eyebrow: 'Verify a work',
+    headline: 'Every work has a record you can check',
+    text: 'Each piece comes with a certificate from the artist and an SKU you can look up whenever you like.',
+    buttons: [{label: 'How it works', link: '/verify'}],
+    showVerified: true,
+  },
+];
+
+/**
+ * Hang the newest works on slides that have no picture of their own, so no slide is ever half
+ * empty. A slide the gallery gave a painting, a picture or its own three works keeps them.
+ *
+ * The design's own orbit slide waits until there are three works to turn; one the gallery asked
+ * for shows whatever there is.
+ */
+export function dressSlides(
+  slides: BannerSlide[],
+  newest: BannerWork[],
+): BannerSlide[] {
+  const pictured = newest.filter((work) => work.image);
+  return slides
+    .filter((slide) => slide.id !== 'default-garland' || pictured.length >= 3)
+    .map((slide, index) => {
+      if (slide.orbitLatest) return {...slide, orbit: pictured.slice(0, 3)};
+      if (slide.orbit.length || slide.front?.image || slide.backgroundImage)
+        return slide;
+      return {
+        ...slide,
+        front: pictured.length ? pictured[index % pictured.length] : null,
+      };
+    });
+}
+
+interface RawProduct {
+  handle?: string | null;
+  title?: string | null;
+  featuredImage?: {url?: string | null} | null;
+  artist?: {
+    reference?: {name?: {value?: string | null} | null} | null;
+  } | null;
+}
 
 interface RawField {
   value?: string | null;
-  reference?: {image?: {url?: string | null} | null} | null;
+  reference?: ({image?: {url?: string | null} | null} & RawProduct) | null;
+  references?: {nodes?: RawProduct[] | null} | null;
 }
 
 type RawSlide = {
@@ -85,6 +182,37 @@ export function readSlide(raw: RawSlide, index: number): BannerSlide | null {
     (raw.background_picture as RawField | undefined)?.reference?.image?.url ??
     null;
 
+  /*
+   * The front painting is a work where one is chosen, and a plain picture otherwise. A work wins
+   * when both are set: it carries a title and a link, and a slide that points at a work people
+   * can buy is more useful than one that points at nothing.
+   */
+  const frontWork = (raw.front_work as RawField | undefined)?.reference;
+  const frontPicture = (raw.front_picture as RawField | undefined)?.reference
+    ?.image?.url;
+  const front: BannerWork | null = frontWork?.handle
+    ? {
+        handle: frontWork.handle,
+        title: frontWork.title ?? '',
+        image: frontWork.featuredImage?.url ?? null,
+        artist: frontWork.artist?.reference?.name?.value ?? null,
+      }
+    : frontPicture
+      ? {handle: null, title: '', image: frontPicture, artist: null}
+      : null;
+
+  const orbit = (
+    (raw.orbit_works as RawField | undefined)?.references?.nodes ?? []
+  )
+    .map((node) => ({
+      handle: node.handle ?? null,
+      title: node.title ?? '',
+      image: node.featuredImage?.url ?? null,
+      artist: node.artist?.reference?.name?.value ?? null,
+    }))
+    .filter((work) => work.image)
+    .slice(0, 3);
+
   return {
     id: typeof raw.id === 'string' ? raw.id : `slide-${index}`,
     order: number(raw.order, index + 1),
@@ -98,6 +226,15 @@ export function readSlide(raw: RawSlide, index: number): BannerSlide | null {
     // Clamped, because a dimming of 300 would black the slide out entirely.
     dimming: Math.min(60, Math.max(0, number(raw.dimming, 0))),
     showVerified: text(raw.show_verified) === 'true',
+    front,
+    /*
+     * Only a slide the gallery marked as the orbit carries one. Everything else gets an empty
+     * list, so the home page never has to guess which slide the orbit belongs to.
+     */
+    orbit: text(raw.is_orbit) === 'true' ? orbit : [],
+    orbitLatest:
+      text(raw.is_orbit) === 'true' &&
+      (text(raw.orbit_latest) === 'true' || orbit.length === 0),
   };
 }
 
@@ -107,7 +244,7 @@ export function readSlides(raws: RawSlide[]): BannerSlide[] {
     .filter((slide): slide is BannerSlide => slide !== null)
     .sort((a, b) => a.order - b.order);
 
-  return slides.length > 0 ? slides : [DEFAULT_SLIDE];
+  return slides.length > 0 ? slides : DEFAULT_SLIDES;
 }
 
 const BANNER_QUERY = `#graphql
@@ -131,6 +268,46 @@ const BANNER_QUERY = `#graphql
         picture_position: field(key: "picture_position") { value }
         dimming: field(key: "dimming") { value }
         show_verified: field(key: "show_verified") { value }
+        front_work: field(key: "front_work") {
+          reference {
+            ... on Product {
+              handle
+              title
+              featuredImage { url }
+              # The maker's name, for the caption the previews put under the painting.
+              artist: metafield(namespace: "phulhaar", key: "artist") {
+                reference {
+                  ... on Metaobject {
+                    name: field(key: "display_name") { value }
+                  }
+                }
+              }
+            }
+          }
+        }
+        front_picture: field(key: "front_picture") {
+          reference { ... on MediaImage { image { url } } }
+        }
+        is_orbit: field(key: "is_orbit") { value }
+        orbit_latest: field(key: "orbit_latest") { value }
+        orbit_works: field(key: "orbit_works") {
+          references(first: 3) {
+            nodes {
+              ... on Product {
+                handle
+                title
+                featuredImage { url }
+                artist: metafield(namespace: "phulhaar", key: "artist") {
+                  reference {
+                    ... on Metaobject {
+                      name: field(key: "display_name") { value }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

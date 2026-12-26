@@ -1,21 +1,47 @@
 // NOTE: https://shopify.dev/docs/api/customer/latest/objects/Order
 export const ORDER_ITEM_FRAGMENT = `#graphql
   fragment OrderItem on Order {
+    id
+    name
+    number
+    processedAt
+    cancelledAt
+    statusPageUrl
     totalPrice {
       amount
       currencyCode
     }
-    financialStatus
-    fulfillmentStatus
-    fulfillments(first: 1) {
+    lineItems(first: 30) {
       nodes {
-        status
+        id
+        title
+        vendor
+        sku
+        image {
+          url
+          width
+          height
+        }
       }
     }
-    id
-    number
-    confirmationNumber
-    processedAt
+    fulfillments(first: 20) {
+      nodes {
+        latestShipmentStatus
+        estimatedDeliveryAt
+        trackingInformation {
+          company
+          number
+          url
+        }
+        fulfillmentLineItems(first: 30) {
+          nodes {
+            lineItem {
+              id
+            }
+          }
+        }
+      }
+    }
   }
 ` as const;
 
@@ -28,8 +54,7 @@ export const CUSTOMER_ORDERS_FRAGMENT = `#graphql
       first: $first,
       last: $last,
       before: $startCursor,
-      after: $endCursor,
-      query: $query
+      after: $endCursor
     ) {
       nodes {
         ...OrderItem
@@ -53,7 +78,6 @@ export const CUSTOMER_ORDERS_QUERY = `#graphql
     $first: Int
     $last: Int
     $startCursor: String
-    $query: String
     $language: LanguageCode
   ) @inContext(language: $language) {
     customer {

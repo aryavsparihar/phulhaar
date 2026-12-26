@@ -13,7 +13,10 @@ import {
   pageOf,
   parseCatalogueFilters,
   sortCatalogue,
+  toggled,
   type ArtworkCardData,
+  type CatalogueEntry,
+  type CatalogueFilters,
 } from '~/lib/catalogue';
 import {KINDS} from '~/lib/navigation';
 
@@ -29,6 +32,8 @@ function work(
     traditions = [] as string[],
     tags = [] as string[],
     createdAt = '2026-01-01',
+    lists = {},
+    ...more
   }: {
     h?: number;
     w?: number;
@@ -38,12 +43,18 @@ function work(
     traditions?: string[];
     tags?: string[];
     createdAt?: string;
+    lists?: Partial<CatalogueEntry['lists']>;
+    kind?: string;
+    oldWay?: boolean;
+    lamp?: boolean;
+    version?: boolean;
   },
 ) {
   const card: ArtworkCardData = {
     id,
     handle: id,
     title: id,
+    productType: more.kind,
     availableForSale: available,
     priceRange: {
       minVariantPrice: {amount: String(price), currencyCode: 'INR'},
@@ -55,7 +66,13 @@ function work(
       references: {nodes: mediums.map((name) => ({field: {value: name}}))},
     },
   };
-  return catalogueEntry(card, {traditions, tags, createdAt, rank: rank++});
+  return catalogueEntry(card, {
+    lists: {tradition: traditions, ...lists},
+    tags,
+    createdAt,
+    rank: rank++,
+    ...more,
+  });
 }
 
 const entries = [
@@ -99,26 +116,36 @@ describe('parseCatalogueFilters', () => {
       ),
     );
     expect(filters).toEqual({
+      ...NO_FILTERS,
       tag: 'Peacock',
       available: true,
       kind: 'paintings',
-      firstCollector: false,
-      size: 'large',
-      orientation: 'square',
-      medium: 'Acrylic',
-      surface: '',
-      tradition: 'Gond',
-      colour: '',
-      framed: null,
-      readyToHang: null,
-      whereItSits: '',
-      indoorsOutdoors: '',
+      size: ['large'],
+      orientation: ['square'],
+      medium: ['Acrylic'],
+      tradition: ['Gond'],
     });
     expect(
       parseCatalogueFilters(
-        new URLSearchParams('size=enormous&orientation=round&available=yes'),
+        new URLSearchParams(
+          'size=enormous&orientation=round&available=yes&mood=hungry&w=-4&price=cheap',
+        ),
       ),
     ).toEqual(NO_FILTERS);
+  });
+
+  it('reads the links the menus make', () => {
+    const read = (query: string) =>
+      parseCatalogueFilters(new URLSearchParams(query));
+    expect(read('subject=birds-and-creatures').subject).toEqual([
+      'Birds and creatures',
+    ]);
+    expect(read('material=brass-and-metal').medium).toEqual([
+      'Brass and metal',
+    ]);
+    expect(read('mood=calm&mood=joy&mood=Calm').mood).toEqual(['Calm', 'Joy']);
+    expect(read('ready=1').framing).toEqual(['ready']);
+    expect(read('under=30000').price).toEqual(['under-15000', '15000-30000']);
   });
 });
 
@@ -152,6 +179,61 @@ describe('filterCatalogue', () => {
     expect(ids('tradition=Madhubani&size=oversized')).toEqual(['oversized']);
     expect(ids('tag=peacock')).toEqual(['small-portrait']);
   });
+
+  it('widens within a group and narrows between groups', () => {
+    expect(ids('size=small&size=medium')).toEqual([
+      'small-portrait',
+      'medium-landscape',
+    ]);
+    expect(ids('size=small&size=medium&medium=acrylic')).toEqual([
+      'small-portrait',
+    ]);
+  });
+
+  it('matches a name however the menu or the store writes it', () => {
+    // The menu says "Natural pigment" and links to natural-pigment.
+    const list = [
+      work('gond', {
+        traditions: ['Gond art'],
+        mediums: ['Natural pigment'],
+        kind: 'Painting',
+      }),
+    ];
+    for (const query of [
+      'tradition=gond',
+      'medium=natural-pigment',
+      'kind=paintings',
+    ])
+      expect(
+        filterCatalogue(
+          list,
+          parseCatalogueFilters(new URLSearchParams(query)),
+        ),
+        query,
+      ).toHaveLength(1);
+  });
+
+  it('never counts a price on request as a low price', () => {
+    const list = [work('ask', {price: 0}), work('cheap', {price: 9000})];
+    expect(
+      filterCatalogue(
+        list,
+        parseCatalogueFilters(new URLSearchParams('under=30000')),
+      ).map((e) => e.work.id),
+    ).toEqual(['cheap']);
+    expect(sortCatalogue(list, 'price-low').map((e) => e.work.id)).toEqual([
+      'cheap',
+      'ask',
+    ]);
+  });
+
+  it('keeps to the width a wall or a sofa can take', () => {
+    // 80 cm wide fits a 120 cm wall (three-quarters) but not above a 110 cm sofa (two-thirds).
+    expect(ids('across=120')).toContain('medium-landscape');
+    expect(ids('across=110&above=sofa')).not.toContain('medium-landscape');
+    // A work with no measurements cannot be promised to fit.
+    expect(ids('w=500')).not.toContain('no-size');
+  });
 });
 
 describe('catalogueFacets', () => {
@@ -161,7 +243,9 @@ describe('catalogueFacets', () => {
       parseCatalogueFilters(new URLSearchParams('tradition=Madhubani')),
     );
     expect(facets.size.map((o) => [o.value, o.count])).toEqual([
+      ['small', 0],
       ['medium', 1],
+      ['large', 0],
       ['oversized', 1],
     ]);
     // Its own facet ignores itself, so the other traditions stay choosable.
@@ -176,11 +260,13 @@ describe('catalogueFacets', () => {
 describe('sortCatalogue', () => {
   const order = (sort: Parameters<typeof sortCatalogue>[1]) =>
     sortCatalogue(entries, sort).map((e) => e.work.id);
-  it('sorts by price, by newest, and by best-selling rank', () => {
+  it('sorts by price, by newest and by size, unmeasured works last', () => {
     expect(order('price-low')[0]).toBe('large-square');
     expect(order('price-high')[0]).toBe('oversized');
     expect(order('newest')[0]).toBe('medium-landscape');
-    expect(order('featured')[0]).toBe('small-portrait');
+    expect(order('small')[0]).toBe('small-portrait');
+    expect(order('large')[0]).toBe('oversized');
+    expect(order('small').at(-1)).toBe('no-size');
   });
 });
 
@@ -209,9 +295,9 @@ describe('pills and links', () => {
   });
   it('builds short, stable addresses', () => {
     expect(catalogueHref(filters, 'price-low', 2)).toBe(
-      '/collections/all?available=1&size=small&medium=Acrylic&sort=price-low&page=2',
+      '/collections/all?available=1&size=small&medium=acrylic&sort=price-low&page=2',
     );
-    expect(catalogueHref(NO_FILTERS, 'featured')).toBe('/collections/all');
+    expect(catalogueHref(NO_FILTERS, 'newest')).toBe('/collections/all');
   });
 });
 
@@ -287,7 +373,7 @@ describe('saleStateOf', () => {
         availability: {value: 'reserved'},
         priceRange: {minVariantPrice: {amount: '100', currencyCode: 'INR'}},
       },
-      {traditions: [], tags: [], createdAt: '', rank: 0},
+      {tags: [], createdAt: '', rank: 0},
     );
     expect(reserved.available).toBe(false);
   });
@@ -304,7 +390,6 @@ describe('colour filter', () => {
         priceRange: {minVariantPrice: {amount: '100', currencyCode: 'INR'}},
       },
       {
-        traditions: [],
         tags: [],
         createdAt: '',
         rank: 0,
@@ -329,14 +414,14 @@ describe('colour filter', () => {
     expect(
       facets.colour.find((o) => o.value === 'Multicoloured')?.swatch,
     ).toBeNull();
-    expect(catalogueHref(filters, 'featured')).toBe(
+    expect(catalogueHref(filters, 'newest')).toBe(
       '/collections/all?colour=red',
     );
   });
   it('accepts the American spelling in the address', () => {
     expect(
       parseCatalogueFilters(new URLSearchParams('color=Blue')).colour,
-    ).toBe('Blue');
+    ).toEqual(['Blue']);
   });
 });
 
@@ -435,5 +520,28 @@ describe('firstCollectorArtists', () => {
       entry(null, true, false),
     ]);
     expect(artists.size).toBe(0);
+  });
+});
+
+describe('toggled', () => {
+  it('adds a choice, and takes it away again', () => {
+    expect(toggled(['Joy'], 'Calm')).toEqual(['Joy', 'Calm']);
+    expect(toggled(['Joy', 'Calm'], 'calm')).toEqual(['Joy']);
+  });
+});
+
+describe('every pill takes itself off', () => {
+  it('leaves nothing behind once each one is removed', () => {
+    let filters: CatalogueFilters = parseCatalogueFilters(
+      new URLSearchParams(
+        'available=1&first=1&tag=x&size=small&size=large&mood=joy&price=under-15000&look=lamp&w=80&h=90&across=200&above=bed',
+      ),
+    );
+    for (const pill of activeFilters(filters))
+      filters = {
+        ...filters,
+        ...activeFilters(filters).find((p) => p.label === pill.label)!.without,
+      };
+    expect(filters).toEqual(NO_FILTERS);
   });
 });

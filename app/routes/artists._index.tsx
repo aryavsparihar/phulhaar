@@ -1,8 +1,14 @@
 import {useEffect, useRef} from 'react';
-import {Form, Link, useLoaderData, useSubmit} from 'react-router';
-import {Image} from '@shopify/hydrogen';
+import {Form, Link, useLoaderData, useNavigate, useSubmit} from 'react-router';
 import type {Route} from './+types/artists._index';
-import {initialOf} from '~/lib/gallery';
+import {sized} from '~/components/ArtworkCard';
+import {ArtistThread, Face, placeOf} from '~/components/ArtistThread';
+import {Band} from '~/components/Band';
+import {Crumbs} from '~/components/Crumbs';
+import {FollowFace} from '~/components/FollowArtist';
+import {Arrow} from '~/components/Ornaments';
+import {SectionHead} from '~/components/SectionHead';
+import {storyUrl} from '~/components/StoryPieces';
 import {
   directoryGroups,
   directoryHref,
@@ -12,206 +18,319 @@ import {
   parseDirectoryQuery,
   statesInUse,
   type DirectoryQuery,
+  type DirectoryView,
 } from '~/lib/artist-directory';
+import {onTheThread} from '~/lib/artists';
+import {artistFaces} from '~/lib/artists.server';
+import {pageMeta} from '~/lib/share-meta';
+import {minutesLabel} from '~/lib/stories';
+import {journalStories} from '~/lib/stories.server';
 
-export const meta: Route.MetaFunction = () => [
-  {title: 'Artists — Phulhaar Gallery'},
-];
+export const meta: Route.MetaFunction = ({matches}) =>
+  pageMeta({
+    title: 'Artists — Phulhaar Gallery',
+    description:
+      'The artists who make the work: where they are from, the tradition they work in, and what they have in the gallery now.',
+    path: '/artists',
+    matches,
+  });
+
+const tagged = (tags: string[], tag: string) =>
+  tags.some((each) => each.trim().toLowerCase() === tag);
 
 export async function loader({context, request}: Route.LoaderArgs) {
-  // Artists are `phulhaar_artist` metaobjects, created from PJK's profile (see docs/DATA-MODEL.md).
-  // A store without the schema yet answers with nothing rather than an error.
-  const artists = await context.storefront
-    .query(ARTISTS_QUERY, {cache: context.storefront.CacheShort()})
-    .then(({metaobjects}) => metaobjects.nodes)
-    .catch(() => []);
-
-  const all = artists.map((artist) => ({
-    handle: artist.handle,
-    name: artist.displayName?.value ?? artist.handle,
-    city: artist.city?.value ?? null,
-    state:
-      artist.state?.reference && 'field' in artist.state.reference
-        ? (artist.state.reference.field?.value ?? null)
-        : null,
-    portrait:
-      artist.portrait?.reference && 'image' in artist.portrait.reference
-        ? artist.portrait.reference.image
-        : null,
-  }));
-
+  const [all, stories] = await Promise.all([
+    artistFaces(context.storefront),
+    journalStories(context.storefront),
+  ]);
   const query = parseDirectoryQuery(new URL(request.url).searchParams);
+  const thread = onTheThread(all);
+
   return {
     query,
     total: all.length,
     letters: [...lettersInUse(all)],
     states: statesInUse(all),
     groups: directoryGroups(all, query),
+    thread,
+    // The large line belongs to somebody other than the artist the thread opens on.
+    said:
+      thread
+        .slice(1)
+        .filter(({quote}) => quote)
+        .at(-1) ?? null,
+    // A story tagged Film leads; failing that, the newest one tagged Studio visit.
+    visit:
+      stories.find(({tags}) => tagged(tags, 'film')) ??
+      stories.find(({tags}) => tagged(tags, 'studio visit')) ??
+      null,
   };
 }
 
+const SORTS: Record<DirectoryView, string> = {
+  az: 'A to Z',
+  new: 'Newest to Phulhaar',
+  state: 'By state',
+};
+
 export default function Artists() {
-  const {query, total, letters, states, groups} =
+  const {query, total, letters, states, groups, thread, said, visit} =
     useLoaderData<typeof loader>();
+  const navigate = useNavigate();
   const inUse = new Set(letters);
   const shown = groups.reduce((sum, group) => sum + group.artists.length, 0);
-  const at = (change: Partial<DirectoryQuery>) =>
-    directoryHref({...query, ...change});
+  const at = (change: Partial<DirectoryQuery>) => ({
+    to: directoryHref({...query, ...change}),
+    preventScrollReset: true,
+  });
+  const filmed = visit ? tagged(visit.tags, 'film') : false;
 
   return (
-    <div className="wrap">
-      <header className="page-head">
-        <p className="eyebrow">The artists</p>
-        <h1>Artists of the gallery</h1>
-        <p className="lede">
-          Every artist here has been approved by PAT and J.K. Co. and manages
-          their own work in the Phulhaar studio.
-        </p>
-      </header>
-      <hr className="gold-rule" style={{marginBottom: '2rem'}} />
-
-      {total === 0 ? (
-        <div className="empty">
-          <h3>The first artists are being introduced</h3>
-          <p className="muted">
-            Their profiles will appear here as their work is hung.
-          </p>
-          <Link className="link-arrow" to="/for-artists">
-            Are you an artist?
-          </Link>
-        </div>
-      ) : (
-        <>
-          <div className="directory-controls">
-            <div className="segmented" role="group" aria-label="Browse by">
-              <Link
-                className={query.view === 'az' ? 'active' : ''}
-                aria-current={query.view === 'az' ? 'page' : undefined}
-                to={at({view: 'az', state: null})}
-              >
-                A–Z
-              </Link>
-              <Link
-                className={query.view === 'state' ? 'active' : ''}
-                aria-current={query.view === 'state' ? 'page' : undefined}
-                to={at({view: 'state', letter: null})}
-              >
-                By state
-              </Link>
-            </div>
-            <NameFilter query={query} />
-          </div>
-
-          {query.view === 'az' ? (
-            <nav className="alphabet" aria-label="Jump to a letter">
-              <Link
-                className={query.letter ? '' : 'active'}
-                to={at({letter: null})}
-              >
-                All
-              </Link>
-              {[...LETTERS, OTHER].map((letter) =>
-                inUse.has(letter) ? (
-                  <Link
-                    key={letter}
-                    className={query.letter === letter ? 'active' : ''}
-                    aria-current={query.letter === letter ? 'true' : undefined}
-                    to={at({letter})}
-                  >
-                    {letter}
-                  </Link>
-                ) : letter === OTHER ? null : (
-                  <span key={letter} aria-hidden="true">
-                    {letter}
-                  </span>
-                ),
-              )}
-            </nav>
+    <>
+      <Crumbs here="Artists" />
+      <Band className="" page="Artists" section="The artists">
+        <div className="wrap sec">
+          <SectionHead
+            as="h1"
+            page="Artists"
+            section="The artists"
+            eyebrow="The artists"
+            heading="The people behind the work"
+            intro="Emerging names beside established ones. Choose an artist to hear from them."
+          >
+            {total ? (
+              <a className="more" href="#all-artists">
+                All artists <Arrow />
+              </a>
+            ) : null}
+          </SectionHead>
+          {total ? (
+            <ArtistThread artists={thread} />
           ) : (
-            <div className="chips" role="list" aria-label="States">
-              <Link
-                role="listitem"
-                className={`chip${query.state ? '' : ' active'}`}
-                to={at({state: null})}
-              >
-                All states
-              </Link>
-              {states.map(({state, count}) => (
-                <Link
-                  key={state}
-                  role="listitem"
-                  className={`chip${query.state === state ? ' active' : ''}`}
-                  to={at({state})}
-                >
-                  {state} ({count})
-                </Link>
-              ))}
-            </div>
+            <p className="lede">
+              The first artists are being introduced. Their profiles will appear
+              here as their work is hung.{' '}
+              <Link to="/for-artists">Are you an artist?</Link>
+            </p>
           )}
-
-          <p className="muted" aria-live="polite">
-            {shown === total
-              ? `${total} ${total === 1 ? 'artist' : 'artists'}`
-              : `${shown} of ${total} artists`}
-          </p>
-
-          {groups.length === 0 ? (
-            <div className="empty">
-              <h3>No artist matches that</h3>
-              <Link className="link-arrow" to="/artists">
-                Show every artist
-              </Link>
-            </div>
-          ) : (
-            groups.map((group) => (
-              <section
-                key={group.key}
-                className="directory-group"
-                aria-labelledby={`group-${group.key}`}
+          {visit ? (
+            <Link className="film" to={storyUrl(visit)} prefetch="intent">
+              <span
+                className="film-pic"
+                style={
+                  visit.image
+                    ? {
+                        backgroundImage: `url("${sized(visit.image.url, 1200)}")`,
+                      }
+                    : undefined
+                }
               >
-                <h2 id={`group-${group.key}`} className="directory-heading">
-                  {group.label}
-                </h2>
-                <div className="artist-list">
-                  {group.artists.map((artist) => (
-                    <Link
-                      key={artist.handle}
-                      className="artist-card"
-                      to={`/artists/${artist.handle}`}
-                      prefetch="intent"
-                    >
-                      {artist.portrait ? (
-                        <Image
-                          className="avatar"
-                          data={artist.portrait}
-                          alt=""
-                          width={64}
-                          height={64}
-                          crop="center"
-                        />
-                      ) : (
-                        <span className="avatar" aria-hidden="true">
-                          {initialOf(artist.name)}
-                        </span>
-                      )}
-                      <span>
-                        <strong>{artist.name}</strong>
-                        <span className="muted">
-                          {[artist.city, artist.state]
-                            .filter(Boolean)
-                            .join(', ')}
-                        </span>
+                {filmed ? (
+                  <span className="film-play">
+                    <svg width="24" height="24" viewBox="0 0 24 24">
+                      <path d="M8 5.5v13l11-6.5z" fill="var(--green)" />
+                    </svg>
+                  </span>
+                ) : null}
+                {visit.minutes && !filmed ? (
+                  <span className="film-time">
+                    {minutesLabel(visit.minutes)}
+                  </span>
+                ) : null}
+              </span>
+              <span className="film-words">
+                <span className="eyebrow">Studio visits</span>
+                <span className="disp h3">
+                  {filmed
+                    ? 'Long conversations, filmed where the work is made'
+                    : 'Long conversations, held where the work is made'}
+                </span>
+                <span>{visit.title}</span>
+                <span className="more">
+                  {filmed ? 'Watch the film' : 'Read the visit'} <Arrow />
+                </span>
+              </span>
+            </Link>
+          ) : null}
+        </div>
+      </Band>
+
+      {said?.quote ? (
+        <Band className="" page="Artists" section="From an artist">
+          <figure className="wrap said">
+            <span className="ser" aria-hidden="true">
+              “
+            </span>
+            <blockquote className="ser">{said.quote}</blockquote>
+            <figcaption>
+              <b>{said.name}</b>
+              <span>{said.tradition ?? placeOf(said)}</span>
+            </figcaption>
+            <Link
+              className="more"
+              to={`/artists/${said.handle}`}
+              prefetch="intent"
+            >
+              Meet the artist <Arrow />
+            </Link>
+          </figure>
+        </Band>
+      ) : null}
+
+      {total ? (
+        <Band
+          className=""
+          page="Artists"
+          section="All artists"
+          id="all-artists"
+        >
+          <div className="wrap sec stack">
+            <SectionHead
+              page="Artists"
+              section="All artists"
+              eyebrow="All artists"
+              heading="Emerging names beside established ones"
+            >
+              <label className="sorter">
+                Sort{' '}
+                <select
+                  className="sel"
+                  value={query.view}
+                  onChange={(event) =>
+                    void navigate(
+                      directoryHref({
+                        ...query,
+                        view: event.target.value as DirectoryView,
+                        letter: null,
+                        state: null,
+                      }),
+                      {preventScrollReset: true},
+                    )
+                  }
+                >
+                  {Object.entries(SORTS).map(([view, label]) => (
+                    <option key={view} value={view}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </SectionHead>
+
+            <div className="dir-find">
+              <NameFilter query={query} />
+              {query.view === 'az' ? (
+                <nav className="letters-in" aria-label="Jump to a letter">
+                  <Link
+                    aria-current={query.letter ? undefined : 'true'}
+                    {...at({letter: null})}
+                  >
+                    All
+                  </Link>
+                  {[...LETTERS, OTHER].map((letter) =>
+                    inUse.has(letter) ? (
+                      <Link
+                        key={letter}
+                        aria-current={
+                          query.letter === letter ? 'true' : undefined
+                        }
+                        {...at({letter})}
+                      >
+                        {letter}
+                      </Link>
+                    ) : letter === OTHER ? null : (
+                      <span key={letter} aria-hidden="true">
+                        {letter}
                       </span>
+                    ),
+                  )}
+                </nav>
+              ) : query.view === 'state' ? (
+                <nav className="chips" aria-label="States">
+                  <Link
+                    className={query.state ? 'chip' : 'chip on'}
+                    {...at({state: null})}
+                  >
+                    All states
+                  </Link>
+                  {states.map(({state, count}) => (
+                    <Link
+                      key={state}
+                      className={query.state === state ? 'chip on' : 'chip'}
+                      aria-current={query.state === state ? 'true' : undefined}
+                      {...at({state})}
+                    >
+                      {state} ({count})
                     </Link>
                   ))}
-                </div>
-              </section>
-            ))
-          )}
-        </>
-      )}
-      <div style={{height: '5rem'}} />
-    </div>
+                </nav>
+              ) : null}
+            </div>
+
+            {(query.view === 'state'
+              ? groups
+              : // One grid from A to Z: a heading over every letter would leave most rows half empty.
+                groups.length
+                ? [
+                    {
+                      key: 'all',
+                      label: '',
+                      artists: groups.flatMap(({artists}) => artists),
+                    },
+                  ]
+                : []
+            ).map((group) => (
+              <div key={group.key} className="dir-group">
+                {group.label ? <h3 className="rk">{group.label}</h3> : null}
+                <ul className="faces">
+                  {group.artists.map((artist) => (
+                    <li key={artist.handle}>
+                      <FollowFace handle={artist.handle} name={artist.name}>
+                        {(ring) => (
+                          <Link
+                            className="card"
+                            to={`/artists/${artist.handle}`}
+                            prefetch="intent"
+                          >
+                            <span className="ringed">
+                              <Face artist={artist} width={300} />
+                              {ring}
+                            </span>
+                            <b>{artist.name}</b>
+                            <span className="sread-time">
+                              {placeOf(artist)}
+                            </span>
+                          </Link>
+                        )}
+                      </FollowFace>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {groups.length ? null : (
+              <p className="lede">
+                No artist matches that.{' '}
+                <Link to="/artists" preventScrollReset>
+                  Show every artist
+                </Link>
+              </p>
+            )}
+
+            <div className="dir-foot">
+              <span aria-live="polite">
+                {shown === total
+                  ? `${total} ${total === 1 ? 'artist' : 'artists'}`
+                  : `Showing ${shown} of ${total} artists`}
+              </span>
+              <Link className="more" to="/studio/sign-in">
+                Artist sign-in (PJK) <Arrow />
+              </Link>
+            </div>
+          </div>
+        </Band>
+      ) : null}
+    </>
   );
 }
 
@@ -222,9 +341,9 @@ function NameFilter({query}: {query: DirectoryQuery}) {
   useEffect(() => () => clearTimeout(timer.current), []);
   return (
     <Form method="get" role="search" className="directory-search">
-      {query.view === 'state' ? (
-        <input type="hidden" name="view" value="state" />
-      ) : null}
+      {query.view === 'az' ? null : (
+        <input type="hidden" name="view" value={query.view} />
+      )}
       {query.view === 'az' && query.letter ? (
         <input type="hidden" name="letter" value={query.letter} />
       ) : null}
@@ -236,6 +355,7 @@ function NameFilter({query}: {query: DirectoryQuery}) {
       </label>
       <input
         id="artist-name"
+        className="field"
         type="search"
         name="name"
         defaultValue={query.name}
@@ -246,31 +366,13 @@ function NameFilter({query}: {query: DirectoryQuery}) {
           clearTimeout(timer.current);
           timer.current = setTimeout(() => {
             if (form)
-              void submit(form, {replace: true, preventScrollReset: true});
+              void submit(form, {
+                replace: true,
+                preventScrollReset: true,
+              });
           }, 200);
         }}
       />
     </Form>
   );
 }
-
-const ARTISTS_QUERY = `#graphql
-  query Artists($country: CountryCode, $language: LanguageCode)
-  @inContext(country: $country, language: $language) {
-    metaobjects(type: "phulhaar_artist", first: 250) {
-      nodes {
-        handle
-        displayName: field(key: "display_name") { value }
-        city: field(key: "city") { value }
-        state: field(key: "state") {
-          reference { ... on Metaobject { field(key: "name") { value } } }
-        }
-        portrait: field(key: "portrait") {
-          reference {
-            ... on MediaImage { image { url altText width height } }
-          }
-        }
-      }
-    }
-  }
-` as const;

@@ -14,6 +14,15 @@ import {
   type Orientation,
   type SizeBand,
 } from '~/lib/artwork';
+import {
+  INDOORS_OUTDOORS,
+  KINDS,
+  MOODS,
+  OCCASIONS,
+  SEASONS,
+  SUBJECTS,
+  WHERE_IT_SITS,
+} from '~/lib/navigation';
 
 export const ARTWORK_CARD_FRAGMENT = `#graphql
   fragment ArtworkCard on Product {
@@ -23,6 +32,7 @@ export const ARTWORK_CARD_FRAGMENT = `#graphql
     vendor
     productType
     availableForSale
+    createdAt
     featuredImage {
       id
       altText
@@ -64,6 +74,7 @@ export const ARTWORK_CARD_FRAGMENT = `#graphql
       }
     }
     framed: metafield(namespace: "phulhaar", key: "framed") { value }
+    rarity: metafield(namespace: "phulhaar", key: "rarity") { value }
     readyToHang: metafield(namespace: "phulhaar", key: "ready_to_hang") { value }
     whereItSits: metafield(namespace: "phulhaar", key: "where_it_sits") { value }
     indoorsOutdoors: metafield(namespace: "phulhaar", key: "indoors_outdoors") { value }
@@ -88,6 +99,7 @@ export interface ArtworkCardData {
   vendor?: string | null;
   productType?: string | null;
   availableForSale?: boolean | null;
+  createdAt?: string | null;
   featuredImage?: {
     id?: string | null;
     altText?: string | null;
@@ -115,6 +127,9 @@ export interface ArtworkCardData {
   mediums?: NamedNodes;
   surface?: {reference?: {field?: Field} | Record<string, never> | null} | null;
   framed?: Field;
+  rarity?: Field;
+  /** Filled in from the catalogue index, not by the card's own query. */
+  tradition?: string | null;
   readyToHang?: Field;
   /** Lists, stored by Shopify as a JSON array in a single string. */
   whereItSits?: Field;
@@ -253,25 +268,27 @@ export function dimensionsOf(
   });
 }
 
+/** "Acrylic on canvas", from the medium and the surface, or whichever of them is known. */
+export function mediumOf(product: ArtworkCardData) {
+  const medium = namesOf(product.mediums).join(', ');
+  const surface =
+    product.surface?.reference && 'field' in product.surface.reference
+      ? (product.surface.reference.field?.value ?? '')
+      : '';
+  if (medium && surface) return `${medium} on ${surface.toLowerCase()}`;
+  return medium || surface || product.productType || '';
+}
+
+/** Hung in the last thirty days. */
+export function isNewlyStrung(createdAt?: string | null, now = Date.now()) {
+  const then = createdAt ? Date.parse(createdAt) : NaN;
+  return now - then < 30 * 24 * 60 * 60 * 1000;
+}
+
 /** "Acrylic on canvas, 2024" or whatever part of it is known. */
 export function captionOf(product: ArtworkCardData) {
   const medium = namesOf(product.mediums).join(', ') || product.productType;
   return [medium, product.year?.value].filter(Boolean).join(', ');
-}
-
-/** Storefront API sort keys, by the name the visitor chooses. */
-export const SORTS = {
-  featured: {label: 'Featured', sortKey: 'BEST_SELLING', reverse: false},
-  newest: {label: 'Newest', sortKey: 'CREATED_AT', reverse: true},
-  'price-low': {label: 'Price, low to high', sortKey: 'PRICE', reverse: false},
-  'price-high': {label: 'Price, high to low', sortKey: 'PRICE', reverse: true},
-} as const;
-
-export type SortName = keyof typeof SORTS;
-
-export function sortFrom(url: URL): SortName {
-  const sort = url.searchParams.get('sort');
-  return sort && sort in SORTS ? (sort as SortName) : 'featured';
 }
 
 /**
@@ -297,6 +314,8 @@ export function belongsTo(
  * The Storefront API's product search cannot filter on metafields or on a size computed from the
  * dimensions, so the gallery filters its own catalogue: every live work is read once (and cached,
  * see search-index.server.ts), then filtered, counted, sorted and paged here, exactly.
+ *
+ * Within a group, choices widen: Love or Joy. Between groups they narrow: Love, and on paper.
  * --------------------------------------------------------------------------------------------- */
 
 export const SIZE_LABELS: Record<SizeBand, string> = {
@@ -311,6 +330,41 @@ export const ORIENTATION_LABELS: Record<Orientation, string> = {
   square: 'Square',
 };
 
+/** Price bands, each from its lower bound up to but not including its upper one. */
+export const PRICE_BANDS = {
+  'under-15000': {label: 'Under ₹15,000', from: 0, to: 15000},
+  '15000-30000': {label: '₹15,000 to ₹30,000', from: 15000, to: 30000},
+  '30000-100000': {label: '₹30,000 to ₹1,00,000', from: 30000, to: 100000},
+  'over-100000': {label: '₹1,00,000 and above', from: 100000, to: Infinity},
+} as const;
+export type PriceBand = keyof typeof PRICE_BANDS;
+
+export const FRAMING_LABELS = {
+  framed: 'Framed',
+  unframed: 'Unframed',
+  ready: 'Ready to hang',
+} as const;
+export type Framing = keyof typeof FRAMING_LABELS;
+
+export const CLOSER_LABELS = {
+  old: {
+    label: 'Made the old way',
+    hint: 'Natural pigments, handmade paper, hand-ground colour or hand stitching',
+  },
+  lamp: {
+    label: 'Keeps its colour in lamp light',
+    hint: 'Its colours hold up under warm evening light, worked out with our light model',
+  },
+  version: {
+    label: 'Open to a version',
+    hint: 'The artist is happy to make a new version for you',
+  },
+} as const;
+export type Closer = keyof typeof CLOSER_LABELS;
+
+export const ABOVE_LABELS = {wall: 'Wall', sofa: 'Sofa', bed: 'Bed'} as const;
+export type Above = keyof typeof ABOVE_LABELS;
+
 /** One work with everything a filter or a sort needs, worked out once. */
 export interface CatalogueEntry {
   work: ArtworkCardData;
@@ -321,28 +375,66 @@ export interface CatalogueEntry {
   artistHandle: string | null;
   /** Whether that artist has agreed to appear in "Be their first collector". */
   artistConsented: boolean;
-  surface: string;
-  framed: boolean | null;
-  readyToHang: boolean | null;
-  whereItSits: string[];
-  indoorsOutdoors: string[];
   size: SizeBand | null;
   orientation: Orientation | null;
-  mediums: string[];
-  traditions: string[];
-  colours: Array<{name: string; swatch: string | null}>;
+  widthCm: number | null;
+  heightCm: number | null;
+  /** The longest side, for sorting by size. */
+  longestCm: number | null;
+  framed: boolean | null;
+  readyToHang: boolean | null;
+  oldWay: boolean;
+  lamp: boolean;
+  version: boolean;
+  /** Everything a work can have several of, under the name of the filter that reads it. */
+  lists: Record<ListFacet, string[]>;
+  swatches: Array<{name: string; swatch: string | null}>;
   tags: string[];
+  /** 0 when the price is on request. */
   price: number;
   createdAt: string;
-  /** Position in Shopify's best-selling order, for "Featured". */
+  /** Position in Shopify's own order, so works added at the same moment keep one order. */
   rank: number;
 }
+
+export type ListFacet =
+  | 'mood'
+  | 'occasion'
+  | 'season'
+  | 'subject'
+  | 'medium'
+  | 'surface'
+  | 'tradition'
+  | 'colour'
+  | 'whereItSits'
+  | 'indoorsOutdoors';
+
+/** Each list filter: its name in the address, and its fixed choices where it has them. */
+const LIST_FACETS: Record<
+  ListFacet,
+  {param: string; choices?: readonly string[]}
+> = {
+  mood: {param: 'mood', choices: MOODS},
+  occasion: {param: 'occasion', choices: OCCASIONS},
+  season: {param: 'season', choices: SEASONS.map((season) => season.name)},
+  subject: {param: 'subject', choices: SUBJECTS},
+  medium: {param: 'medium'},
+  surface: {param: 'surface'},
+  tradition: {param: 'tradition'},
+  colour: {param: 'colour'},
+  whereItSits: {param: 'sits', choices: WHERE_IT_SITS},
+  indoorsOutdoors: {param: 'indoors', choices: INDOORS_OUTDOORS},
+};
+const LIST_KEYS = Object.keys(LIST_FACETS) as ListFacet[];
 
 export function catalogueEntry(
   work: ArtworkCardData,
   extra: {
-    traditions: string[];
+    lists?: Partial<Record<ListFacet, string[]>>;
     colours?: Array<{name: string; swatch: string | null}>;
+    oldWay?: boolean;
+    lamp?: boolean;
+    version?: boolean;
     tags: string[];
     createdAt: string;
     rank: number;
@@ -350,9 +442,11 @@ export function catalogueEntry(
 ): CatalogueEntry {
   const heightCm = numberOf(work.heightCm);
   const widthCm = numberOf(work.widthCm);
-  const dims =
-    heightCm && widthCm && heightCm > 0 && widthCm > 0
-      ? {heightCm, widthCm, depthCm: numberOf(work.depthCm)}
+  const depthCm = numberOf(work.depthCm);
+  const dims = heightCm && widthCm ? {heightCm, widthCm, depthCm} : null;
+  const surface =
+    work.surface?.reference && 'field' in work.surface.reference
+      ? work.surface.reference.field?.value
       : null;
   return {
     work,
@@ -372,19 +466,32 @@ export function catalogueEntry(
       work.artist?.reference && 'showFirstCollector' in work.artist.reference
         ? work.artist.reference.showFirstCollector?.value === 'true'
         : false,
-    surface:
-      (work.surface?.reference && 'field' in work.surface.reference
-        ? (work.surface.reference.field?.value ?? '')
-        : '') || '',
-    framed: boolOf(work.framed),
-    readyToHang: boolOf(work.readyToHang),
-    whereItSits: listOf(work.whereItSits),
-    indoorsOutdoors: listOf(work.indoorsOutdoors),
     size: dims ? sizeBandOf(dims) : null,
     orientation: dims ? orientationOf(dims) : null,
-    mediums: namesOf(work.mediums),
-    traditions: extra.traditions,
-    colours: extra.colours ?? [],
+    widthCm: widthCm ?? null,
+    heightCm: heightCm ?? null,
+    longestCm: dims
+      ? Math.max(dims.heightCm, dims.widthCm, depthCm ?? 0)
+      : null,
+    framed: boolOf(work.framed),
+    readyToHang: boolOf(work.readyToHang),
+    oldWay: extra.oldWay ?? false,
+    lamp: extra.lamp ?? false,
+    version: extra.version ?? false,
+    lists: {
+      mood: [],
+      occasion: [],
+      season: [],
+      subject: [],
+      tradition: [],
+      medium: namesOf(work.mediums),
+      surface: surface ? [surface] : [],
+      whereItSits: listOf(work.whereItSits),
+      indoorsOutdoors: listOf(work.indoorsOutdoors),
+      ...extra.lists,
+      colour: (extra.colours ?? []).map((colour) => colour.name),
+    },
+    swatches: extra.colours ?? [],
     tags: extra.tags,
     price: Number(work.priceRange.minVariantPrice.amount) || 0,
     createdAt: extra.createdAt,
@@ -392,7 +499,7 @@ export function catalogueEntry(
   };
 }
 
-export interface CatalogueFilters {
+export interface CatalogueFilters extends Record<ListFacet, string[]> {
   tag: string;
   available: boolean;
   /**
@@ -402,48 +509,167 @@ export interface CatalogueFilters {
   kind: string;
   /** Works by artists nobody has bought from here yet, and who agreed to be shown that way. */
   firstCollector: boolean;
-  size: SizeBand | null;
-  orientation: Orientation | null;
-  medium: string;
-  surface: string;
-  tradition: string;
-  colour: string;
-  framed: boolean | null;
-  readyToHang: boolean | null;
-  /** Sculpture only: hidden, and cleared, for every other kind. */
-  whereItSits: string;
-  indoorsOutdoors: string;
+  size: SizeBand[];
+  orientation: Orientation[];
+  price: PriceBand[];
+  framing: Framing[];
+  closer: Closer[];
+  /** The largest work wanted, in centimetres. */
+  /** Only set from Find a work, which looks for a width either side of the ideal one. */
+  minWidth: number | null;
+  maxWidth: number | null;
+  maxHeight: number | null;
+  /** What it will hang above, and how wide that is, in centimetres. */
+  above: Above;
+  aboveWidth: number | null;
 }
 
+export const NO_FILTERS: CatalogueFilters = {
+  tag: '',
+  available: false,
+  kind: '',
+  firstCollector: false,
+  mood: [],
+  occasion: [],
+  season: [],
+  subject: [],
+  medium: [],
+  surface: [],
+  tradition: [],
+  colour: [],
+  whereItSits: [],
+  indoorsOutdoors: [],
+  size: [],
+  orientation: [],
+  price: [],
+  framing: [],
+  closer: [],
+  minWidth: null,
+  maxWidth: null,
+  maxHeight: null,
+  above: 'wall',
+  aboveWidth: null,
+};
+
+/** "Textile & craft" and "textile-craft" are the same kind written two ways. */
+export function kindHandle(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/&/g, ' ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * One kind, whichever way it was named: the store files a work under "Painting" and the menus link
+ * to "paintings". Compared as they stand, every painting would be missing from Paintings.
+ */
+const kindOf = (value: string) => {
+  const handle = kindHandle(value);
+  return (
+    KINDS.find(
+      (kind) => kind.slug === handle || kindHandle(kind.productType) === handle,
+    )?.slug ?? handle
+  );
+};
+
+/** How a choice is written in an address. A name with no Latin letters is kept as it is. */
+const slugOf = (value: string) => kindHandle(value) || value;
+
+/**
+ * What a choice is compared by. The menus say "Gond" where the map says "Gond art", and "Brass &
+ * metal" may be typed for "Brass and metal"; each pair is one thing.
+ */
+const keyOf = (value: string) =>
+  slugOf(value)
+    .replace(/-and-/g, '-')
+    .replace(/-(art|painting)$/, '');
+const same = (a: string, b: string) => keyOf(a) === keyOf(b);
+export {same as sameChoice};
+
 const text = (value: string | null) => value?.trim().slice(0, 60) ?? '';
-/** A tri-state from the address: "1" is yes, "0" is no, anything else is "did not ask". */
-const flag = (value: string | null) =>
-  value === '1' ? true : value === '0' ? false : null;
+
+/** "natural-pigment" from a link, written as a person would: "Natural pigment". */
+function spelled(value: string, choices?: readonly string[]): string {
+  const known = choices?.find((choice) => same(choice, value));
+  if (known) return known;
+  if (!/^[a-z0-9-]+$/.test(value)) return value;
+  const words = value.replace(/-+/g, ' ').trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+const cm = (value: string | null) => {
+  const number = Math.round(Number(value));
+  return number > 0 && number <= 2000 ? number : null;
+};
 
 /** Filters from the address bar. Anything not recognised is ignored, never an error. */
 export function parseCatalogueFilters(
   params: URLSearchParams,
 ): CatalogueFilters {
-  const size = params.get('size');
-  const orientation = params.get('orientation');
+  const several = (...names: string[]) =>
+    names
+      .flatMap((name) => params.getAll(name))
+      .map(text)
+      .filter(Boolean)
+      .slice(0, 30);
+  const known = <T extends string>(
+    name: string,
+    labels: Record<T, unknown>,
+  ): T[] => [
+    ...new Set(
+      several(name).filter((value): value is T => Object.hasOwn(labels, value)),
+    ),
+  ];
+  const list = (key: ListFacet) => {
+    const {param, choices} = LIST_FACETS[key];
+    // "material" is what the sculpture menu calls a medium; "color" is how some people type it.
+    const also =
+      key === 'medium' ? ['material'] : key === 'colour' ? ['color'] : [];
+    const out: string[] = [];
+    for (const value of several(param, ...also)) {
+      if (choices && !choices.some((choice) => same(choice, value))) continue;
+      const name = spelled(value, choices);
+      if (!out.some((other) => same(other, name))) out.push(name);
+    }
+    return out;
+  };
+
+  const price = known('price', PRICE_BANDS);
+  // "Under ₹30,000" in the menus is every band that ends by there.
+  const under = Number(params.get('under'));
+  if (under > 0)
+    for (const band of Object.keys(PRICE_BANDS) as PriceBand[])
+      if (PRICE_BANDS[band].to <= under && !price.includes(band))
+        price.push(band);
+
+  const framing = known('framing', FRAMING_LABELS);
+  const add = (value: Framing) =>
+    framing.includes(value) ? undefined : framing.push(value);
+  if (params.get('framed') === '1') add('framed');
+  if (params.get('framed') === '0') add('unframed');
+  if (params.get('ready') === '1') add('ready');
+
+  const above = params.get('above');
   return {
     tag: text(params.get('tag')),
     available: params.get('available') === '1',
     kind: text(params.get('kind')),
     firstCollector: params.get('first') === '1',
-    size: size && size in SIZE_LABELS ? (size as SizeBand) : null,
-    orientation:
-      orientation && orientation in ORIENTATION_LABELS
-        ? (orientation as Orientation)
-        : null,
-    medium: text(params.get('medium')),
-    surface: text(params.get('surface')),
-    tradition: text(params.get('tradition')),
-    colour: text(params.get('colour') ?? params.get('color')),
-    framed: flag(params.get('framed')),
-    readyToHang: flag(params.get('ready')),
-    whereItSits: text(params.get('sits')),
-    indoorsOutdoors: text(params.get('indoors')),
+    ...(Object.fromEntries(LIST_KEYS.map((key) => [key, list(key)])) as Record<
+      ListFacet,
+      string[]
+    >),
+    size: known('size', SIZE_LABELS),
+    orientation: known('orientation', ORIENTATION_LABELS),
+    price,
+    framing,
+    closer: known('look', CLOSER_LABELS),
+    minWidth: cm(params.get('wmin')),
+    maxWidth: cm(params.get('w')),
+    maxHeight: cm(params.get('h')),
+    above: above === 'sofa' || above === 'bed' ? above : 'wall',
+    aboveWidth: cm(params.get('across')),
   };
 }
 
@@ -471,121 +697,102 @@ export function firstCollectorArtists(entries: CatalogueEntry[]): Set<string> {
   return consented;
 }
 
-/** "Textile & craft" and "textile-craft" are the same kind written two ways. */
-export function kindHandle(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/&/g, ' ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+/**
+ * How much of a wall, a sofa or a bed one work may cross: three-quarters of an open wall,
+ * two-thirds of a piece of furniture. Both are common hanging guides.
+ */
+export const shareOf = (above: Above) => (above === 'wall' ? 3 / 4 : 2 / 3);
+
+export function priceBandOf(price: number): PriceBand | null {
+  // A price of 0 means "on request", which is not a cheap work.
+  if (!(price > 0)) return null;
+  return (
+    (Object.keys(PRICE_BANDS) as PriceBand[]).find(
+      (band) => price >= PRICE_BANDS[band].from && price < PRICE_BANDS[band].to,
+    ) ?? null
+  );
 }
 
-const same = (a: string, b: string) =>
-  a.localeCompare(b, 'en-IN', {sensitivity: 'base'}) === 0;
-const includes = (list: string[], value: string) =>
-  list.some((item) => same(item, value));
+const framedAs = (entry: CatalogueEntry, value: Framing) =>
+  value === 'ready'
+    ? entry.readyToHang === true
+    : entry.framed === (value === 'framed');
+const closerIs = (entry: CatalogueEntry, value: Closer) =>
+  value === 'old'
+    ? entry.oldWay
+    : value === 'lamp'
+      ? entry.lamp
+      : entry.version;
 
-type FacetKey = Exclude<keyof CatalogueFilters, never>;
+type FacetKey = keyof CatalogueFilters;
+
+const anyOf = <T>(chosen: T[], value: T | null) =>
+  !chosen.length || (value !== null && chosen.includes(value));
 
 /** Whether an entry passes every filter, optionally ignoring one (for that facet's counts). */
 function passes(
   entry: CatalogueEntry,
   filters: CatalogueFilters,
   ignore?: FacetKey,
-) {
-  if (ignore !== 'tag' && filters.tag && !includes(entry.tags, filters.tag))
-    return false;
-  if (ignore !== 'available' && filters.available && !entry.available)
-    return false;
-  // By handle, so "textile-craft" in the address matches the product type "Textile & craft".
-  if (
-    ignore !== 'kind' &&
-    filters.kind &&
-    kindHandle(entry.kind) !== kindHandle(filters.kind)
-  )
-    return false;
-  if (ignore !== 'size' && filters.size && entry.size !== filters.size)
-    return false;
-  if (
-    ignore !== 'orientation' &&
-    filters.orientation &&
-    entry.orientation !== filters.orientation
-  )
-    return false;
-  if (
-    ignore !== 'medium' &&
-    filters.medium &&
-    !includes(entry.mediums, filters.medium)
-  )
-    return false;
-  if (
-    ignore !== 'surface' &&
-    filters.surface &&
-    !same(entry.surface, filters.surface)
-  )
-    return false;
-  if (
-    ignore !== 'framed' &&
-    filters.framed !== null &&
-    entry.framed !== filters.framed
-  )
-    return false;
-  if (
-    ignore !== 'readyToHang' &&
-    filters.readyToHang !== null &&
-    entry.readyToHang !== filters.readyToHang
-  )
-    return false;
-  if (
-    ignore !== 'whereItSits' &&
-    filters.whereItSits &&
-    !includes(entry.whereItSits, filters.whereItSits)
-  )
-    return false;
-  if (
-    ignore !== 'indoorsOutdoors' &&
-    filters.indoorsOutdoors &&
-    !includes(entry.indoorsOutdoors, filters.indoorsOutdoors)
-  )
-    return false;
-  if (
-    ignore !== 'tradition' &&
-    filters.tradition &&
-    !includes(entry.traditions, filters.tradition)
-  )
-    return false;
-  if (
-    ignore !== 'colour' &&
-    filters.colour &&
-    !includes(
-      entry.colours.map((c) => c.name),
-      filters.colour,
+): boolean {
+  const checks: Partial<Record<FacetKey, () => boolean>> = {
+    tag: () => !filters.tag || entry.tags.some((tag) => same(tag, filters.tag)),
+    available: () => !filters.available || entry.available,
+    kind: () => !filters.kind || kindOf(entry.kind) === kindOf(filters.kind),
+    size: () => anyOf(filters.size, entry.size),
+    orientation: () => anyOf(filters.orientation, entry.orientation),
+    price: () => anyOf(filters.price, priceBandOf(entry.price)),
+    framing: () => filters.framing.every((value) => framedAs(entry, value)),
+    closer: () => filters.closer.every((value) => closerIs(entry, value)),
+    // A work with no measurements cannot be promised to fit.
+    minWidth: () =>
+      !filters.minWidth ||
+      (entry.widthCm !== null && entry.widthCm >= filters.minWidth),
+    maxWidth: () =>
+      !filters.maxWidth ||
+      (entry.widthCm !== null && entry.widthCm <= filters.maxWidth),
+    maxHeight: () =>
+      !filters.maxHeight ||
+      (entry.heightCm !== null && entry.heightCm <= filters.maxHeight),
+    aboveWidth: () =>
+      !filters.aboveWidth ||
+      (entry.widthCm !== null &&
+        entry.widthCm <= filters.aboveWidth * shareOf(filters.above)),
+  };
+  return (
+    (Object.keys(checks) as FacetKey[]).every(
+      (key) => key === ignore || checks[key]!(),
+    ) &&
+    LIST_KEYS.every(
+      (key) =>
+        key === ignore ||
+        !filters[key].length ||
+        filters[key].some((value) =>
+          entry.lists[key].some((item) => same(item, value)),
+        ),
     )
-  )
-    return false;
-  return true;
+  );
+}
+
+/**
+ * "Be their first collector" is the one filter that cannot be decided one work at a time: it asks
+ * whether the *artist* has ever sold here, which is a fact about the whole catalogue. So it is
+ * worked out from everything, not from what the other filters leave: an artist whose only sold
+ * work is a sculpture has still sold, even while you are looking at paintings.
+ */
+function poolFor(entries: CatalogueEntry[], filters: CatalogueFilters) {
+  if (!filters.firstCollector) return entries;
+  const first = firstCollectorArtists(entries);
+  return entries.filter(
+    (entry) => entry.artistHandle !== null && first.has(entry.artistHandle),
+  );
 }
 
 export function filterCatalogue(
   entries: CatalogueEntry[],
   filters: CatalogueFilters,
 ) {
-  /*
-   * "Be their first collector" is the one filter that cannot be decided one work at a time: it
-   * asks whether the *artist* has ever sold here, which is a fact about the whole catalogue. So
-   * the set is worked out once, from everything, and then each work is checked against it.
-   *
-   * From everything, not from what the other filters leave: an artist whose only sold work is a
-   * sculpture has still sold, even while you are looking at paintings.
-   */
-  const first = filters.firstCollector ? firstCollectorArtists(entries) : null;
-
-  return entries.filter(
-    (entry) =>
-      passes(entry, filters) &&
-      (!first ||
-        (entry.artistHandle !== null && first.has(entry.artistHandle))),
-  );
+  return poolFor(entries, filters).filter((entry) => passes(entry, filters));
 }
 
 export interface FacetOption {
@@ -598,21 +805,6 @@ export interface FacetOption {
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
-function tally(values: string[][]): FacetOption[] {
-  const counts = new Map<string, FacetOption>();
-  for (const list of values) {
-    for (const value of new Set(list.map((v) => v.trim()).filter(Boolean))) {
-      const key = value.toLowerCase();
-      const entry = counts.get(key) ?? {value, label: value, count: 0};
-      entry.count += 1;
-      counts.set(key, entry);
-    }
-  }
-  return [...counts.values()].sort(
-    (a, b) => b.count - a.count || a.label.localeCompare(b.label, 'en-IN'),
-  );
-}
-
 /**
  * Options for each facet with how many works each would show, counted with every *other* filter
  * applied: choosing "Large" still shows how many portraits there are among the large works.
@@ -621,55 +813,132 @@ export function catalogueFacets(
   entries: CatalogueEntry[],
   filters: CatalogueFilters,
 ) {
+  const pool = poolFor(entries, filters);
   const without = (key: FacetKey) =>
-    entries.filter((entry) => passes(entry, filters, key));
-  const ordered = <T extends string>(
+    pool.filter((entry) => passes(entry, filters, key));
+
+  /** A facet whose choices are fixed, in their own order, at nought where nothing matches. */
+  const fixed = <T extends string>(
+    key: FacetKey,
     labels: Record<T, string>,
-    list: CatalogueEntry[],
-    pick: (entry: CatalogueEntry) => T | null,
-  ): FacetOption[] =>
-    (Object.keys(labels) as T[])
-      .map((value) => ({
-        value,
-        label: labels[value],
-        count: list.filter((entry) => pick(entry) === value).length,
-      }))
-      .filter((option) => option.count > 0);
-  return {
-    available: without('available').filter((entry) => entry.available).length,
-    size: ordered(SIZE_LABELS, without('size'), (entry) => entry.size),
-    orientation: ordered(
-      ORIENTATION_LABELS,
-      without('orientation'),
-      (entry) => entry.orientation,
-    ),
-    medium: tally(without('medium').map((entry) => entry.mediums)),
-    tradition: tally(without('tradition').map((entry) => entry.traditions)),
-    colour: (() => {
-      const list = without('colour');
-      const swatches = new Map<string, string>();
-      for (const entry of list)
-        for (const colour of entry.colours)
-          if (colour.swatch && HEX.test(colour.swatch))
-            swatches.set(colour.name.toLowerCase(), colour.swatch);
-      return tally(list.map((entry) => entry.colours.map((c) => c.name))).map(
-        (option) => ({
-          ...option,
-          swatch: swatches.get(option.value.toLowerCase()) ?? null,
-        }),
-      );
-    })(),
+    is: (entry: CatalogueEntry, value: T) => boolean,
+  ): FacetOption[] => {
+    const list = without(key);
+    return (Object.keys(labels) as T[]).map((value) => ({
+      value,
+      label: labels[value],
+      count: list.filter((entry) => is(entry, value)).length,
+    }));
   };
+
+  const listed = (key: ListFacet): FacetOption[] => {
+    const {choices} = LIST_FACETS[key];
+    const options = new Map<string, FacetOption>();
+    const put = (value: string, count: number) => {
+      const name = value.trim();
+      if (!name) return;
+      const found = options.get(keyOf(name)) ?? {
+        value: name,
+        label: name,
+        count: 0,
+      };
+      found.count += count;
+      options.set(keyOf(name), found);
+    };
+    for (const choice of choices ?? []) put(choice, 0);
+    for (const entry of without(key)) {
+      const seen = new Set<string>();
+      for (const value of entry.lists[key]) {
+        if (seen.has(keyOf(value))) continue;
+        seen.add(keyOf(value));
+        put(value, 1);
+      }
+    }
+    // A chosen value stays listed even when nothing matches it, so it can be seen and undone.
+    for (const value of filters[key]) put(value, 0);
+    const list = [...options.values()];
+    return choices
+      ? list
+      : list.sort(
+          (a, b) =>
+            b.count - a.count || a.label.localeCompare(b.label, 'en-IN'),
+        );
+  };
+
+  const swatches = new Map<string, string>();
+  for (const entry of entries)
+    for (const {name, swatch} of entry.swatches)
+      if (swatch && HEX.test(swatch)) swatches.set(keyOf(name), swatch);
+
+  const closerNames = Object.fromEntries(
+    Object.entries(CLOSER_LABELS).map(([key, {label}]) => [key, label]),
+  ) as Record<Closer, string>;
+  const priceNames = Object.fromEntries(
+    Object.entries(PRICE_BANDS).map(([key, {label}]) => [key, label]),
+  ) as Record<PriceBand, string>;
+
+  return {
+    ...(Object.fromEntries(
+      LIST_KEYS.map((key) => [key, listed(key)]),
+    ) as Record<ListFacet, FacetOption[]>),
+    colour: listed('colour').map((option) => ({
+      ...option,
+      swatch: swatches.get(keyOf(option.value)) ?? null,
+    })),
+    available: without('available').filter((entry) => entry.available).length,
+    size: fixed('size', SIZE_LABELS, (entry, value) => entry.size === value),
+    orientation: fixed(
+      'orientation',
+      ORIENTATION_LABELS,
+      (entry, value) => entry.orientation === value,
+    ),
+    price: fixed(
+      'price',
+      priceNames,
+      (entry, value) => priceBandOf(entry.price) === value,
+    ),
+    framing: fixed('framing', FRAMING_LABELS, framedAs),
+    closer: fixed('closer', closerNames, closerIs),
+  };
+}
+export type CatalogueFacets = ReturnType<typeof catalogueFacets>;
+
+/** How the gallery can be ordered. Every work is one of a kind, so there is no "best selling". */
+export const SORTS = {
+  newest: 'Newest first',
+  'price-low': 'Price, low to high',
+  'price-high': 'Price, high to low',
+  small: 'Size, small to large',
+  large: 'Size, large to small',
+} as const;
+export type SortName = keyof typeof SORTS;
+
+export function sortFrom(url: URL): SortName {
+  const sort = url.searchParams.get('sort');
+  return sort && Object.hasOwn(SORTS, sort) ? (sort as SortName) : 'newest';
 }
 
 export function sortCatalogue(entries: CatalogueEntry[], sort: SortName) {
-  const list = [...entries];
-  if (sort === 'newest')
-    list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  else if (sort === 'price-low') list.sort((a, b) => a.price - b.price);
-  else if (sort === 'price-high') list.sort((a, b) => b.price - a.price);
-  else list.sort((a, b) => a.rank - b.rank);
-  return list;
+  const newest = (a: CatalogueEntry, b: CatalogueEntry) =>
+    b.createdAt.localeCompare(a.createdAt) || a.rank - b.rank;
+  /** By a number, with the works that have none (on request, unmeasured) always last. */
+  const by =
+    (pick: (entry: CatalogueEntry) => number | null, way: 1 | -1) =>
+    (a: CatalogueEntry, b: CatalogueEntry) => {
+      const x = pick(a) || null;
+      const y = pick(b) || null;
+      if (x === null || y === null)
+        return x === y ? newest(a, b) : x === null ? 1 : -1;
+      return (x - y) * way || newest(a, b);
+    };
+  const order = {
+    newest,
+    'price-low': by((entry) => entry.price, 1),
+    'price-high': by((entry) => entry.price, -1),
+    small: by((entry) => entry.longestCm, 1),
+    large: by((entry) => entry.longestCm, -1),
+  };
+  return [...entries].sort(order[sort]);
 }
 
 export function pageOf<T>(list: T[], requested: number, perPage: number) {
@@ -683,33 +952,77 @@ export function pageOf<T>(list: T[], requested: number, perPage: number) {
   };
 }
 
+/** The list with one choice added, or taken away if it was there. */
+export function toggled<T extends string>(list: T[], value: T): T[] {
+  const rest = list.filter((item) => !same(item, value));
+  return rest.length === list.length ? [...list, value] : rest;
+}
+
+export interface FilterPill {
+  key: keyof CatalogueFilters;
+  label: string;
+  /** What to change to take this one filter off. */
+  without: Partial<CatalogueFilters>;
+}
+
 /** The filters in force, as pills that each know how to remove themselves. */
-export function activeFilters(filters: CatalogueFilters) {
-  const pills: Array<{key: keyof CatalogueFilters; label: string}> = [];
-  if (filters.tag) pills.push({key: 'tag', label: filters.tag});
-  if (filters.available) pills.push({key: 'available', label: 'Available'});
-  if (filters.size) pills.push({key: 'size', label: SIZE_LABELS[filters.size]});
-  if (filters.orientation)
+export function activeFilters(filters: CatalogueFilters): FilterPill[] {
+  const pills: FilterPill[] = [];
+  const several = <K extends keyof CatalogueFilters>(
+    key: K,
+    labelOf: (value: string) => string,
+  ) => {
+    for (const value of filters[key] as string[])
+      pills.push({
+        key,
+        label: labelOf(value),
+        without: {[key]: toggled(filters[key] as string[], value)},
+      });
+  };
+  if (filters.tag)
+    pills.push({key: 'tag', label: filters.tag, without: {tag: ''}});
+  if (filters.available)
     pills.push({
-      key: 'orientation',
-      label: ORIENTATION_LABELS[filters.orientation],
+      key: 'available',
+      label: 'Available',
+      without: {available: false},
     });
-  if (filters.medium) pills.push({key: 'medium', label: filters.medium});
-  if (filters.surface) pills.push({key: 'surface', label: filters.surface});
-  if (filters.framed !== null)
-    pills.push({key: 'framed', label: filters.framed ? 'Framed' : 'Unframed'});
-  if (filters.readyToHang !== null)
+  if (filters.firstCollector)
     pills.push({
-      key: 'readyToHang',
-      label: filters.readyToHang ? 'Ready to hang' : 'Not ready to hang',
+      key: 'firstCollector',
+      label: 'First collector',
+      without: {firstCollector: false},
     });
-  if (filters.whereItSits)
-    pills.push({key: 'whereItSits', label: filters.whereItSits});
-  if (filters.indoorsOutdoors)
-    pills.push({key: 'indoorsOutdoors', label: filters.indoorsOutdoors});
-  if (filters.tradition)
-    pills.push({key: 'tradition', label: filters.tradition});
-  if (filters.colour) pills.push({key: 'colour', label: filters.colour});
+  several('size', (value) => SIZE_LABELS[value as SizeBand]);
+  several('orientation', (value) => ORIENTATION_LABELS[value as Orientation]);
+  several('price', (value) => PRICE_BANDS[value as PriceBand].label);
+  several('framing', (value) => FRAMING_LABELS[value as Framing]);
+  several('closer', (value) => CLOSER_LABELS[value as Closer].label);
+  for (const key of LIST_KEYS) several(key, (value) => value);
+  if (filters.minWidth)
+    pills.push({
+      key: 'minWidth',
+      label: `At least ${filters.minWidth} cm wide`,
+      without: {minWidth: null},
+    });
+  if (filters.maxWidth)
+    pills.push({
+      key: 'maxWidth',
+      label: `Up to ${filters.maxWidth} cm wide`,
+      without: {maxWidth: null},
+    });
+  if (filters.maxHeight)
+    pills.push({
+      key: 'maxHeight',
+      label: `Up to ${filters.maxHeight} cm high`,
+      without: {maxHeight: null},
+    });
+  if (filters.aboveWidth)
+    pills.push({
+      key: 'aboveWidth',
+      label: `Fits a ${filters.aboveWidth} cm ${filters.above}`,
+      without: {aboveWidth: null, above: 'wall'},
+    });
   return pills;
 }
 
@@ -720,40 +1033,28 @@ export function catalogueHref(
   page = 1,
 ) {
   const params = new URLSearchParams();
+  const each = (name: string, values: string[]) => {
+    for (const value of values) params.append(name, slugOf(value));
+  };
   if (filters.tag) params.set('tag', filters.tag);
   if (filters.available) params.set('available', '1');
-  if (filters.size) params.set('size', filters.size);
-  if (filters.orientation) params.set('orientation', filters.orientation);
   if (filters.kind) params.set('kind', filters.kind);
   if (filters.firstCollector) params.set('first', '1');
-  if (filters.medium) params.set('medium', filters.medium);
-  if (filters.surface) params.set('surface', filters.surface);
-  if (filters.framed !== null) params.set('framed', filters.framed ? '1' : '0');
-  if (filters.readyToHang !== null)
-    params.set('ready', filters.readyToHang ? '1' : '0');
-  if (filters.whereItSits) params.set('sits', filters.whereItSits);
-  if (filters.indoorsOutdoors) params.set('indoors', filters.indoorsOutdoors);
-  if (filters.tradition) params.set('tradition', filters.tradition);
-  if (filters.colour) params.set('colour', filters.colour);
-  if (sort !== 'featured') params.set('sort', sort);
+  each('size', filters.size);
+  each('orientation', filters.orientation);
+  each('price', filters.price);
+  each('framing', filters.framing);
+  each('look', filters.closer);
+  for (const key of LIST_KEYS) each(LIST_FACETS[key].param, filters[key]);
+  if (filters.minWidth) params.set('wmin', String(filters.minWidth));
+  if (filters.maxWidth) params.set('w', String(filters.maxWidth));
+  if (filters.maxHeight) params.set('h', String(filters.maxHeight));
+  if (filters.aboveWidth) {
+    params.set('across', String(filters.aboveWidth));
+    if (filters.above !== 'wall') params.set('above', filters.above);
+  }
+  if (sort !== 'newest') params.set('sort', sort);
   if (page > 1) params.set('page', String(page));
   const query = params.toString();
   return `/collections/all${query ? `?${query}` : ''}`;
 }
-
-export const NO_FILTERS: CatalogueFilters = {
-  tag: '',
-  available: false,
-  kind: '',
-  firstCollector: false,
-  surface: '',
-  framed: null,
-  readyToHang: null,
-  whereItSits: '',
-  indoorsOutdoors: '',
-  size: null,
-  orientation: null,
-  medium: '',
-  tradition: '',
-  colour: '',
-};

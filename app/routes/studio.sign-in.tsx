@@ -129,7 +129,7 @@ export default function StudioSignIn() {
           alt=""
           width="72"
         />
-        <p className="eyebrow" style={{textAlign: 'center'}}>
+        <p className="eyebrow" style={{justifyContent: 'center'}}>
           The artist studio
         </p>
         <h1 style={{textAlign: 'center', fontSize: '2rem'}}>

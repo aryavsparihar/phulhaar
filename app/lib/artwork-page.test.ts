@@ -11,8 +11,12 @@ import {
   viewsFor,
   enquiryMailto,
   jsonForScript,
+  offerMailto,
+  offerProblem,
   parseRecent,
-  roomLayout,
+  clampWall,
+  wallScene,
+  workShareOfWall,
   type ArtworkFacts,
 } from '~/lib/artwork-page';
 
@@ -138,31 +142,37 @@ describe('jsonForScript', () => {
   });
 });
 
-describe('roomLayout', () => {
-  it('hangs a work at its true size, centred on the 145 cm eye line', () => {
-    const room = roomLayout(60, 45);
-    expect(room.wall).toEqual({width: 300, height: 240});
-    expect(room.art.width).toBe(45);
-    expect(room.art.height).toBe(60);
-    const centreFromFloor =
-      room.wall.height - (room.art.y + room.art.height / 2);
-    expect(centreFromFloor).toBe(145);
-    expect(room.art.x + room.art.width / 2).toBe(150);
+describe('wallScene', () => {
+  it('hangs a work at its true size, centred at eye level', () => {
+    const {art, floor, room} = wallScene(60, 45);
+    expect(art).toMatchObject({width: 45, height: 60});
+    expect(floor - (art.y + art.height / 2)).toBe(150);
+    expect(art.x + art.width / 2).toBeCloseTo(room.width / 2);
   });
 
-  it('gives a very large work a bigger wall instead of shrinking it', () => {
-    const room = roomLayout(260, 400);
-    expect(room.wall.width).toBeGreaterThanOrEqual(400);
-    expect(room.wall.height).toBeGreaterThanOrEqual(260);
-    expect(room.art.y).toBeGreaterThanOrEqual(0);
-    expect(room.art.y + room.art.height).toBeLessThanOrEqual(room.wall.height);
+  it.each([
+    [200, 80],
+    [260, 400],
+    [20, 15],
+  ])('keeps a %i by %i cm work inside the room and off the sofa', (h, w) => {
+    const {art, sofa, room} = wallScene(h, w);
+    expect(art.y).toBeGreaterThanOrEqual(0);
+    expect(art.x).toBeGreaterThanOrEqual(0);
+    expect(art.x + art.width).toBeLessThanOrEqual(room.width);
+    expect(art.y + art.height).toBeLessThan(sofa.y);
+  });
+});
+
+describe('a work on your own wall', () => {
+  it('takes the share of the photograph its real width would', () => {
+    expect(workShareOfWall(90, 300)).toBe(30);
   });
 
-  it('keeps a tall work off the floor', () => {
-    const room = roomLayout(200, 80);
-    expect(
-      room.wall.height - (room.art.y + room.art.height),
-    ).toBeGreaterThanOrEqual(15);
+  it('never fills the photograph, and survives an empty or silly wall width', () => {
+    expect(workShareOfWall(500, 100)).toBe(90);
+    expect(clampWall(Number.NaN)).toBe(300);
+    expect(clampWall(5)).toBe(60);
+    expect(clampWall(99999)).toBe(2000);
   });
 });
 
@@ -390,7 +400,7 @@ describe('viewLabels', () => {
   it('names the views the brief names', () => {
     expect(viewLabels('Painting', blank(4))).toEqual([
       'The work',
-      'Close-up',
+      'Brushwork',
       'Signature',
       'The back',
     ]);
@@ -413,7 +423,7 @@ describe('viewLabels', () => {
     expect(labels).toEqual([
       'The whole painting',
       // Blank alt text falls back rather than becoming an empty label.
-      'Close-up',
+      'Brushwork',
       'The artist’s signature, lower right',
     ]);
   });
@@ -429,5 +439,88 @@ describe('viewLabels', () => {
     for (const count of [0, 1, 6, 12]) {
       expect(viewLabels('Painting', blank(count))).toHaveLength(count);
     }
+  });
+});
+
+describe('offerMailto', () => {
+  const offer = {
+    amount: '32000',
+    note: '',
+    name: 'A Buyer',
+    email: 'buyer@example.com',
+  };
+
+  it('puts the listed price beside the offer, so both read together in the inbox', () => {
+    const mailto = offerMailto('hello@pjk.co.in', work, offer);
+    expect(bodyOf(mailto)).toContain('Listed at: INR 45000.0');
+    expect(bodyOf(mailto)).toContain('My offer: INR 32000');
+  });
+
+  it('names the work and the artist in the subject', () => {
+    expect(subjectOf(offerMailto('hello@pjk.co.in', work, offer))).toBe(
+      'Offer: Peacock at Dawn by Sita Devi',
+    );
+  });
+
+  it('says so plainly when a work carries no listed price', () => {
+    const mailto = offerMailto(
+      'hello@pjk.co.in',
+      {...work, price: null},
+      offer,
+    );
+    expect(bodyOf(mailto)).toContain('Listed at: not listed');
+  });
+
+  it('leaves out the note and the name when they were not given', () => {
+    const mailto = offerMailto('hello@pjk.co.in', work, {
+      ...offer,
+      note: '',
+      name: '',
+    });
+    expect(bodyOf(mailto)).not.toContain('A note for the artist');
+    expect(bodyOf(mailto)).not.toContain('Name:');
+    expect(bodyOf(mailto)).toContain('Email: buyer@example.com');
+  });
+
+  it('carries the note through when there is one', () => {
+    const mailto = offerMailto('hello@pjk.co.in', work, {
+      ...offer,
+      note: 'It would hang above the stairs.',
+    });
+    expect(bodyOf(mailto)).toContain('It would hang above the stairs.');
+  });
+
+  it('always says that an offer is not a purchase', () => {
+    expect(bodyOf(offerMailto('hello@pjk.co.in', work, offer))).toContain(
+      'I understand an offer is not a purchase.',
+    );
+  });
+});
+
+describe('offerProblem', () => {
+  const good = {
+    amount: '1000',
+    note: '',
+    name: '',
+    email: 'buyer@example.com',
+  };
+
+  it('passes an offer with a number and an address to reply to', () => {
+    expect(offerProblem(good)).toBeNull();
+  });
+
+  it('accepts an amount typed with grouping, since that is how people type money', () => {
+    expect(offerProblem({...good, amount: '32,000'})).toBeNull();
+  });
+
+  it('refuses nothing, zero and words', () => {
+    expect(offerProblem({...good, amount: ''})).toMatch(/amount/i);
+    expect(offerProblem({...good, amount: '0'})).toMatch(/amount/i);
+    expect(offerProblem({...good, amount: 'a lot'})).toMatch(/amount/i);
+  });
+
+  it('refuses an address it could not reply to', () => {
+    expect(offerProblem({...good, email: ''})).toMatch(/email/i);
+    expect(offerProblem({...good, email: 'buyer'})).toMatch(/email/i);
   });
 });

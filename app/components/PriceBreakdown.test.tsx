@@ -55,11 +55,11 @@ describe('PriceBreakdown', () => {
   });
 
   it('shows no frame row when the buyer has chosen no frame', () => {
-    const none: FrameChoice = {id: 'none', name: 'No frame', price: null};
+    const none: FrameChoice = {id: 'none', name: 'Unframed', price: null};
     const text = textOf(
       render(<PriceBreakdown frame={none} gstRate={5} price={price} />),
     );
-    expect(text).not.toContain('No frame');
+    expect(text).not.toContain('Unframed');
     expect(text).toContain('Work');
   });
 });
@@ -89,18 +89,20 @@ describe('FrameChooser', () => {
     ).toBe('');
   });
 
-  it('offers "No frame" first and selected', () => {
+  it('offers "Unframed" first and selected', () => {
     const html = render(
       <FrameChooser chosen="none" frames={frames} onChoose={() => {}} />,
     );
     const text = textOf(html);
-    expect(text.indexOf('No frame')).toBeLessThan(text.indexOf('Natural teak'));
+    expect(text.indexOf('Unframed')).toBeLessThan(text.indexOf('Framed From'));
+    // The styles wait until "Framed" is chosen, as the design has it.
+    expect(text).not.toContain('Natural teak');
     expect(html).toContain('checked=""');
   });
 
   it('is a radio group with a legend, not a loose set of buttons', () => {
     const html = render(
-      <FrameChooser chosen="none" frames={frames} onChoose={() => {}} />,
+      <FrameChooser chosen="teak" frames={frames} onChoose={() => {}} />,
     );
     expect(html).toContain('<fieldset');
     expect(html).toContain('<legend');
@@ -111,10 +113,10 @@ describe('FrameChooser', () => {
   it('shows what a frame adds to the price', () => {
     const text = textOf(
       render(
-        <FrameChooser chosen="none" frames={frames} onChoose={() => {}} />,
+        <FrameChooser chosen="teak" frames={frames} onChoose={() => {}} />,
       ),
     );
-    expect(text).toContain('Teak');
+    expect(text).toContain('Natural teak');
     expect(text).toMatch(/\+/);
   });
 });

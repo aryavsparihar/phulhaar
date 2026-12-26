@@ -1,13 +1,15 @@
-import {Link, useLoaderData, useRouteLoaderData} from 'react-router';
-import {Image} from '@shopify/hydrogen';
+import {useLoaderData, useRouteLoaderData} from 'react-router';
 import type {Route} from './+types/artists.$handle';
-import {ArtworkGrid} from '~/components/ArtworkCard';
+import {ArtworkGrid, sized} from '~/components/ArtworkCard';
+import {Face, placeOf} from '~/components/ArtistThread';
+import {Crumbs} from '~/components/Crumbs';
+import {Eyebrow} from '~/components/Ornaments';
+import {openingOf} from '~/lib/artists';
 import {
   ARTWORK_CARD_FRAGMENT,
   belongsTo,
   type ArtworkCardData,
 } from '~/lib/catalogue';
-import {initialOf} from '~/lib/gallery';
 import {parseEnv} from '~/lib/env.server';
 import type {RootLoader} from '~/root';
 import {
@@ -15,18 +17,27 @@ import {
   artistJsonLd,
   jsonForScript,
 } from '~/lib/artwork-page';
+import {pageMeta, shareText} from '~/lib/share-meta';
+import {FollowArtist} from '~/components/FollowArtist';
 
-export const meta: Route.MetaFunction = ({data}) => [
-  {
-    title: data
-      ? `${data.artist.name} — Phulhaar Gallery`
-      : 'Artist — Phulhaar Gallery',
-  },
-  ...(data?.artist.biography
-    ? [{name: 'description', content: data.artist.biography.slice(0, 160)}]
-    : []),
-  ...(data ? [{tagName: 'link', rel: 'canonical', href: data.url}] : []),
-];
+export const meta: Route.MetaFunction = ({data, matches, location}) => {
+  if (!data) return [{title: 'Artist — Phulhaar Gallery'}];
+  return [
+    ...pageMeta({
+      title: `${data.artist.name} — Phulhaar Gallery`,
+      description:
+        shareText(data.artist.biography) ||
+        `${data.artist.name} on Phulhaar Gallery: original work, sent by the artist who made it.`,
+      path: location.pathname,
+      matches,
+      // The artist's own portrait, so a shared profile arrives as a face and not as a card.
+      image: data.artist.portrait?.url ?? null,
+      imageAlt: data.artist.portrait?.altText || data.artist.name,
+      type: 'article',
+    }),
+    {tagName: 'link', rel: 'canonical', href: data.url},
+  ];
+};
 
 export async function loader({context, params, request}: Route.LoaderArgs) {
   const handle = params.handle ?? '';
@@ -39,6 +50,7 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
   if (!metaobject) throw new Response(null, {status: 404});
 
   const name = metaobject.displayName?.value ?? handle;
+  const tradition = metaobject.traditions?.references?.nodes[0];
 
   // Works are linked to the artist by the `phulhaar.artist` metafield; Shopify's product search
   // cannot filter on a metaobject reference, so match on vendor (set to the artist's name when a
@@ -72,6 +84,19 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
           ? (metaobject.state.reference.field?.value ?? null)
           : null,
       verified: metaobject.verified?.value === 'true',
+      tradition:
+        tradition && 'field' in tradition
+          ? (tradition.field?.value ?? null)
+          : null,
+      exhibitions: (metaobject.exhibitions?.value ?? '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean),
+      studio: (metaobject.studio?.references?.nodes ?? []).flatMap((node) =>
+        'image' in node && node.image
+          ? [{url: node.image.url, alt: node.image.altText ?? ''}]
+          : [],
+      ),
       portrait:
         metaobject.portrait?.reference &&
         'image' in metaobject.portrait.reference
@@ -87,82 +112,107 @@ export default function Artist() {
   const root = useRouteLoaderData<RootLoader>('root');
   const email = root?.enquiryEmail ?? 'hello@pjk.co.in';
   const available = works.filter((work) => work.availableForSale).length;
+  const letter = artistEnquiryMailto(email, {name: artist.name, url});
+  const place = placeOf(artist);
+  const quote = openingOf(artist.statement);
 
   return (
-    <div className="wrap">
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <Link to="/">Home</Link>
-        <span>/</span>
-        <Link to="/artists">Artists</Link>
-      </nav>
-      <header className="page-head artist-head">
-        {artist.portrait ? (
-          <Image
-            className="avatar avatar-lg"
-            data={artist.portrait}
-            alt={artist.name}
-            width={120}
-            height={120}
-            crop="center"
-          />
-        ) : (
-          <span className="avatar avatar-lg" aria-hidden="true">
-            {initialOf(artist.name)}
+    <>
+      <Crumbs here={artist.name} trail={[{label: 'Artists', to: '/artists'}]} />
+      <section>
+        <div className="wrap sec artist-top">
+          <span className="artist-face">
+            <Face
+              artist={{
+                name: artist.name,
+                portrait: artist.portrait?.url ?? null,
+              }}
+              width={640}
+            />
           </span>
-        )}
-        <div>
-          <h1 style={{marginBottom: '0.25rem'}}>{artist.name}</h1>
-          <p className="muted" style={{margin: 0}}>
-            {[artist.city, artist.state].filter(Boolean).join(', ')}
-          </p>
-          {artist.verified ? (
-            <span className="verified">✓ Verified by PAT and J.K. Co.</span>
-          ) : null}
-          <p className="artist-counts">
-            {works.length
-              ? `${works.length} ${works.length === 1 ? 'work' : 'works'} in the gallery · ${available} available`
-              : 'No works in the gallery yet'}
-          </p>
-          <a
-            className="btn btn-quiet"
-            href={artistEnquiryMailto(email, {name: artist.name, url})}
-          >
-            Enquire about {artist.name}&rsquo;s work
-          </a>
+          <div className="artist-words">
+            <Eyebrow>{artist.tradition ?? 'The artist'}</Eyebrow>
+            <h1 className="disp h1">{artist.name}</h1>
+            <p className="sfeature-facts">
+              {place ? <span>{place}</span> : null}
+              <span>
+                {works.length
+                  ? `${works.length} ${works.length === 1 ? 'work' : 'works'} in the gallery · ${available} available`
+                  : 'No works in the gallery yet'}
+              </span>
+              {artist.verified ? (
+                <span className="artist-ok">Verified by PAT and J.K. Co.</span>
+              ) : null}
+            </p>
+            {quote ? <p className="ser artist-line">“{quote}”</p> : null}
+            <div className="actions">
+              <a className="btn" href={letter}>
+                Enquire about {artist.name}&rsquo;s work
+              </a>
+              <FollowArtist handle={artist.handle} name={artist.name} />
+            </div>
+          </div>
         </div>
-      </header>
+      </section>
 
-      {artist.statement || artist.biography ? (
-        <div className="prose" style={{marginBottom: '3rem'}}>
-          {artist.statement ? <p className="lede">{artist.statement}</p> : null}
-          {artist.biography
-            ? artist.biography
-                .split(/\n{2,}/)
-                .map((para) => <p key={para}>{para}</p>)
-            : null}
-        </div>
+      {artist.biography ||
+      artist.exhibitions.length ||
+      artist.studio.length ||
+      (artist.statement && !quote?.includes(artist.statement.trim())) ? (
+        <section>
+          <div className="wrap sec artist-about">
+            <div className="atext">
+              <Eyebrow>The studio</Eyebrow>
+              {artist.statement && !quote?.includes(artist.statement.trim()) ? (
+                <p className="lede">{artist.statement}</p>
+              ) : null}
+              {artist.biography?.split(/\n{2,}/).map((para) => (
+                <p key={para}>{para}</p>
+              ))}
+              {artist.exhibitions.length ? (
+                <>
+                  <h2>Exhibitions and awards</h2>
+                  <ul className="shows">
+                    {artist.exhibitions.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+            </div>
+            {artist.studio.length ? (
+              <div className="studio-pics">
+                {artist.studio.map((photo) => (
+                  <img
+                    key={photo.url}
+                    src={sized(photo.url, 900)}
+                    alt={photo.alt || `Where ${artist.name} works`}
+                    loading="lazy"
+                  />
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </section>
       ) : null}
 
-      <hr className="gold-rule" style={{marginBottom: '2rem'}} />
-      <h2>Works by {artist.name}</h2>
-      {works.length ? (
-        <ArtworkGrid products={works} />
-      ) : (
-        <div className="empty">
-          <h3>No works hung yet</h3>
-          <p className="muted">
-            {artist.name}&rsquo;s first works are on their way. Write to the
-            gallery to hear when they arrive, or to ask about a commission.
-          </p>
-          <a
-            className="link-arrow"
-            href={artistEnquiryMailto(email, {name: artist.name, url})}
-          >
-            Write to the gallery
-          </a>
+      <section id="works">
+        <div className="wide sec stack">
+          <h2 className="disp h2">Works by {artist.name}</h2>
+          {works.length ? (
+            <ArtworkGrid
+              products={works}
+              className={works.length > 5 ? 'mas' : 'mrow'}
+            />
+          ) : (
+            <p className="lede">
+              {artist.name}&rsquo;s first works are on their way.{' '}
+              <a href={letter}>Write to the gallery</a> to hear when they
+              arrive, or to ask about a commission.
+            </p>
+          )}
         </div>
-      )}
-      <div style={{height: '5rem'}} />
+      </section>
       <script
         type="application/ld+json"
         // Escaped for a script element by jsonForScript; the data is the store's own.
@@ -179,7 +229,7 @@ export default function Artist() {
           ),
         }}
       />
-    </div>
+    </>
   );
 }
 
@@ -202,6 +252,17 @@ const ARTIST_QUERY = `#graphql
       }
       portrait: field(key: "portrait") {
         reference { ... on MediaImage { image { url altText width height } } }
+      }
+      exhibitions: field(key: "exhibitions") { value }
+      traditions: field(key: "traditions") {
+        references(first: 1) {
+          nodes { ... on Metaobject { field(key: "name") { value } } }
+        }
+      }
+      studio: field(key: "studio_photos") {
+        references(first: 4) {
+          nodes { ... on MediaImage { image { url altText } } }
+        }
       }
     }
   }

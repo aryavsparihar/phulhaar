@@ -2,21 +2,21 @@
  * Reading what somebody typed into the gallery's own vocabulary.
  *
  * This is the "How we read it" line on Find a work (brief 4.2 and 7.3): a visitor types "something
- * calm for a dark hallway" and the page shows, plainly, what it understood — mood calm, room
- * hallway, light dark — and says **not given** for everything it did not. Showing the reading is
- * the honest part. A search that quietly guesses and returns something is impossible to argue
- * with; one that says what it heard can be corrected.
+ * calm for a dark hallway" and the page shows, plainly, what it understood — mood calm, light very
+ * little, room hallway — and says **not given** for what it did not. Showing the reading is the
+ * honest part. A search that quietly guesses and returns something is impossible to argue with;
+ * one that says what it heard can be corrected.
  *
- * The brief's own reference implementation uses a keyword reader as a stand-in for a small
- * language model (its `RuleReader`), and so does this. The important property is not cleverness
- * but **closure**: it can only ever return words from our own vocabulary, so a reading can always
- * be turned into a filter. A model that invented "wistful" would have nothing to filter on.
+ * The words come from `phulhaar_feeling_search.py` in the design pack (its `RuleReader`), which is
+ * itself a stand-in for a small language model, plus the few of ours it did not have. The
+ * important property is not cleverness but **closure**: it can only ever return words from our own
+ * vocabulary, so a reading can always be turned into a filter.
  *
  * When the real service exists this module is what it replaces, and the shape it returns is the
  * contract: same fields, same vocabulary, better reading.
  */
 
-import {MOODS, SEASONS, SUBJECTS} from '~/lib/navigation';
+import {MOODS, OCCASIONS, SEASONS, SUBJECTS} from '~/lib/navigation';
 import {SEED_TRADITIONS} from '~/lib/map';
 
 /** The nine colour names the catalogue uses (brief 3.2). */
@@ -32,285 +32,371 @@ export const COLOUR_NAMES = [
   'Chuna white',
 ] as const;
 
-/** Rooms a work might be for. Not a metafield: it steers scale and light, not a filter. */
+/** What "Warmer" leans towards. */
+export const WARM_COLOURS = [
+  'Sindoor red',
+  'Marigold',
+  'Haldi yellow',
+  'Rani pink',
+  'Terracotta',
+] as const;
+
+/** The light where it will hang. */
+export const LIGHTS = [
+  'very little',
+  'soft',
+  'bright',
+  'morning',
+  'evening',
+  'night',
+] as const;
+
+/** Rooms a work might be for. Not a metafield: it says where, and nothing is filtered by it. */
 export const ROOMS = [
-  'hallway',
   'bedroom',
   'living room',
+  'hallway',
   'dining room',
   'study',
   'office',
-  'stairwell',
-  'nursery',
+  'kitchen',
+  'prayer room',
+  'stairs',
+  "child's room",
+  'entrance',
 ] as const;
 
-export interface Reading {
-  mood: string | null;
-  season: string | null;
-  occasion: string | null;
-  light: 'bright' | 'dark' | null;
-  room: string | null;
-  palette: string[];
-  scale: 'small' | 'medium' | 'large' | null;
-  subject: string | null;
-  tradition: string | null;
+type Field =
+  | 'mood'
+  | 'light'
+  | 'room'
+  | 'palette'
+  | 'scale'
+  | 'season'
+  | 'occasion'
+  | 'subject'
+  | 'tradition'
+  | 'kind';
+
+export interface Reading extends Record<Field, string[]> {
   /** A budget in rupees, where one was given. */
   budget: number | null;
 }
 
-export const EMPTY_READING: Reading = {
-  mood: null,
-  season: null,
-  occasion: null,
-  light: null,
-  room: null,
+const emptyReading = (): Reading => ({
+  mood: [],
+  light: [],
+  room: [],
   palette: [],
-  scale: null,
-  subject: null,
-  tradition: null,
+  scale: [],
+  season: [],
+  occasion: [],
+  subject: [],
+  tradition: [],
+  kind: [],
   budget: null,
-};
+});
 
 /**
- * Words that point at one of ours.
+ * One idea a line: what it means to the catalogue, then the words that mean it.
  *
  * Hindi and Hinglish are in here on purpose: the brief's own examples include "barsaat ki shaam",
  * and a gallery of Indian art whose search only understands English is a gallery that has decided
  * who its buyers are.
  */
-const SYNONYMS: Record<string, Array<readonly string[]>> = {
-  mood: [
-    ['Love', 'love', 'romantic', 'pyaar', 'prem'],
-    ['Joy', 'joy', 'joyful', 'happy', 'cheerful', 'khushi'],
+export const LEXICON: Array<[Array<[Field, string]>, string]> = [
+  [
+    [['season', 'Varsha']],
+    'monsoon rain rainy rains barsaat barsat baarish barish sawan saawan बरसात बारिश varsha clouds',
+  ],
+  [
+    [['light', 'evening']],
+    'evening dusk sunset twilight shaam sham शाम godhuli',
+  ],
+  [[['light', 'morning']], 'morning dawn sunrise subah'],
+  [
+    [['light', 'night']],
+    'night raat रात midnight moon chand chaand चाँद moonlit',
+  ],
+  [
     [
-      'Calm',
-      'calm',
-      'quiet',
-      'peaceful',
-      'serene',
-      'still',
-      'shanti',
-      'soothing',
+      ['light', 'bright'],
+      ['palette', 'Haldi yellow'],
+      ['palette', 'Marigold'],
     ],
-    ['Wonder', 'wonder', 'magical', 'dreamlike', 'adbhut'],
-    ['Devotion', 'devotion', 'devotional', 'sacred', 'bhakti', 'temple'],
-    ['Courage', 'courage', 'bold', 'brave', 'strong', 'veera'],
-    ['Longing', 'longing', 'wistful', 'melancholy', 'viraha', 'yearning'],
-    ['Playful', 'playful', 'fun', 'whimsical', 'lively'],
+    'sunshine sun sunlit dhoop धूप',
   ],
-  subject: [
-    [
-      'Birds and creatures',
-      'bird',
-      'birds',
-      'peacock',
-      'animal',
-      'animals',
-      'elephant',
-      'mor',
-    ],
-    ['Rivers and water', 'river', 'water', 'lake', 'pond', 'sea', 'nadi'],
-    [
-      'Gods and stories',
-      'god',
-      'gods',
-      'krishna',
-      'radha',
-      'ganesha',
-      'myth',
-      'mythology',
-      'devi',
-    ],
-    ['Faces and people', 'face', 'faces', 'portrait', 'people', 'woman', 'man'],
-    ['Everyday life', 'village', 'market', 'everyday', 'daily life'],
-    [
-      'Trees and flowers',
-      'tree',
-      'trees',
-      'flower',
-      'flowers',
-      'lotus',
-      'phool',
-      'garden',
-    ],
-    ['Pure colour', 'abstract', 'colour field', 'geometric', 'pattern'],
+  [[['light', 'bright']], 'sunny bright airy'],
+  [[['light', 'very little']], 'dark dim andhera gloomy windowless shadowy'],
+  [
+    [['mood', 'Calm']],
+    'calm peace peaceful quiet serene still shaant shant shanti sukoon शांत soothing restful',
   ],
-  light: [
-    ['bright', 'sunny', 'sunlit', 'light', 'airy', 'dhoop'],
-    ['dark', 'dim', 'shadowy', 'moody', 'night', 'raat'],
+  [[['mood', 'Love']], 'love romance romantic pyaar pyar prem ishq प्यार'],
+  [
+    [['mood', 'Joy']],
+    'joy joyful happy cheerful khushi खुशी celebration celebrate',
   ],
-  season: [
-    ['Vasant', 'vasant', 'spring'],
-    ['Grishma', 'grishma', 'summer', 'garmi'],
-    ['Varsha', 'varsha', 'monsoon', 'rain', 'rains', 'barsaat', 'rainy'],
-    ['Sharad', 'sharad', 'autumn'],
-    ['Hemant', 'hemant', 'early winter'],
-    ['Shishir', 'shishir', 'winter', 'sardi'],
+  [[['mood', 'Wonder']], 'wonder magic magical dreamy dreamlike awe adbhut'],
+  [
+    [['mood', 'Devotion']],
+    'devotion devotional bhakti भक्ति prayer puja divine sacred',
   ],
-  occasion: [
-    ['A new home', 'new home', 'housewarming', 'griha pravesh'],
-    ['A wedding', 'wedding', 'shaadi', 'marriage'],
-    ['Festive gifting', 'diwali', 'festival', 'festive', 'gift'],
-    ['A new baby', 'baby', 'newborn'],
-    ['An anniversary', 'anniversary'],
-    ['A retirement', 'retirement'],
-    ['The office', 'office', 'boardroom', 'reception'],
+  [[['mood', 'Courage']], 'courage brave strength strong himmat bold veera'],
+  [
+    [['mood', 'Longing']],
+    'longing missing yaad nostalgia nostalgic viraha memory memories wistful melancholy yearning',
   ],
-  scale: [
-    ['small', 'small', 'tiny', 'little'],
-    ['medium', 'medium', 'mid-size'],
-    ['large', 'large', 'big', 'huge', 'statement', 'oversized'],
+  [[['mood', 'Playful']], 'playful fun naughty masti whimsical lively'],
+  [[['palette', 'Indigo']], 'blue neela nila नीला indigo navy teal'],
+  [
+    [['palette', 'Sindoor red']],
+    'red laal lal लाल sindoor सिंदूर vermilion crimson',
   ],
-  palette: [
-    ['Sindoor red', 'red', 'crimson', 'sindoor', 'laal'],
-    ['Marigold', 'marigold', 'saffron', 'genda'],
-    ['Haldi yellow', 'yellow', 'haldi', 'turmeric', 'gold'],
-    ['Rani pink', 'pink', 'rani', 'magenta', 'gulabi'],
-    ['Indigo', 'indigo', 'blue', 'neela', 'teal'],
-    ['Jamun purple', 'purple', 'violet', 'jamun'],
-    ['Terracotta', 'terracotta', 'ochre', 'rust', 'earth'],
-    ['Kajal black', 'black', 'kajal', 'dark brown'],
-    ['Chuna white', 'white', 'cream', 'ivory', 'chuna'],
+  [
+    [['palette', 'Haldi yellow']],
+    'yellow peela pila पीला haldi turmeric golden gold honey',
   ],
-};
+  [[['palette', 'Marigold']], 'orange marigold genda saffron kesari amber'],
+  [[['palette', 'Rani pink']], 'pink gulabi गुलाबी rani rose magenta'],
+  [[['palette', 'Jamun purple']], 'purple jamun violet baingani'],
+  [
+    [['palette', 'Terracotta']],
+    'brown earth terracotta clay mitti मिट्टी ochre rust neutral neutrals',
+  ],
+  [[['palette', 'Kajal black']], 'black kala काला kajal charcoal'],
+  [
+    [['palette', 'Chuna white']],
+    'white safed सफेद सफ़ेद chuna ivory pale cream chalk',
+  ],
+  [
+    [['subject', 'Birds and creatures']],
+    'peacock peacocks mor morni मोर bird birds parrot tota sparrow chidiya fish machli machhli horse ghoda animal animals elephant haathi hathi हाथी',
+  ],
+  [
+    [['subject', 'Trees and flowers']],
+    'tree trees ped branch branches पेड़ flower flowers phool lotus kamal blossom कमल फूल garden',
+  ],
+  [
+    [['subject', 'Rivers and water']],
+    'water river nadi lake pond talaab sea boat ripples पानी नदी',
+  ],
+  [
+    [['subject', 'Gods and stories']],
+    'krishna radha kanha shyam flute कृष्ण god gods goddess devi ganesh ganesha गणेश shiva durga temple shrine myth mythology',
+  ],
+  [
+    [['subject', 'Everyday life']],
+    'village gaon गाँव market farm harvest everyday',
+  ],
+  [
+    [['subject', 'Pure colour']],
+    'abstract minimal minimalist colourfield geometric',
+  ],
+  [[['occasion', 'A wedding']], 'wedding shaadi shadi vivah marriage शादी'],
+  [[['occasion', 'A new home']], 'housewarming newhome'],
+  [
+    [['scale', 'large']],
+    'large big huge bada badi बड़ा बड़ी statement oversized',
+  ],
+  [
+    [['scale', 'small']],
+    'small little chhota chhoti chota choti छोटा छोटी tiny compact',
+  ],
+];
 
-/** Lower case, punctuation gone, single spaces: what the matching runs against. */
-export function normalise(text: string): string {
-  return ` ${text
-    .toLowerCase()
-    .replace(/[^a-z0-9₹\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()} `;
+/** Several words together, or words that on their own would be misread. */
+const PHRASES: Array<[RegExp, Field, string]> = [
+  [
+    /\b(no|little|hardly any|not much) (natural )?light\b/,
+    'light',
+    'very little',
+  ],
+  [/\b(soft light|softly lit)\b/, 'light', 'soft'],
+  [/\b(well lit|lots of light)\b/, 'light', 'bright'],
+  [
+    /\bnew home\b|\bhouse ?warming\b|\bgriha pravesh\b/,
+    'occasion',
+    'A new home',
+  ],
+  [
+    /\b(diwali|festive|festival|gift|gifting|rakhi)\b/,
+    'occasion',
+    'Festive gifting',
+  ],
+  [/\b(new ?born|new baby|baby)\b/, 'occasion', 'A new baby'],
+  [/\banniversary\b/, 'occasion', 'An anniversary'],
+  [/\bretir(ing|ement|ed)\b/, 'occasion', 'A retirement'],
+  [/\b(office|workplace|reception|boardroom)\b/, 'occasion', 'The office'],
+  [/\b(spring|basant|vasant)\b/, 'season', 'Vasant'],
+  [/\b(summer|garmi|grishma)\b/, 'season', 'Grishma'],
+  [/\b(autumn|sharad)\b/, 'season', 'Sharad'],
+  // Our winter is two seasons: Hemant comes first, then Shishir.
+  [/\b(hemant|winter|sardi|sardiyon)\b/, 'season', 'Hemant'],
+  [/\b(shishir|winter|sardi|sardiyon)\b/, 'season', 'Shishir'],
+  [
+    /\b(faces?|portraits?|people|woman|women|man|men|couple|family)\b/,
+    'subject',
+    'Faces and people',
+  ],
+  [/\bdaily life\b/, 'subject', 'Everyday life'],
+  [/\bbedroom\b/, 'room', 'bedroom'],
+  [/\b(living room|drawing room|lounge|baithak)\b/, 'room', 'living room'],
+  [/\b(hall ?way|passage|corridor)\b/, 'room', 'hallway'],
+  [/\b(entrance|foyer|entryway)\b/, 'room', 'entrance'],
+  [/\bdining\b/, 'room', 'dining room'],
+  [/\bstudy\b/, 'room', 'study'],
+  [/\boffice\b/, 'room', 'office'],
+  [/\bkitchen\b/, 'room', 'kitchen'],
+  [/\b(puja room|prayer room|mandir)\b/, 'room', 'prayer room'],
+  [/\b(stairs|staircase|stairwell)\b/, 'room', 'stairs'],
+  [
+    /\b(nursery|kids'? room|children'?s room|child'?s room)\b/,
+    'room',
+    "child's room",
+  ],
+  [/\bmedium\b/, 'scale', 'medium'],
+  [/\b(paintings?|canvas)\b/, 'kind', 'Paintings'],
+  [/\b(drawings?|sketch(es)?)\b/, 'kind', 'Drawings'],
+  [/\b(sculptures?|statue|murti|idol|figurine)\b/, 'kind', 'Sculpture'],
+  [
+    /\b(textiles?|embroidery|embroidered|fabric|quilt|craft)\b/,
+    'kind',
+    'Textile & craft',
+  ],
+  [/\b(contemporary|modern)\b/, 'tradition', 'Contemporary'],
+];
+
+/** The other names a tradition goes by. Each is also known by its own first word. */
+const TRADITION_WORDS: Array<[string, string]> = [
+  ...SEED_TRADITIONS.map(({name}): [string, string] => [
+    name.toLowerCase().split(' ')[0],
+    name,
+  ]),
+  ['khovar', 'Sohrai and Khovar'],
+  ['thanjavur', 'Tanjore painting'],
+  ['mithila', 'Madhubani'],
+  ['pahari', 'Kangra painting'],
+];
+
+const MEANING = new Map<string, Array<[Field, string]>>();
+for (const [means, words] of LEXICON) {
+  for (const word of words.split(' ')) {
+    const key = word.normalize('NFKC');
+    MEANING.set(key, [...(MEANING.get(key) ?? []), ...means]);
+  }
 }
 
-/** Whether the text contains a word, as a whole word rather than inside another one. */
-function mentions(haystack: string, word: string): boolean {
-  return haystack.includes(` ${word} `);
-}
+const NUMBER = String.raw`(\d[\d,]*(?:\.\d+)?)`;
+const UNIT = String.raw`\s*(k|thousand|hazaar|hazar|lakhs?|lacs?|l)?\b`;
+const CURRENCY = String.raw`(₹|rs\.?|inr)?\s*`;
+const BUDGETS = [
+  new RegExp(
+    String.raw`\b(?:under|below|less than|within|up ?to|max(?:imum)?|budget(?: of| is)?|not more than|around|about)\s*` +
+      CURRENCY +
+      NUMBER +
+      UNIT,
+    'gi',
+  ),
+  new RegExp(
+    CURRENCY +
+      NUMBER +
+      UNIT +
+      String.raw`\s*(?:tak|se kam|or less|and below|max)\b`,
+    'gi',
+  ),
+];
 
-function firstMatch(haystack: string, group: string): string | null {
-  for (const [canonical, ...words] of SYNONYMS[group]) {
-    if ([canonical, ...words].some((word) => mentions(haystack, word))) {
-      return canonical;
+/**
+ * A budget, the many ways people write one: "under 30000", "₹30,000 tak", "max 30k", "2 lakh se
+ * kam". Only an upper bound, because nobody searching for art has a minimum, and only where the
+ * words say it is one: "a 60 x 90 painting" has a number in it and no price.
+ */
+export function readBudget(text: string): number | null {
+  for (const pattern of BUDGETS) {
+    for (const match of text.matchAll(pattern)) {
+      const [whole, currency, digits, unit = ''] = match;
+      const after = text.slice(match.index + whole.length);
+      if (/^\s*(cm|mm|in|inch|inches|ft|feet|m)\b/i.test(after)) continue;
+      const times = /^(k|t|h)/i.test(unit) ? 1_000 : unit ? 100_000 : 1;
+      const value = Number.parseFloat(digits.replace(/,/g, '')) * times;
+      // A bare number under a thousand is a size, not a price.
+      if (currency || unit || value >= 1_000) return Math.round(value);
     }
   }
   return null;
 }
 
-/**
- * A budget, written the many ways people write one: "under 30000", "₹30,000", "30k", "under 50 k".
- * Only an upper bound: nobody searching for art has a minimum.
- */
-export function readBudget(text: string): number | null {
-  const cleaned = text.toLowerCase().replace(/[,₹]/g, '');
-  const match = cleaned.match(/(\d+(?:\.\d+)?)\s*(k|thousand|lakh|l\b)?/);
-  if (!match) return null;
-
-  const value = Number.parseFloat(match[1]);
-  if (!Number.isFinite(value) || value <= 0) return null;
-
-  const unit = match[2];
-  const amount =
-    unit === 'k' || unit === 'thousand'
-      ? value * 1_000
-      : unit === 'lakh' || unit === 'l'
-        ? value * 100_000
-        : value;
-
-  // A bare number under a hundred is a size or a year, not a price.
-  return amount >= 1000 ? Math.round(amount) : null;
-}
-
 export function readRequest(text: string): Reading {
-  const haystack = normalise(text);
-  if (haystack.trim().length === 0) return {...EMPTY_READING};
-
-  const palette = SYNONYMS.palette
-    .filter(([, ...words]) => words.some((word) => mentions(haystack, word)))
-    .map(([canonical]) => canonical);
-
-  const tradition =
-    SEED_TRADITIONS.find((entry) =>
-      mentions(haystack, entry.name.toLowerCase().split(' ')[0]),
-    )?.name ?? null;
-
-  return {
-    mood: firstMatch(haystack, 'mood'),
-    season: firstMatch(haystack, 'season'),
-    occasion: firstMatch(haystack, 'occasion'),
-    light: firstMatch(haystack, 'light') as Reading['light'],
-    room: ROOMS.find((room) => haystack.includes(` ${room} `)) ?? null,
-    palette,
-    scale: firstMatch(haystack, 'scale') as Reading['scale'],
-    subject: firstMatch(haystack, 'subject'),
-    tradition,
-    budget: /under|below|upto|up to|less than|budget|₹/.test(text.toLowerCase())
-      ? readBudget(text)
-      : null,
+  const said = text.normalize('NFKC').toLowerCase();
+  const reading = emptyReading();
+  const add = (field: Field, value: string) => {
+    if (!reading[field].includes(value)) reading[field].push(value);
   };
+
+  for (const [pattern, field, value] of PHRASES)
+    if (pattern.test(said)) add(field, value);
+  // Letters with their marks, so a word in Devanagari stays whole.
+  const words: string[] = said.match(/[\p{L}\p{M}\p{N}_]+/gu) ?? [];
+  for (const word of words)
+    for (const [field, value] of MEANING.get(word) ?? []) add(field, value);
+  for (const [word, tradition] of TRADITION_WORDS)
+    if (words.includes(word)) add('tradition', tradition);
+
+  reading.budget = readBudget(text);
+  return reading;
 }
 
-/**
- * The reading as the page shows it: a label and either what was read or "not given".
- *
- * Every field is listed, including the ones that were not read, because the blanks are the useful
- * part. "Room: not given" tells the visitor they can say where it is going.
- */
+/** Always shown, read or not, because the blanks say what else a visitor could tell us. */
+const PROMPTED: Array<[string, Field]> = [
+  ['Mood', 'mood'],
+  ['Light', 'light'],
+  ['Room', 'room'],
+  ['Palette', 'palette'],
+  ['Scale', 'scale'],
+];
+const WHEN_GIVEN: Array<[string, Field]> = [
+  ['Season', 'season'],
+  ['Occasion', 'occasion'],
+  ['Subject', 'subject'],
+  ['Tradition', 'tradition'],
+  ['Kind', 'kind'],
+];
+
+/** The reading as the page shows it: a label, and either what was read or "not given". */
 export function readingChips(
   reading: Reading,
 ): Array<{label: string; value: string; given: boolean}> {
-  const rows: Array<[string, string | null]> = [
-    ['Mood', reading.mood],
-    ['Colour', reading.palette[0] ?? null],
-    ['Palette', reading.palette.length > 1 ? reading.palette.join(', ') : null],
-    ['Subject', reading.subject],
-    ['Tradition', reading.tradition],
-    ['Season', reading.season],
-    ['Occasion', reading.occasion],
-    ['Light', reading.light],
-    ['Room', reading.room],
-    ['Scale', reading.scale],
-    [
-      'Budget',
-      reading.budget
-        ? `under ₹${reading.budget.toLocaleString('en-IN')}`
-        : null,
-    ],
+  const chip = ([label, field]: [string, Field]) => ({
+    label,
+    value: reading[field].join(', ') || 'not given',
+    given: reading[field].length > 0,
+  });
+  return [
+    ...PROMPTED.map(chip),
+    ...WHEN_GIVEN.map(chip).filter(({given}) => given),
+    ...(reading.budget
+      ? [
+          {
+            label: 'Budget',
+            value: `under ₹${reading.budget.toLocaleString('en-IN')}`,
+            given: true,
+          },
+        ]
+      : []),
   ];
-
-  return (
-    rows
-      // A reading with nothing in it would be eleven "not given" chips, which says nothing.
-      .filter(([label, value]) => value !== null || PROMPTED.includes(label))
-      .map(([label, value]) => ({
-        label,
-        value: value ?? 'not given',
-        given: value !== null,
-      }))
-  );
-}
-
-/** The five always shown, read or not, because they are the ones worth prompting for. */
-const PROMPTED = ['Colour', 'Subject', 'Palette', 'Room', 'Scale'];
-
-/** The filters a reading can be turned into, for narrowing the catalogue. */
-export function filtersFromReading(reading: Reading): Record<string, string> {
-  const params: Record<string, string> = {};
-  if (reading.mood) params.mood = reading.mood.toLowerCase();
-  if (reading.palette[0]) params.colour = reading.palette[0];
-  if (reading.tradition) {
-    params.tradition = reading.tradition.toLowerCase().replace(/\s+/g, '-');
-  }
-  if (reading.scale) params.size = reading.scale;
-  if (reading.budget) params.under = String(reading.budget);
-  return params;
 }
 
 /** Everything the reader knows, so the page can say so rather than implying it knows more. */
-export const VOCABULARY = {
-  moods: MOODS,
-  subjects: SUBJECTS,
-  seasons: SEASONS.map((season) => season.name),
-  colours: COLOUR_NAMES,
-  rooms: ROOMS,
+export const VOCABULARY: Record<Field, readonly string[]> = {
+  mood: MOODS,
+  light: LIGHTS,
+  room: ROOMS,
+  palette: COLOUR_NAMES,
+  scale: ['small', 'medium', 'large'],
+  season: SEASONS.map((season) => season.name),
+  occasion: OCCASIONS,
+  subject: SUBJECTS,
+  tradition: [...SEED_TRADITIONS.map(({name}) => name), 'Contemporary'],
+  kind: ['Paintings', 'Drawings', 'Sculpture', 'Textile & craft'],
 };

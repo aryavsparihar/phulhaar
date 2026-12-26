@@ -115,6 +115,16 @@ describe('search', () => {
     expect(hit.snippet).toContain('indigo');
   });
 
+  it('falls back to what a word means when no work says the word itself', () => {
+    // No work says "barsaat"; one is tagged with the season it means.
+    const seasons = buildIndex([
+      {id: 'wet', kind: 'artwork', fields: {title: 'Clouds', facets: 'Varsha'}},
+      {id: 'dry', kind: 'artwork', fields: {title: 'Dust', facets: 'Grishma'}},
+    ]);
+    expect(search(seasons, 'barsaat').map((hit) => hit.id)).toEqual(['wet']);
+    expect(search(seasons, 'बारिश').map((hit) => hit.id)).toEqual(['wet']);
+  });
+
   it('returns nothing for nothing', () => {
     expect(search(index, '   ')).toEqual([]);
     expect(search(index, 'zzzzqqqq')).toEqual([]);

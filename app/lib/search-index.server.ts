@@ -10,9 +10,12 @@ import {
   ARTWORK_CARD_FRAGMENT,
   artistOf,
   catalogueEntry,
+  listOf,
+  namesOf,
   type ArtworkCardData,
   type CatalogueEntry,
 } from '~/lib/catalogue';
+import {rankByFeeling, type Refine} from '~/lib/feeling-search';
 import {
   buildIndex,
   search,
@@ -26,7 +29,6 @@ const SEARCH_PRODUCTS_QUERY = `#graphql
     products(first: 250, after: $after, sortKey: BEST_SELLING) {
       nodes {
         ...ArtworkCard
-        createdAt
         description
         tags
         traditions: metafield(namespace: "phulhaar", key: "traditions") { references(first: 10) { nodes { ... on Metaobject { field(key: "name") { value } } } } }
@@ -36,6 +38,12 @@ const SEARCH_PRODUCTS_QUERY = `#graphql
         surface: metafield(namespace: "phulhaar", key: "surface") { reference { ... on Metaobject { field(key: "name") { value } } } }
         category: metafield(namespace: "phulhaar", key: "category") { reference { ... on Metaobject { field(key: "name") { value } } } }
         note: metafield(namespace: "phulhaar", key: "artist_note") { value }
+        moods: metafield(namespace: "phulhaar", key: "moods") { value }
+        occasions: metafield(namespace: "phulhaar", key: "occasions") { value }
+        seasons: metafield(namespace: "phulhaar", key: "seasons") { value }
+        oldWay: metafield(namespace: "phulhaar", key: "made_old_way") { value }
+        lamp: metafield(namespace: "phulhaar", key: "keeps_colour_lamp") { value }
+        version: metafield(namespace: "phulhaar", key: "open_to_version") { value }
         city: metafield(namespace: "phulhaar", key: "ships_from_city") { value }
       }
       pageInfo { hasNextPage endCursor }
@@ -107,14 +115,21 @@ async function buildCorpus(storefront: Storefront): Promise<Corpus> {
     for (const node of products.nodes) {
       const card = node as unknown as ArtworkCardData;
       if (!isArtwork(card)) continue;
+      // A card says which tradition a work is in, but only the catalogue asks for them all.
+      card.tradition = namesOf(node.traditions)[0] ?? null;
       works.set(node.id, card);
       entries.push(
         catalogueEntry(card, {
-          traditions: (node.traditions?.references?.nodes ?? [])
-            .map(
-              (n: {field?: {value?: string | null} | null}) => n.field?.value,
-            )
-            .filter((v): v is string => !!v),
+          lists: {
+            tradition: namesOf(node.traditions),
+            subject: namesOf(node.subjects),
+            mood: listOf(node.moods),
+            occasion: listOf(node.occasions),
+            season: listOf(node.seasons),
+          },
+          oldWay: node.oldWay?.value === 'true',
+          lamp: node.lamp?.value === 'true',
+          version: node.version?.value === 'true',
           tags: node.tags,
           colours: (node.colours?.references?.nodes ?? [])
             .map(
@@ -150,6 +165,9 @@ async function buildCorpus(storefront: Storefront): Promise<Corpus> {
             names(node.colours),
             one(node.surface),
             one(node.category),
+            ...listOf(node.moods),
+            ...listOf(node.occasions),
+            ...listOf(node.seasons),
           ]
             .filter(Boolean)
             .join(', '),
@@ -223,25 +241,15 @@ export async function searchGallery(
   };
 }
 
-/** The tags in use across the catalogue, most used first: the catalogue's quick filters. */
-export async function popularTags(storefront: Storefront, limit = 14) {
-  const {index} = await corpus(storefront);
-  const counts = new Map<string, {label: string; count: number}>();
-  for (const doc of index.docs) {
-    for (const tag of (doc.fields.tags ?? '')
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean)) {
-      const key = tag.toLowerCase();
-      const entry = counts.get(key) ?? {label: tag, count: 0};
-      entry.count += 1;
-      counts.set(key, entry);
-    }
-  }
-  return [...counts.values()]
-    .sort((a, b) => b.count - a.count)
-    .slice(0, limit)
-    .map((t) => t.label);
+/** The works closest to how somebody said it should feel, for "Describe it" on Find a work. */
+export async function searchByFeeling(
+  storefront: Storefront,
+  query: string,
+  refine: Refine[],
+) {
+  const {index, entries} = await corpus(storefront);
+  const hits = search(index, query, index.docs.length);
+  return rankByFeeling(query, entries, hits, refine);
 }
 
 /** Every live work with its facets, for the gallery's own filtering on /collections/all. */

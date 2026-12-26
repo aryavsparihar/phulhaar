@@ -1,25 +1,26 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {
   Form,
   Link,
   useActionData,
   useLoaderData,
   useNavigation,
-  useRouteLoaderData,
 } from 'react-router';
 import type {Route} from './+types/help';
-import type {RootLoader} from '~/root';
+import {Crumbs} from '~/components/Crumbs';
+import {TiedKnot} from '~/components/FollowArtist';
+import {Eyebrow} from '~/components/Ornaments';
 import {parseEnv} from '~/lib/env.server';
 import {
   checkHelpRequest,
   firstNameOf,
   newTicketNumber,
   normaliseTicketNumber,
-  routeFor,
   type HelpRequestInput,
   type HelpRequestProblem,
 } from '~/lib/help-ticket';
 import {helpQuickLinks} from '~/lib/lists.server';
+import {helpMailto} from '~/lib/request-mail';
 
 export const meta: Route.MetaFunction = () => [
   {title: 'Help centre — Phulhaar Gallery'},
@@ -33,14 +34,13 @@ export const meta: Route.MetaFunction = () => [
 /**
  * The Help centre (brief ticket #18, section 8), built after PJK's own at pjk.co.in/help.
  *
- * The form posts and re-renders rather than talking to an API from the browser. That is not
- * nostalgia: this is the page somebody reaches when something has already gone wrong, so it has
- * to work when a script has failed to load, on a slow connection, and with the keyboard alone.
+ * The form posts and re-renders rather than talking to an API from the browser. This is the page
+ * somebody reaches when something has already gone wrong, so it has to work when a script has
+ * failed to load, on a slow connection, and with the keyboard alone.
  *
- * What is deliberately not finished here is delivery. The ticket store and the two mailboxes live
- * in the PJK back end (brief 8.3), which has not been built, so `deliver` is the one seam: it
- * records what would be sent and where, and returns the ticket. Everything the visitor sees — the
- * number, the four places it has to match, the validation, the confirmation — is real.
+ * The ticket store and its mailboxes live in the PJK back end (brief 8.3), which is not built yet.
+ * Until it is, the visitor sends the request from their own email, already addressed and filled
+ * in, and the page says so rather than claiming to have sent anything.
  */
 
 interface ActionResult {
@@ -48,16 +48,14 @@ interface ActionResult {
   problems: HelpRequestProblem[];
   ticket?: string;
   firstName?: string;
-  email?: string;
+  /** The request as a letter, for the visitor to send from their own email. */
+  mailto?: string;
   joined?: boolean;
   values?: Partial<HelpRequestInput>;
 }
 
-export async function loader({context, request}: Route.LoaderArgs) {
-  const origin = (
-    parseEnv(context.env).PHULHAAR_SITE_URL ?? new URL(request.url).origin
-  ).replace(/\/$/, '');
-  return {origin, links: await helpQuickLinks(context.storefront)};
+export async function loader({context}: Route.LoaderArgs) {
+  return {links: await helpQuickLinks(context.storefront)};
 }
 
 export async function action({
@@ -98,310 +96,362 @@ export async function action({
   const galleryEmail =
     parseEnv(context.env).PHULHAAR_ENQUIRY_EMAIL ?? 'hello@pjk.co.in';
 
-  await deliver(input, ticket, routeFor(input.about, galleryEmail));
-
   return {
     ok: true,
     problems: [],
     ticket,
     joined,
     firstName: firstNameOf(input.name),
-    email: input.email,
+    mailto: helpMailto(galleryEmail, ticket, input),
   };
 }
 
-/**
- * Where a request goes once PJK's Help Center store exists.
- *
- * Logged rather than sent, on purpose and visibly: a form that silently drops what somebody wrote
- * after telling them it was received would be worse than one that does not exist. The ticket
- * number is already correct and already matches on screen, so wiring the mailbox in later changes
- * this function and nothing else.
- */
-async function deliver(
-  input: HelpRequestInput,
-  ticket: string,
-  route: {to: string; bcc?: string},
-): Promise<void> {
-  console.warn(
-    `[help] ticket ${ticket} (${input.about}) from ${input.email} → ${route.to}` +
-      (route.bcc ? ` bcc ${route.bcc}` : '') +
-      ' — not sent: the PJK Help Center store is not built yet (brief 8.3)',
-  );
-}
+/** One small picture per quick link, in the design's order; any the gallery adds reuse the first. */
+const QUICK_ICONS = [
+  'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9',
+  'M3 6h11v10H3zM14 9h4l3 3.5V16h-7M7 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM17 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  'M12 3l7 3v5.5c0 4.6-3 7.8-7 9.5-4-1.7-7-4.9-7-9.5V6l7-3zM9 12l2 2 4-4.5',
+  'M4 20V9l8-5 8 5v11M9 20v-7h6v7',
+];
+
+const WHAT_NEXT = [
+  {
+    title: 'A ticket number, straight away',
+    line: 'It appears here as soon as you finish the form, and it goes in the subject of your email to us.',
+  },
+  {
+    title: 'It reaches the right person',
+    line: 'Orders and buying go to the gallery. Anything not working on the site goes to the people who build it as well.',
+  },
+  {
+    title: 'One request, one thread',
+    line: 'Reply to our email, or tick “I already have a ticket” here, and your message joins the same request.',
+  },
+];
 
 export default function HelpCentre() {
   const result = useActionData<typeof action>();
   const {links} = useLoaderData<typeof loader>();
+
+  return (
+    <>
+      <Crumbs here="Help centre" />
+      <section>
+        <div className="wrap help-top">
+          <div className="help-head">
+            <Eyebrow>Help centre</Eyebrow>
+            <h1 className="disp">How can we help?</h1>
+            <p className="lede">
+              Questions about a work, an order or something on the site. Raise a
+              request and we write back by email, with a ticket number so
+              nothing gets lost along the way.
+            </p>
+          </div>
+          <div className="hcquick">
+            {links.map((link, index) => (
+              <Link key={link.to} to={link.to} className="hcq">
+                <span className="hcqi">
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d={QUICK_ICONS[index] ?? QUICK_ICONS[0]} />
+                  </svg>
+                </span>
+                <b>{link.title}</b>
+                <span>{link.line}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="lined" id="raise">
+        <div className="wrap help-body">
+          <div className="help-main">
+            {result?.ok ? <Ready result={result} /> : <RequestForm />}
+          </div>
+          <aside className="help-aside" aria-label="What happens next">
+            <span className="rk">What happens next</span>
+            {WHAT_NEXT.map((item) => (
+              <div key={item.title} className="acpanel">
+                <span className="disp">{item.title}</span>
+                <span className="acpanel-line">{item.line}</span>
+              </div>
+            ))}
+            <p className="acnote">
+              Want a work made for you, or have a price in mind?{' '}
+              <Link className="hclink" to="/commissions">
+                Ask for a commission
+              </Link>
+              , or use “Make an offer” on any work page.
+            </p>
+          </aside>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function RequestForm() {
+  const result = useActionData<typeof action>();
   const navigation = useNavigation();
-  const sending = navigation.state === 'submitting';
-  const root = useRouteLoaderData<RootLoader>('root');
-  const email = root?.enquiryEmail ?? 'hello@pjk.co.in';
+  const values = result?.values;
+  const [about, setAbout] = useState(values?.about ?? 'order');
+  const [hasTicket, setHasTicket] = useState(values?.hasTicket ?? false);
 
-  const [about, setAbout] = useState<'order' | 'technical'>('order');
-  const [hasTicket, setHasTicket] = useState(false);
-  const alertRef = useRef<HTMLDivElement>(null);
-
-  // Focus moves to the first field that needs attention, which is what the brief asks for and
-  // what makes the message useful to somebody using a screen reader.
+  // Focus moves to the first field that needs attention, which is what makes the message useful
+  // to somebody using a screen reader.
   useEffect(() => {
     const first = result?.problems?.[0];
     if (!first) return;
     document.querySelector<HTMLElement>(`[name="${first.field}"]`)?.focus();
   }, [result]);
 
-  if (result?.ok) {
-    return <Sent result={result} />;
-  }
-
-  const problemFor = (field: keyof HelpRequestInput) =>
-    result?.problems?.find((problem) => problem.field === field)?.message;
+  /** What every field shares: its name, what was typed last time, and whether it needs a look. */
+  const field = (name: keyof HelpRequestInput) => {
+    const problem = result?.problems?.find((entry) => entry.field === name);
+    return {
+      id: name,
+      name,
+      className: 'field',
+      defaultValue: String(values?.[name] ?? ''),
+      'aria-invalid': problem ? true : undefined,
+      'aria-describedby': problem ? 'help-problems' : undefined,
+    };
+  };
 
   return (
-    <div className="wrap">
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <Link to="/">Home</Link>
-        <span aria-hidden="true">›</span>
-        <span aria-current="page">Help centre</span>
-      </nav>
+    <Form
+      method="post"
+      action="/help#raise"
+      className="help-form hcform acbox"
+      aria-labelledby="raise-title"
+      noValidate
+    >
+      <div className="hcfields">
+        <div className="help-form-head">
+          <span className="rk">Raise a request</span>
+          <h2 id="raise-title" className="disp">
+            Tell us what it is about
+          </h2>
+          <p className="acnote">
+            and we will take it from there. Fields marked * are needed.
+          </p>
+        </div>
 
-      <header className="section help-head">
-        <p className="eyebrow">Help centre</p>
-        <h1>How can we help?</h1>
-        <p className="lede">
-          Questions about a work, an order or something on the site. Raise a
-          request and we write back by email, with a ticket number so nothing
-          gets lost along the way.
-        </p>
-      </header>
-
-      <ul className="help-quick">
-        {links.map((link) => (
-          <li key={link.to}>
-            <Link to={link.to}>
-              <strong>{link.title}</strong>
-              <span>{link.line}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-
-      <div className="help-body">
-        <Form method="post" className="help-form" noValidate>
-          <h2>Raise a request</h2>
-
-          {result?.problems?.length ? (
-            <div className="help-alert" role="alert" ref={alertRef}>
-              <p>Please check the following:</p>
-              <ul>
-                {result.problems.map((problem) => (
-                  <li key={problem.field}>{problem.message}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          <p className="field">
-            <label htmlFor="about">What is it about?</label>
+        <div className="acf">
+          <label className="rk" htmlFor="about">
+            What is it about? *
+          </label>
+          <span className="hcsel">
             <select
               id="about"
               name="about"
+              className="field"
               value={about}
               onChange={(event) =>
-                setAbout(event.target.value as 'order' | 'technical')
+                setAbout(event.target.value as HelpRequestInput['about'])
               }
             >
               <option value="order">Order and buying</option>
               <option value="technical">Technical issue</option>
             </select>
-          </p>
+          </span>
+        </div>
 
-          <p className="field tick">
+        <label className="hcchk">
+          <input
+            type="checkbox"
+            name="hasTicket"
+            checked={hasTicket}
+            onChange={(event) => setHasTicket(event.target.checked)}
+          />
+          <span className="hcbox" aria-hidden="true" />
+          <span>I already have a ticket</span>
+        </label>
+        {hasTicket ? (
+          <div className="acf">
+            <label className="rk" htmlFor="ticketNumber">
+              Ticket number
+            </label>
             <input
-              id="hasTicket"
-              name="hasTicket"
-              type="checkbox"
-              checked={hasTicket}
-              onChange={(event) => setHasTicket(event.target.checked)}
+              {...field('ticketNumber')}
+              className="field hctkf"
+              maxLength={8}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="5 letters and numbers"
             />
-            <label htmlFor="hasTicket">I already have a ticket</label>
-          </p>
-
-          {hasTicket ? (
-            <p className="field">
-              <label htmlFor="ticketNumber">Ticket number</label>
-              <input
-                id="ticketNumber"
-                name="ticketNumber"
-                maxLength={8}
-                autoCapitalize="characters"
-                spellCheck={false}
-                defaultValue={result?.values?.ticketNumber ?? ''}
-                aria-invalid={problemFor('ticketNumber') ? true : undefined}
-              />
-              <Hint problem={problemFor('ticketNumber')} />
-            </p>
-          ) : null}
-
-          <div className="field-pair">
-            <p className="field">
-              <label htmlFor="name">Full name</label>
-              <input
-                id="name"
-                name="name"
-                autoComplete="name"
-                defaultValue={result?.values?.name ?? ''}
-                aria-invalid={problemFor('name') ? true : undefined}
-              />
-              <Hint problem={problemFor('name')} />
-            </p>
-            <p className="field">
-              <label htmlFor="email">Email address</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                defaultValue={result?.values?.email ?? ''}
-                aria-invalid={problemFor('email') ? true : undefined}
-              />
-              <Hint problem={problemFor('email')} />
-            </p>
           </div>
+        ) : null}
 
-          {about === 'order' ? (
-            <div className="field-pair">
-              <p className="field">
-                <label htmlFor="orderNumber">Order number (optional)</label>
-                <input id="orderNumber" name="orderNumber" />
-              </p>
-              <p className="field">
-                <label htmlFor="sku">SKU of the work (optional)</label>
-                <input id="sku" name="sku" placeholder="PHU-…" />
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="field-pair">
-                <p className="field">
-                  <label htmlFor="device">Device</label>
-                  <input
-                    id="device"
-                    name="device"
-                    placeholder="iPhone 14, Windows laptop…"
-                  />
-                </p>
-                <p className="field">
-                  <label htmlFor="browser">Browser</label>
-                  <input
-                    id="browser"
-                    name="browser"
-                    placeholder="Safari, Chrome…"
-                  />
-                </p>
-              </div>
-              <p className="field tick fine">
-                <input id="clearedCache" name="clearedCache" type="checkbox" />
-                <label htmlFor="clearedCache">
-                  I have already cleared my browser’s cache and cookies
-                  (recommended first step).
-                </label>
-              </p>
-            </>
-          )}
-
-          <p className="field">
-            <label htmlFor="subject">Subject (optional)</label>
+        <div className="hcrow">
+          <div className="acf">
+            <label className="rk" htmlFor="name">
+              Full name *
+            </label>
+            <input {...field('name')} autoComplete="name" />
+          </div>
+          <div className="acf">
+            <label className="rk" htmlFor="email">
+              Email address *
+            </label>
             <input
-              id="subject"
-              name="subject"
-              defaultValue={result?.values?.subject ?? ''}
+              {...field('email')}
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
             />
-          </p>
+          </div>
+        </div>
 
-          <p className="field">
-            <label htmlFor="message">Your request</label>
-            <textarea
-              id="message"
-              name="message"
-              rows={7}
-              defaultValue={result?.values?.message ?? ''}
-              aria-invalid={problemFor('message') ? true : undefined}
-            />
-            <Hint problem={problemFor('message')} />
-          </p>
+        {about === 'order' ? (
+          <div className="hcrow">
+            <div className="acf">
+              <label className="rk" htmlFor="orderNumber">
+                Order number <small>(optional)</small>
+              </label>
+              <input
+                {...field('orderNumber')}
+                placeholder="For example #1001"
+              />
+            </div>
+            <div className="acf">
+              <label className="rk" htmlFor="sku">
+                SKU of the work <small>(optional)</small>
+              </label>
+              <input
+                {...field('sku')}
+                className="field hctkf"
+                spellCheck={false}
+                placeholder="PHU-XX-XX-XXXXX"
+              />
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="hcrow">
+              <div className="acf">
+                <label className="rk" htmlFor="device">
+                  Device
+                </label>
+                <input
+                  {...field('device')}
+                  placeholder="For example iPhone 15, Windows laptop"
+                />
+              </div>
+              <div className="acf">
+                <label className="rk" htmlFor="browser">
+                  Browser
+                </label>
+                <input
+                  {...field('browser')}
+                  placeholder="For example Chrome, Safari"
+                />
+              </div>
+            </div>
+            <label className="hcchk hcfine">
+              <input
+                type="checkbox"
+                name="clearedCache"
+                defaultChecked={values?.clearedCache}
+              />
+              <span className="hcbox" aria-hidden="true" />
+              <span>
+                I have already cleared my browser’s cache and cookies
+                (recommended first step).
+              </span>
+            </label>
+          </>
+        )}
 
-          <button className="btn" type="submit" disabled={sending}>
-            {sending ? 'Sending…' : 'Send request'}
+        <div className="acf">
+          <label className="rk" htmlFor="subject">
+            Subject <small>(optional)</small>
+          </label>
+          <input {...field('subject')} />
+        </div>
+        <div className="acf">
+          <label className="rk" htmlFor="message">
+            Your request *
+          </label>
+          <textarea
+            {...field('message')}
+            rows={7}
+            placeholder="Describe your request in detail"
+          />
+          <span className="acnote">
+            You can attach photos or a PDF to the email in the next step.
+          </span>
+        </div>
+
+        {result?.problems?.length ? (
+          <ul className="werr plain" role="alert" id="help-problems">
+            {result.problems.map((problem) => (
+              <li key={problem.field}>{problem.message}</li>
+            ))}
+          </ul>
+        ) : null}
+
+        <div className="help-send">
+          <button
+            className="btn"
+            type="submit"
+            disabled={navigation.state === 'submitting'}
+          >
+            Send request
           </button>
-          <p className="fine">
+          <span className="acnote">
             We use these details only to answer your request.{' '}
-            <Link to="/policies/privacy-policy">Privacy policy</Link>.
-          </p>
-        </Form>
-
-        <aside className="help-aside">
-          <h2>What happens next</h2>
-          <ol>
-            <li>
-              <strong>A ticket number straight away.</strong> It appears here
-              and in the email we send you.
-            </li>
-            <li>
-              <strong>It reaches the right person.</strong> Questions about
-              buying come to the gallery; anything technical goes to the people
-              who built the site.
-            </li>
-            <li>
-              <strong>One request, one thread.</strong> Reply to that email, or
-              quote the number here, and it all stays together.
-            </li>
-          </ol>
-          <hr className="gold-rule" />
-          <p>
-            Want a work made for you, or have a price in mind?{' '}
-            <Link to="/commissions">Ask for a commission</Link>, or use{' '}
-            <strong>Make an offer</strong> on any work page.
-          </p>
-          <p className="fine">
-            You can also write to us at <a href={`mailto:${email}`}>{email}</a>.
-          </p>
-        </aside>
+            <Link className="hclink" to="/policies/privacy-policy">
+              Privacy policy
+            </Link>
+          </span>
+        </div>
       </div>
-    </div>
+    </Form>
   );
 }
 
-function Hint({problem}: {problem?: string}) {
-  if (!problem) return null;
-  return <span className="field-problem">{problem}</span>;
-}
-
-/**
- * The confirmation. The ticket number is shown large and is the same string the action generated,
- * so the four places the brief asks it to match cannot disagree.
- */
-function Sent({result}: {result: ActionResult}) {
+/** The number, and the one step left. The same number is on screen and in the letter's subject. */
+function Ready({result}: {result: ActionResult}) {
   return (
-    <div className="wrap">
-      <div className="section help-sent">
-        <p className="eyebrow">
-          {result.joined ? 'Added to your request' : 'Request received'}
-        </p>
-        <h1>Thank you, {result.firstName}</h1>
-        <p
-          className="help-ticket"
-          aria-label={`Ticket number ${result.ticket}`}
-        >
-          {result.ticket}
+    <div className="hcform sent acbox">
+      <div className="hcdone">
+        <span className="hcflow">
+          <TiedKnot />
+        </span>
+        <span className="rk">One step left</span>
+        <h2 className="disp">Thank you, {result.firstName}</h2>
+        <p className="hctk">
+          <span className="hctl">Your ticket number</span>
+          <b
+            className="hcno help-ticket"
+            aria-label={`Ticket number ${result.ticket}`}
+          >
+            {result.ticket}
+          </b>
         </p>
         <p className="lede">
-          We have emailed {result.email} an acknowledgement with this number and
-          a copy of your request. Reply to that email, or quote the number here,
-          to add to it.
+          {result.joined
+            ? 'Your message is ready to join that request.'
+            : 'Your request is written out and ready.'}{' '}
+          Open it in your email and press send, and it reaches the gallery with
+          this number in the subject. Attach any photos there.
         </p>
-        <p>
-          <Link className="btn" to="/help" reloadDocument>
+        <p className="help-send">
+          <a className="btn" href={result.mailto}>
+            Open the email
+          </a>
+          <Link className="btn ghost" to="/help" reloadDocument>
             Raise another request
           </Link>
         </p>
